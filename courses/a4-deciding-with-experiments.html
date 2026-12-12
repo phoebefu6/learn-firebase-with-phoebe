@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Leader session 4 of 6. Remote Config as a switch, an A/B test as a Remote Config experiment, how the console reports a result, when to stop, and a live readout that flips from winner to no winner once 40 QA phones leave the variant.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Deciding with experiments - learn firebase with phoebe">
+<meta property="og:description" content="Leader session 4 of 6. One parameter, one experiment, one readout: +10.0 points as delivered, -1.1 points once the test phones are removed.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/courses/a4-deciding-with-experiments.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Deciding with experiments - learn firebase with phoebe">
+<meta name="twitter:description" content="Leader session 4 of 6. Remote Config, A/B Testing, reading a result and when to stop.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Leader session 4 · Deciding with experiments - learn firebase with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-firebase-with-phoebe</a> / Leader session 4 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Firebase with Phoebe · Leader track · Session 4 of 6</div>
+    <h1>Deciding with <span class="accent">experiments</span></h1>
+    <p class="sub">Kettle &amp; Co tested a new reorder reminder for four weeks, and the first readout says the new copy won by ten points. Tonight we take that claim apart the way a leader should: what Remote Config actually switches, what makes an A/B test a Remote Config experiment, how Firebase says it reports a result and when to stop, and then a live readout that changes its verdict when you read the validated rows instead of the rows as delivered.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Intermediate</span>
+      <span class="chip audience">Data, product and marketing leaders</span>
+      <span class="chip audience">No code, no account</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-20 · The switch, the experiment, the readout</span>
+      <span class="a3" style="flex:5">20-40 · Build-along: five questions before a winner</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co, the constructed tea brand from sessions 1 to 3, sends a reorder reminder in its Tea Club app. In September 2026 the marketing lead ran an experiment on the wording of that reminder. The slide that reached the leadership meeting says the new copy lifted purchases from 33.8% to 43.8%. The marketing lead wants to roll it out on Monday. The data team of three analysts has one week of quiet doubt and no proof yet. By the end of tonight you will know which questions turn that doubt into a decision, and you will have watched the answer change on the same rows.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A one-page checklist of five questions to ask before anyone calls an experiment winner: who was enrolled, were test devices excluded, what the goal metric was, how long it ran, and which rung of the data the readout used. Answered once for Kettle &amp; Co with the live readout's numbers, then ready for the next result that lands on your desk.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers Remote Config parameters, defaults and conditions</span>
+      <h2>Remote Config is a switch the app reads</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Before there is an experiment there is a switch. Firebase Remote Config lets a team "change the behavior and appearance of your client app or server without requiring users to download an app update". The app ships with its own default values, fetches a template from Firebase, and only uses the fetched values once it activates them. Kettle's app reads three parameters. One of them, <code>reorder_reminder_copy</code>, holds the words of the reminder, and that is the one the experiment will change.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="On the left, the Remote Config template in the Firebase console holds three parameters: reorder_reminder_copy, a string with a default and one experiment; brew_buddy_enabled, a boolean defaulting to false; ai_model_name, a string defaulting to gemini-3.5-flash-lite. An arrow labelled fetch, then activate goes to the Tea Club app in the middle, which sets in-app defaults, fetches the template, activates it, and reads the copy. An arrow goes to the reminder the user sees on the right: the default copy, or the variant copy when the user is in experiment 3. No app release is needed.">
+        <defs>
+          <filter id="a4Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a4Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a4H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a4L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a4S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a4A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a4N { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a4K { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+        </style>
+
+        <text class="a4H" x="30" y="26">ONE PARAMETER DECIDES THE WORDS; THE APP DECIDES WHEN THEY CHANGE</text>
+
+        <g filter="url(#a4Sk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="250" height="200" rx="12" fill="#FF9100"/>
+          <rect x="340" y="50" width="230" height="200" rx="12" fill="#FFEBD1"/>
+          <rect x="630" y="50" width="220" height="200" rx="12" fill="#FFFFFF"/>
+          <path d="M280 150 L334 150" marker-end="url(#a4Ar)"/>
+          <path d="M570 150 L624 150" marker-end="url(#a4Ar)"/>
+        </g>
+
+        <text class="a4H" x="46" y="74">REMOTE CONFIG TEMPLATE</text>
+        <text class="a4L" x="46" y="98">reorder_reminder_copy</text>
+        <text class="a4K" x="46" y="114">string · default + experiment 3</text>
+        <text class="a4L" x="46" y="138">brew_buddy_enabled</text>
+        <text class="a4K" x="46" y="154">boolean · default false</text>
+        <text class="a4L" x="46" y="178">ai_model_name</text>
+        <text class="a4K" x="46" y="194">string · gemini-3.5-flash-lite</text>
+        <text class="a4K" x="46" y="226">lives in the console, not the app</text>
+
+        <text class="a4A" x="356" y="74">TEA CLUB APP</text>
+        <text class="a4L" x="356" y="98">1 · in-app defaults set</text>
+        <text class="a4S" x="356" y="114">the app works with no network</text>
+        <text class="a4L" x="356" y="138">2 · fetch the template</text>
+        <text class="a4S" x="356" y="154">stored locally, not yet live</text>
+        <text class="a4L" x="356" y="178">3 · activate</text>
+        <text class="a4S" x="356" y="194">fetched values take effect</text>
+        <text class="a4L" x="356" y="222">4 · read the reminder copy</text>
+
+        <text class="a4A" x="646" y="74">REMINDER THE USER SEES</text>
+        <text class="a4S" x="646" y="98">default copy:</text>
+        <text class="a4L" x="646" y="116">Your tea is running low.</text>
+        <text class="a4L" x="646" y="134">Reorder your usual blend?</text>
+        <text class="a4S" x="646" y="162">variant copy, experiment 3:</text>
+        <text class="a4L" x="646" y="180">Fresh tin time? Your usual</text>
+        <text class="a4L" x="646" y="198">blend is one tap away.</text>
+        <text class="a4S" x="646" y="228">no app release needed</text>
+
+        <text class="a4N" x="30" y="280">On web the default fetch interval is 12 hours; in-app defaults keep the app working if a fetch fails.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the template holds the values, the app holds the defaults and decides when fetched values go live (Kettle's parameters are constructed)</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Parameters, defaults and conditions in three sentences<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Parameters.</strong> "Parameters are key-value pairs that you define in the Firebase console", and Kettle has three: <code>reorder_reminder_copy</code> (a string whose default reads <em>Your tea is running low. Reorder your usual blend?</em>), <code>brew_buddy_enabled</code> (a boolean, default false, the kill switch for the AI feature in session 5) and <code>ai_model_name</code> (a string, default <code>gemini-3.5-flash-lite</code>). All constructed.</p>
+        <p><strong>Defaults.</strong> The app carries its own copy of every value. The loading strategies page is plain about why: don't "rely on network connectivity to obtain Remote Config values". A fetch does not change the screen on its own either: unless the app fetches and activates in one call, "values are stored locally but not activated". The engineering choice of when to activate is a product choice too, because it decides whether a user sees the copy change mid-session.</p>
+        <p><strong>Conditions.</strong> A condition is a rule, such as platform, country, app version or a random percentile, that gives some users a different value. When several match, "the condition with the highest priority in the Firebase console takes precedence". An A/B test, as Part 2 shows, is one more way of handing different users different values of the same parameter.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What a leader should not put in Remote Config<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The overview page carries one policy worth repeating to every team that owns a switch: "Don't store confidential data in Remote Config parameter keys or parameter values." The reason it gives is that users can read any value that reaches their app instance. Copy, feature flags and a model name are fine. A discount code meant for 50 people is not.</p>
+        <p>On plans: Remote Config works on the free Spark plan within its no-cost quota, and A/B Testing is listed as a no-cost product (session 1 has the plan sheet). Neither can be practised in the Local Emulator Suite, so a team that wants to rehearse an experiment needs a real project. The builder track sets one up in <a href="https://phoebefu6.github.io/learn-firebase-with-phoebe/courses/b4-remote-config-and-ab-testing.html">builder session 4 ↗</a>.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The copy change that skipped the release train.</strong> A constructed but familiar scene: the marketing lead asks for a friendlier reminder on a Thursday. The next app release is three weeks away. Because the words live in <code>reorder_reminder_copy</code>, the change is a console edit and a publish, not a build. That speed is the point of Remote Config, and it is also why an experiment on the same parameter can start without anyone on the data team noticing.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers A/B Testing as a Remote Config experiment, the documented readout and when to stop</span>
+      <h2>An A/B test is a Remote Config experiment</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Kettle's experiment is called "Reorder reminder copy" and Firebase gave it experiment ID 3 (constructed). It targets Android and iOS, takes 50% of those users, and splits them into two groups: the baseline keeps the default copy, the variant sees <em>Fresh tin time? Your usual blend is one tap away.</em> The goal metric is <code>purchase</code>. It ran from 1 to 28 September 2026. Every user in it carries a user property on their Analytics events, <code>firebase_exp_3</code>, with the value "0" for the baseline or "1" for the variant.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tea Club users on Android and iOS are targeted; the web companion is not in this test, and Analytics must be on for every app. Experiment 3, Reorder reminder copy, takes 50% of targeted users and assigns each by a hash of the experiment ID and installation ID, and the assignment is sticky. The baseline, value 0, sees the default copy; the variant, value 1, sees the new copy. Both write the user property firebase_exp_3 on every exported event, holding the zero-based variant index as a string, with goal metric purchase, from 1 to 28 September 2026. The console readout uses frequentist inference, a 0.05 significance level, one-tailed p-values and a 95% interval.">
+        <defs>
+          <filter id="a4bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="13" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a4bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a4bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a4bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a4bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a4bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a4bW { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .a4bK { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a4bT { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+        </style>
+
+        <text class="a4bH" x="30" y="26">WHO GETS WHICH COPY, AND WHERE THE GROUP IS WRITTEN DOWN</text>
+
+        <g filter="url(#a4bSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="170" height="180" rx="12" fill="#FFEBD1"/>
+          <rect x="240" y="50" width="190" height="180" rx="12" fill="#FFF7EC"/>
+          <rect x="465" y="50" width="190" height="80" rx="10" fill="#FFFFFF"/>
+          <rect x="465" y="150" width="190" height="80" rx="10" fill="#FF9100"/>
+          <rect x="690" y="50" width="160" height="180" rx="12" fill="#FFC400"/>
+          <rect x="30" y="250" width="820" height="52" rx="10" fill="#5C3000"/>
+          <path d="M200 140 L234 140" marker-end="url(#a4bAr)"/>
+          <path d="M430 120 L459 94" marker-end="url(#a4bAr)"/>
+          <path d="M430 160 L459 186" marker-end="url(#a4bAr)"/>
+          <path d="M655 90 L684 112" marker-end="url(#a4bAr)"/>
+          <path d="M655 190 L684 168" marker-end="url(#a4bAr)"/>
+        </g>
+
+        <text class="a4bA" x="46" y="74">TEA CLUB USERS</text>
+        <text class="a4bL" x="46" y="98">Android + iOS</text>
+        <text class="a4bS" x="46" y="114">targeted</text>
+        <text class="a4bL" x="46" y="140">web companion</text>
+        <text class="a4bS" x="46" y="156">not in this test</text>
+        <text class="a4bS" x="46" y="184">Analytics must be on</text>
+        <text class="a4bS" x="46" y="200">for every app</text>
+
+        <text class="a4bA" x="256" y="74">EXPERIMENT 3</text>
+        <text class="a4bL" x="256" y="96">Reorder reminder copy</text>
+        <text class="a4bL" x="256" y="116">50% of targeted users</text>
+        <text class="a4bS" x="256" y="142">assigned by a hash of</text>
+        <text class="a4bS" x="256" y="158">experiment ID + install ID</text>
+        <text class="a4bS" x="256" y="182">sticky: stays in its group</text>
+        <text class="a4bS" x="256" y="198">while the test is active</text>
+
+        <text class="a4bA" x="480" y="74">BASELINE · VALUE "0"</text>
+        <text class="a4bS" x="480" y="96">Your tea is running low.</text>
+        <text class="a4bS" x="480" y="112">Reorder your usual blend?</text>
+        <text class="a4bT" x="480" y="174">VARIANT · VALUE "1"</text>
+        <text class="a4bK" x="480" y="196">Fresh tin time? Your usual</text>
+        <text class="a4bK" x="480" y="212">blend is one tap away.</text>
+
+        <text class="a4bH" x="706" y="74">ON EVERY EVENT</text>
+        <text class="a4bL" x="706" y="98">firebase_exp_3</text>
+        <text class="a4bL" x="706" y="116">= "0" or "1"</text>
+        <text class="a4bK" x="706" y="142">zero-based variant</text>
+        <text class="a4bK" x="706" y="158">index, as a string</text>
+        <text class="a4bK" x="706" y="184">goal metric: purchase</text>
+        <text class="a4bK" x="706" y="200">1 to 28 Sept 2026</text>
+
+        <text class="a4bW" x="48" y="281">CONSOLE READOUT: FREQUENTIST INFERENCE · 0.05 · ONE-TAILED P · 95% INTERVAL</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the experiment is a split of one parameter's values, and the split is written on every exported event (experiment details constructed)</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>How Firebase says it reports a result<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The A/B Testing concepts page names its method as frequentist inference, and it gives the threshold in plain words: Firebase "uses a significance level of 0.05". The p-values come from a one-tailed test, asking whether the variant's value is greater than the baseline's; for conversion data such as made-a-purchase it uses a z-test of proportions. Alongside the p-value sits a 95% interval for the difference, with a rule a leader can say out loud: "If the CI range includes 0, a statistically significant difference between the variant and baseline was not detected."</p>
+        <p>Three more lines from the same page shape how you read it. "Experiment data is refreshed once a day", so a morning screenshot is yesterday's number. The leader badge uses the goal metric alone: "leader determination is based on the primary goal only". And the team is not bound by the badge: you can roll out "any variant, not just a leading variant", which means the decision stays with people.</p>
+        <p>Where the experiment lives in BigQuery: the page says there is no separate table. Instead, "experiment and variant memberships are stored on every Google Analytics event within the Analytics event tables", as a user property named <code>firebase_exp_</code> plus the experiment ID, holding "the (zero-based) index of the experiment variant". That is why Kettle's data team can rebuild the readout themselves from the export.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>When to stop, as the docs say it<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Firebase recommends running until two things are true: enough data for a useful result, and long enough for a representative sample. On the second it gives a number: "Two weeks is the recommended minimum runtime for a typical Remote Config experiment." The setup page adds that a leader appears "after your experiment has run for a while (14 days for Remote Config)". It does not require a sample size up front: the inference "does not require the identification of a minimum sample size prior to starting an experiment".</p>
+        <p>There is also a hard stop: "Experiment data is processed for a maximum of 90 days after experiment start." After that the experiment stops itself. And stopping by hand is now a publish: "Stopping an experiment now requires publishing the Remote Config template." The documentation read does not give any stop rule beyond these. Kettle ran 28 days, twice the recommended minimum.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Two pages, two vocabularies for the readout<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The docs disagree on the words, and a leader should know before reading a screenshot. The concepts page (About Firebase A/B Tests) describes frequentist inference with p-values and a 95% interval. The setup page (Create Firebase Remote Config Experiments with A/B Testing) still lists console labels called "Probability to beat baseline" and "Probability to be the best variant" in its section on monitoring an experiment. Both pages were read on 12 December 2026. We do not pick a winner between them: if your console shows probability labels, ask which method produced them before comparing them with a p-value.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The day-five victory lap.</strong> A constructed but familiar scene: five days into a test the variant is ahead, and a stakeholder wants to call it. The docs answer this without anyone needing to be the bad guy: data refreshes once a day, two weeks is the recommended minimum, and the leader badge only appears after 14 days for Remote Config. "The docs say two weeks" ends the meeting faster than an argument about statistics.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers reading the result on the rows the data team receives</span>
+      <h2>The live readout</h2>
+      <span class="tag concept">7 min live</span>
+    </div>
+    <p class="lede">Here is Kettle's experiment computed from the constructed export rows. Read as delivered, the variant converts 43.8% (106 of 242) against the baseline's 33.8% (75 of 222): +10.0 points, one-tailed p 0.014, interval +1.2 to +18.8 points. Read on the validated rows, the variant converts 32.7% (66 of 202): -1.1 points, p 0.596, interval -10.1 to +7.9 points. Same experiment, same month, opposite decisions. The difference is 40 phones.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 316" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three bars. Baseline, value 0: 222 enrolled, 75 bought, 33.8%. Variant as delivered: 242 enrolled including 40 QA debug instances; 66 real users bought, 136 did not, and all 40 QA instances bought, giving 106 of 242, 43.8%, plus 10.0 points, p 0.014. Variant validated, QA phones removed: 66 of 202 bought, 32.7%, minus 1.1 points, p 0.596. All 40 QA debug instances landed in the variant and every one bought.">
+        <defs>
+          <filter id="a4cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="17" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a4cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a4cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a4cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a4cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a4cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a4cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a4cW { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .a4cK { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a4cT { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+        </style>
+
+        <text class="a4cH" x="30" y="26">WHO IS IN EACH GROUP, AND WHO BOUGHT (CONSTRUCTED, SEPTEMBER 2026)</text>
+
+        <g filter="url(#a4cSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="260" y="66" width="93" height="36" rx="4" fill="#994F00"/>
+          <rect x="353" y="66" width="182" height="36" rx="4" fill="#FFC98A"/>
+          <rect x="260" y="136" width="82" height="36" rx="4" fill="#994F00"/>
+          <rect x="342" y="136" width="169" height="36" rx="4" fill="#FFC98A"/>
+          <rect x="511" y="136" width="50" height="36" rx="4" fill="#FFC400"/>
+          <rect x="260" y="206" width="82" height="36" rx="4" fill="#994F00"/>
+          <rect x="342" y="206" width="169" height="36" rx="4" fill="#FFC98A"/>
+          <path d="M536 174 L536 252" marker-end="url(#a4cAr)"/>
+        </g>
+
+        <text class="a4cA" x="30" y="80">BASELINE · "0"</text>
+        <text class="a4cS" x="30" y="96">222 enrolled</text>
+        <text class="a4cW" x="268" y="88">bought</text>
+        <text class="a4cK" x="363" y="88">did not buy</text>
+        <text class="a4cL" x="590" y="80">75 of 222 bought</text>
+        <text class="a4cS" x="590" y="96">33.8%</text>
+
+        <text class="a4cA" x="30" y="150">VARIANT AS DELIVERED</text>
+        <text class="a4cS" x="30" y="166">242 enrolled, incl. 40 QA</text>
+        <text class="a4cW" x="268" y="158">bought</text>
+        <text class="a4cK" x="352" y="158">did not buy</text>
+        <text class="a4cT" x="519" y="158">40 QA</text>
+        <text class="a4cL" x="590" y="150">106 of 242 bought</text>
+        <text class="a4cS" x="590" y="166">43.8% · +10.0 pts · p 0.014</text>
+
+        <text class="a4cA" x="30" y="220">VARIANT VALIDATED</text>
+        <text class="a4cS" x="30" y="236">QA phones removed</text>
+        <text class="a4cW" x="268" y="228">bought</text>
+        <text class="a4cK" x="352" y="228">did not buy</text>
+        <text class="a4cL" x="590" y="220">66 of 202 bought</text>
+        <text class="a4cS" x="590" y="236">32.7% · -1.1 pts · p 0.596</text>
+
+        <text class="a4cA" x="260" y="270">All 40 QA debug instances landed in the variant, and every one bought.</text>
+        <text class="a4cN" x="30" y="300">Arithmetic is ours (a two-proportion z test) on the exported rows; it is not the console's number.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the variant's lead is exactly the 40 test phones; remove them and the lead is gone</figcaption>
+    </figure>
+
+    <div id="fb-ab-mini"></div>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Press the two buttons<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The readout above opens on <strong>Read the rows as delivered</strong>: the variant wins, +10.0 points, p 0.014, and the interval stays clear of zero. Press <strong>Read the validated rows</strong>: the baseline does not move (75 of 222), the variant drops to 66 of 202, and the difference becomes -1.1 points with p 0.596 and an interval from -10.1 to +7.9 points. By the docs' own rule, an interval that includes 0 means no significant difference was detected. No winner.</p>
+        <p>What moved is one group of rows. In the constructed export, 40 QA debug instances were enrolled in the experiment, every one of them in the variant, and every one bought something while testing the checkout. The DebugView page is clear that this traffic travels: "These events are included in your daily BigQuery export by default." Removing them is the third rung of the validation ladder in <a href="https://phoebefu6.github.io/learn-firebase-with-phoebe/courses/b8-the-export-validation-bench.html">builder session 8 ↗</a>; deduplication before it does not change this readout, and the later rungs do not either.</p>
+        <p>Be plain about what this is. The arithmetic is ours: a two-proportion z test that follows the framing Firebase documents (frequentist, 0.05, one-tailed, 95% interval). It is a teaching readout on constructed rows, not the number the A/B Testing console would print, and your numbers will differ on a real project.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why test devices are your problem now<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The A/B Testing FAQ records a change a leader should know about: "The Manage test devices functionality is no longer available." Its replacement is to "add one or more Firebase Installation IDs (FIDs) to the experiment's conditions during creation". That is a way to put test phones into an experiment, not to keep them out of the measurement. How Kettle's 40 phones all ended up in the variant is part of the constructed story (the testers wanted to see the new copy); the lesson is that nothing in the pipeline removed them until someone asked.</p>
+        <p>The statistics behind a readout, including power and why peeking inflates false wins, belong to a different course: <a href="https://phoebefu6.github.io/learn-experimentation-with-phoebe/">Learn Experimentation with Phoebe ↗</a>. Here we only ask whether the rows going into the test are the right rows.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Kettle's Monday rollout that did not happen.</strong> Constructed: the slide said +10.0 points. One analyst on the data team filtered the variant by <code>debug_mode</code> and found 40 users who had each bought on the first day they appeared, all on the office network. The rollout was paused, the readout was rerun on validated rows, and the marketing lead kept the original copy. The copy change cost nothing to undo; a quarter of planning around a ten-point lift would have cost a great deal.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Five questions before you call a winner</h2>
+      <span class="tag demo">★ 20 min · everyone builds</span>
+    </div>
+    <p class="lede">One page, five questions, asked in this order every time a result reaches you. You answer them for Kettle &amp; Co now, using the readout above, then keep the page as a template. Each answer is short and has to point at something you can check: a setting, a field, a date or a number. Nobody needs a Firebase login.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five boxes in a row, each a question with Kettle's answer. One, who is in: Android and iOS, 50% exposure, web not targeted, 222 plus 242 enrolled. Two, test devices: not excluded, 40 QA phones, all in the variant, all bought, marked in red. Three, goal metric: purchase, chosen before the start, the only metric that picks a leader. Four, duration: 28 days, 1 to 28 September 2026, against a two-week recommended minimum. Five, data rung: validated rows, rung 6 not rung 1, plus 10.0 points became minus 1.1 points. Below, the verdict: no winner, minus 1.1 points, p 0.596, interval minus 10.1 to plus 7.9 points, constructed.">
+        <defs>
+          <filter id="a4dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="19" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a4dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a4dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a4dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a4dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a4dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a4dR { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #991B1B; }
+          .a4dC { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #991B1B; }
+        </style>
+
+        <text class="a4dH" x="30" y="26">FIVE QUESTIONS, ASKED IN ORDER, BEFORE ANYONE SAYS WINNER</text>
+
+        <g filter="url(#a4dSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="150" height="160" rx="12" fill="#FFF7EC"/>
+          <rect x="198" y="50" width="150" height="160" rx="12" fill="#FEF2F2" stroke="#991B1B"/>
+          <rect x="366" y="50" width="150" height="160" rx="12" fill="#FFF7EC"/>
+          <rect x="534" y="50" width="150" height="160" rx="12" fill="#FFF7EC"/>
+          <rect x="702" y="50" width="150" height="160" rx="12" fill="#FFEBD1"/>
+          <rect x="30" y="228" width="822" height="44" rx="10" fill="#FFC400"/>
+          <path d="M182 130 L194 130" marker-end="url(#a4dAr)"/>
+          <path d="M350 130 L362 130" marker-end="url(#a4dAr)"/>
+          <path d="M518 130 L530 130" marker-end="url(#a4dAr)"/>
+          <path d="M686 130 L698 130" marker-end="url(#a4dAr)"/>
+        </g>
+
+        <text class="a4dA" x="44" y="74">1 · WHO IS IN</text>
+        <text class="a4dL" x="44" y="98">Android + iOS</text>
+        <text class="a4dL" x="44" y="116">50% exposure</text>
+        <text class="a4dS" x="44" y="142">web not targeted</text>
+        <text class="a4dS" x="44" y="158">222 + 242 enrolled</text>
+
+        <text class="a4dR" x="212" y="74">2 · TEST DEVICES</text>
+        <text class="a4dL" x="212" y="98">Not excluded:</text>
+        <text class="a4dL" x="212" y="116">40 QA phones</text>
+        <text class="a4dC" x="212" y="142">all in the variant</text>
+        <text class="a4dC" x="212" y="158">all bought</text>
+
+        <text class="a4dA" x="380" y="74">3 · GOAL METRIC</text>
+        <text class="a4dL" x="380" y="98">purchase</text>
+        <text class="a4dS" x="380" y="124">chosen before start</text>
+        <text class="a4dS" x="380" y="140">the only metric</text>
+        <text class="a4dS" x="380" y="156">that picks a leader</text>
+
+        <text class="a4dA" x="548" y="74">4 · DURATION</text>
+        <text class="a4dL" x="548" y="98">28 days</text>
+        <text class="a4dS" x="548" y="124">1 to 28 Sept 2026</text>
+        <text class="a4dS" x="548" y="140">docs: two weeks</text>
+        <text class="a4dS" x="548" y="156">recommended minimum</text>
+
+        <text class="a4dA" x="716" y="74">5 · DATA RUNG</text>
+        <text class="a4dL" x="716" y="98">validated rows</text>
+        <text class="a4dS" x="716" y="124">rung 6, not rung 1</text>
+        <text class="a4dS" x="716" y="140">+10.0 pts became</text>
+        <text class="a4dS" x="716" y="156">-1.1 pts</text>
+
+        <text class="a4dH" x="48" y="255">VERDICT FOR KETTLE: NO WINNER · -1.1 PTS · P 0.596 · INTERVAL -10.1 TO +7.9 PTS (CONSTRUCTED)</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - four questions pass, one fails, and the failing one decides the verdict</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Question 1: who was enrolled?</strong> Platforms, exposure percentage, any targeting condition, and how many users ended up in each group. If a platform was left out, write it down: the result says nothing about those users.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co (constructed)</span>Experiment     Reorder reminder copy, experiment ID 3
+Platforms      Android + iOS; web companion not targeted
+Exposure       50% of targeted users, two groups (baseline + one variant)
+Enrolled       baseline 222, variant 242 (as delivered)
+Field          firebase_exp_3 = "0" baseline, "1" variant</div>
+      </div>
+      <div class="step">
+        <p><strong>Question 2: were test devices excluded?</strong> Ask how QA phones and developer builds were handled, and whether debug traffic was removed from the rows the readout used. "Nobody knows" is an answer, and it means the readout waits.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co (constructed)</span>Excluded?      No
+Found          40 QA debug instances, all in the variant, all bought
+Why it matters debug events reach the daily BigQuery export by default
+Action         rerun the readout without them (rung 3 of the ladder)</div>
+      </div>
+      <div class="step">
+        <p><strong>Question 3: what was the goal metric, and was it set before the start?</strong> Only the primary goal decides the leader badge. A team that picks the metric after looking at the results has run a different test.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co (constructed)</span>Goal metric    purchase (a purchase before 28 September)
+Set when       at experiment creation, before 1 September
+Other metrics  none reported for this decision</div>
+      </div>
+      <div class="step">
+        <p><strong>Question 4: how long did it run?</strong> Start date, end date, and the documented minimum next to it. Write who stopped it and how.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co (constructed)</span>Ran            1 to 28 September 2026 (28 days)
+Docs minimum   two weeks recommended for a typical Remote Config experiment
+Hard stop      90 days after start (not reached)
+Verdict        long enough</div>
+      </div>
+      <div class="step">
+        <p><strong>Question 5: which rung of the data does the readout use?</strong> Rows as delivered, or rows after duplicates, debug traffic, consent, time zone and intraday overlap are handled. Ask for both numbers when they differ, and write both down.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co, from the readout above</span>As delivered   33.8% (75 of 222) vs 43.8% (106 of 242)
+               +10.0 pts, one-tailed p 0.014, interval +1.2 to +18.8 pts
+Validated      33.8% (75 of 222) vs 32.7% (66 of 202)
+               -1.1 pts, one-tailed p 0.596, interval -10.1 to +7.9 pts
+Decision       no winner; keep the default copy
+Note           arithmetic is ours, not the console's number</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The readout that reached the meeting</span>Variant wins! +10 pts, p &lt; 0.05. Roll out Monday.
+(no enrolment, no test-device check, no data rung, one number)</div>
+
+    <div class="callout tip">
+      <p><strong>Ask question 2 first if you only have time for one.</strong> Duration and the goal metric are usually set by the console and hard to get wrong. Test devices and the data rung are where a confident result quietly turns into a different one.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 5</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>List your Remote Config parameters.</strong> Ask the mobile developer for the parameter names, their in-app defaults and who can publish the template. Mark any parameter that holds something confidential.</li>
+      <li><strong>Pick one experiment from the last six months.</strong> Win, lose or flat. Answer the five questions for it, writing "ask" where you do not know.</li>
+      <li><strong>Find out how QA phones are handled.</strong> Ask whether test devices are kept out of experiments and whether a developer traffic filter is set on the Analytics property.</li>
+      <li><strong>Ask for both numbers.</strong> Next time a result is presented, ask for the readout on the rows as delivered and on validated rows, and note whether anyone has the second one.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and leader session 4 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · In Kettle's BigQuery export, what is <code>firebase_exp_3</code>?</p>
+      <button class="qopt" type="button">A · A separate table that A/B Testing writes once the experiment ends</button>
+      <button class="qopt" type="button">B · A Remote Config parameter holding the reminder copy</button>
+      <button class="qopt" type="button">C · A user property on exported events holding the zero-based variant index: "0" baseline, "1" variant</button>
+      <button class="qopt" type="button">D · The p-value of experiment 3, refreshed once a day</button>
+      <p class="qwhy">The concepts page says there is no separate BigQuery table; memberships "are stored on every Google Analytics event" as a <code>firebase_exp_</code> user property holding "the (zero-based) index of the experiment variant". The copy itself lives in <code>reorder_reminder_copy</code>.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · As delivered, the variant wins by +10.0 points (p 0.014). On validated rows it is -1.1 points (p 0.596). Why did the verdict flip?</p>
+      <button class="qopt" type="button">A · The experiment ran for less than the recommended two weeks</button>
+      <button class="qopt" type="button">B · The baseline lost 40 purchases when duplicates were removed</button>
+      <button class="qopt" type="button">C · The goal metric was changed after the experiment started</button>
+      <button class="qopt" type="button">D · 40 QA debug instances were all in the variant and all bought; removing them removes the lead</button>
+      <p class="qwhy">The baseline stays at 75 of 222 on every rung. The variant goes from 106 of 242 to 66 of 202: exactly 40 users, all QA debug instances, all buyers. The test ran 28 days and the goal was set at creation (both constructed).</p>
+    </div>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">3 · How does the A/B Testing concepts page say Firebase judges a result?</p>
+      <button class="qopt" type="button">A · Bayesian, a 0.10 threshold and two-tailed p-values</button>
+      <button class="qopt" type="button">B · Frequentist inference, a 0.05 significance level and one-tailed p-values</button>
+      <button class="qopt" type="button">C · Frequentist inference, 0.01 and two-tailed p-values</button>
+      <button class="qopt" type="button">D · Whichever variant has more conversions after seven days</button>
+      <p class="qwhy">The concepts page names frequentist inference, "a significance level of 0.05" and p-values from a one-tailed test. The setup page still shows "Probability to beat baseline" labels, a disagreement worth asking about when you see them.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">What Remote Config changes without an app update; confidential data policy</span><span class="note">Firebase Remote Config, firebase.google.com/docs/remote-config, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Parameters, in-app defaults, conditions and priority</span><span class="note">Remote Config parameters and conditions, firebase.google.com/docs/remote-config/parameters, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Do not rely on the network; set in-app defaults</span><span class="note">Remote Config loading strategies, firebase.google.com/docs/remote-config/loading, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Fetched values are stored, not activated, until activate</span><span class="note">Remote Config FAQ and troubleshooting, firebase.google.com/docs/remote-config/faq-and-troubleshooting, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">12-hour default fetch interval on web</span><span class="note">Get started with Remote Config on Web, firebase.google.com/docs/remote-config/web/get-started, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Frequentist inference, 0.05, one-tailed p, 95% interval, daily refresh, two-week minimum, 90-day stop, <code>firebase_exp_</code> membership</span><span class="note">About Firebase A/B Tests, firebase.google.com/docs/ab-testing/ab-concepts, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Leader after 14 days; "Probability to beat baseline" labels (docs disagree with the concepts page)</span><span class="note">Create Firebase Remote Config Experiments with A/B Testing, firebase.google.com/docs/ab-testing/abtest-config, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Manage test devices removed; installation IDs in conditions; stopping requires a publish</span><span class="note">A/B Testing FAQ and troubleshooting, firebase.google.com/docs/ab-testing/faq-and-troubleshooting, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Debug-mode events in the daily export by default</span><span class="note">DebugView, firebase.google.com/docs/analytics/debugview, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The readout arithmetic (a two-proportion z test)</span><span class="note">Ours, following the documented framing; not the console's calculation</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co, its parameters, experiment 3, the QA phones and every count</span><span class="note">Constructed: a fictional tea brand shared with the AppsFlyer course; counts printed by the bench in builder session 8</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Leader session 4 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>The switch</b><span>Remote Config: parameters in a console template, defaults in the app, fetched values live only after activate.</span></div>
+      <div class="cheat-item"><b>The experiment</b><span>An A/B test splits one parameter's values. Membership rides on every exported event as firebase_exp_&lt;id&gt; = "0", "1", ...</span></div>
+      <div class="cheat-item"><b>The readout</b><span>Frequentist, 0.05, one-tailed p, 95% interval. Interval includes 0: no significant difference detected.</span></div>
+      <div class="cheat-item"><b>When to stop</b><span>Two weeks recommended minimum; data refreshes once a day; automatic stop at 90 days.</span></div>
+      <div class="cheat-item"><b>The flip</b><span>Kettle (constructed): +10.0 pts (p 0.014) as delivered, -1.1 pts (p 0.596) validated. 40 QA phones.</span></div>
+      <div class="cheat-item"><b>The habit</b><span>Five questions: who is in, test devices, goal metric, duration, data rung. Then decide.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Putting AI in the app. Kettle's Brew Buddy recommender calls Gemini through Firebase AI Logic: what App Check protects, how per-user quotas and cost work, what safety settings do, and the questions a leader asks before an AI feature launches.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Leader session 4 of 6 · learn-firebase-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a3-stability-as-a-metric.html">← Previous: Stability as a metric</a> &nbsp;·&nbsp; <a href="a5-putting-ai-in-the-app.html">Next: Putting AI in the app →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/firebase-bench-data.js?v=1"></script>
+<script src="../assets/firebase-bench.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

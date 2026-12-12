@@ -1,0 +1,532 @@
+SOURCE: https://developers.google.com/tag-platform/security/guides/app-consent?platform=android
+FETCHED AS: same URL, HTML stripped to text (curl + python)
+READ: 2026-12-12
+
+Set up consent mode for apps  |  Tag Platform  |  Google for Developers
+Skip to main content
+Security and Privacy hub
+The Google tag
+Tag Manager
+gtag.js
+Security & Privacy
+Learn
+/
+English
+Deutsch
+Español
+Español – América Latina
+Français
+Indonesia
+Italiano
+Polski
+Português – Brasil
+Tiếng Việt
+Türkçe
+Русский
+עברית
+العربيّة
+فارسی
+हिंदी
+বাংলা
+ภาษาไทย
+中文 – 简体
+中文 – 繁體
+日本語
+한국어
+Sign in
+Security & Privacy
+Open Google Tag Manager
+Concepts and best practices
+Guides
+Privacy Policies
+Data privacy and security
+Community template policy
+Data processing amendment
+Security and Privacy hub
+The Google tag
+Tag Manager
+gtag.js
+Security & Privacy
+Concepts and best practices
+Guides
+Privacy Policies
+More
+Learn
+Implement consent mode
+Set up consent mode for websites
+Set up consent mode for apps
+Set up consent mode for AMP pages
+Server-side tagging and consent mode
+CMP providers: Create a consent mode template
+CMP providers: Implement TCF
+Manage security
+Manage privacy settings
+Configure and customize cookies
+Implement content security policies
+Implement a policy in a tag template
+Restrict tag deployment
+Control and sandbox access using Zones
+Firebase Analytics: Configure data collection
+Manage Tag Manager accounts
+Manage users and permissions
+Set up 2-factor verification
+Troubleshooting
+Troubleshoot consent mode with Tag Assistant
+Troubleshoot TCF v2.0 implementations
+Unblock Google tags
+Data privacy and security <span class="devsite-nav-icon material-icons" data-icon="external" data-title="External" aria-hidden="true" translate="no"></span>
+Community template policy <span class="devsite-nav-icon material-icons" data-icon="external" data-title="External" aria-hidden="true" translate="no"></span>
+Data processing amendment <span class="devsite-nav-icon material-icons" data-icon="external" data-title="External" aria-hidden="true" translate="no"></span>
+Home
+Products
+Security & Privacy
+Guides
+Send feedback
+Set up consent mode for apps
+Stay organized with collections
+Save and categorize content based on your preferences.
+Page Summary
+outlined_flag
+This guide helps Firebase developers integrate consent mode to control data collection based on user consent, covering both basic and advanced implementation options.
+Before setup, ensure you've implemented the Google Analytics for Firebase SDK and a consent settings banner or CMP.
+To set up consent mode, define default consent states in your app's info.plist file and use the
+setConsent
+method to dynamically update consent values based on user choices.
+Consent mode v2 introduces two additional parameters,
+ad_user_data
+and
+ad_personalization
+, to comply with Google's updated EU user consent policy, requiring updates to your app's info.plist and consent calls.
+Verify your implementation by checking the Xcode debug console for consent settings like
+ad_storage
+,
+analytics_storage
+,
+ad_user_data
+, and
+ad_personalization
+.
+This page is for developers that use the Google Analytics for Firebase SDK in
+their app and want to integrate consent mode. For an introduction to consent
+mode, read
+Consent mode
+overview
+.
+Google Analytics offers consent mode to adjust how your SDK behaves based on the
+consent status of your users. You can implement consent mode in a basic or
+advanced way. If you aren't sure whether to implement basic or advanced consent
+mode, learn more about
+basic versus advanced consent
+mode
+and check
+with your company's guidelines.
+Advanced consent mode
+Basic consent mode
+iOS
+Android
+Important
+: Consent mode for apps was updated Oct 30th 2023 and
+now contains two additional parameters. If you already use consent mode,
+upgrade to consent mode v2
+.
+Learn more about Google's
+Updates to consent mode for traffic in European Economic Area (EEA)
+.
+Before you begin
+Before you can manage user consent, you need to implement:
+Google Analytics for Firebase SDK
+A consent settings banner to capture user consent
+Tip:
+If you don't want to implement consent settings yourself, consider
+using a consent management platform (CMP).
+Set up consent mode
+To set up consent mode, you need to:
+Set the default consent state
+.
+Set the default consent state
+By default, no consent mode values are set. To set the default consent state for
+your app:
+Open your app's
+AndroidManifest.xml
+file.
+Add the consent mode key-value pairs. The key describes the
+consent
+type
+and the
+value indicates consent state. Values can either be
+true
+, meaning consent
+was granted, or
+false
+, meaning consent was denied.
+In accordance with the updates to consent mode for traffic in
+European Economic Area (EEA), a value of
+eu_consent_policy
+can be set
+for
+ad_user_data
+and
+ad_personalization
+, meaning consent is denied only
+for users in regions subject to the EU User Consent Policy.
+Set the following:
+google_analytics_default_allow_analytics_storage
+google_analytics_default_allow_ad_storage
+google_analytics_default_allow_ad_user_data
+google_analytics_default_allow_ad_personalization_signals
+Save your changes. Next, implement the mechanism to update consent values.
+For example, to set all grant consent for all parameters by default:
+<meta-data
+android:name="google_analytics_default_allow_analytics_storage"
+android:value="true"
+/>
+<meta-data
+android:name="google_analytics_default_allow_ad_storage"
+android:value="true"
+/>
+<meta-data
+android:name="google_analytics_default_allow_ad_user_data"
+android:value="true"
+/>
+<meta-data
+android:name="google_analytics_default_allow_ad_personalization_signals"
+android:value="true"
+/>
+Update consent
+To update consent values after an app has launched, call the
+setConsent
+method.
+The value set by the
+setConsent
+method overrides the default setting and
+persists across app executions. The value remains in that state until
+setConsent
+is called again, even if a user closes and reopens the app.
+setConsent
+only updates the parameters you specify.
+If a user withdraws their previously given consent for Analytics or Ad
+storage, Google Analytics deletes all user properties, including consent for
+ad_personalization
+.
+To preserve the user's consent choice for ad personalization, restore the
+previous value for ad personalization using
+setConsent
+(
+Kotlin+KTX
+|
+Java
+)
+.
+The following example shows the
+setConsent
+method updating the different
+consent values to
+granted
+:
+Java
+// Set consent types.
+Map<ConsentType
+,
+ConsentStatus
+>
+consentMap
+=
+new
+EnumMap
+<>
+(
+ConsentType
+.
+class
+);
+consentMap
+.
+put
+(
+ConsentType
+.
+ANALYTICS_STORAGE
+,
+ConsentStatus
+.
+GRANTED
+);
+consentMap
+.
+put
+(
+ConsentType
+.
+AD_STORAGE
+,
+ConsentStatus
+.
+GRANTED
+);
+consentMap
+.
+put
+(
+ConsentType
+.
+AD_USER_DATA
+,
+ConsentStatus
+.
+GRANTED
+);
+consentMap
+.
+put
+(
+ConsentType
+.
+AD_PERSONALIZATION
+,
+ConsentStatus
+.
+GRANTED
+);
+mFirebaseAnalytics
+.
+setConsent
+(
+consentMap
+);
+Kotlin
+Firebase
+.
+analytics
+.
+setConsent
+{
+analyticsStorage
+(
+ConsentStatus
+.
+GRANTED
+)
+adStorage
+(
+ConsentStatus
+.
+GRANTED
+)
+adUserData
+(
+ConsentStatus
+.
+GRANTED
+)
+adPersonalization
+(
+ConsentStatus
+.
+GRANTED
+)
+}
+If a user decides to revoke their consent, make sure you update the consent
+states accordingly
+Upgrade to consent mode v2
+As a part of Google's ongoing commitment to a privacy-safe digital advertising
+ecosystem, we are strengthening the enforcement of our
+EU user consent
+policy
+.
+Learn more about Google's
+Updates to consent mode for traffic in European
+Economic Area (EEA)
+.
+Consent mode users need to send two new parameters in addition to ad storage and
+analytics storage:
+Update your app's AndroidManifest.xml to include:
+<meta-data
+android:name="google_analytics_default_allow_ad_user_data"
+android:value="true"
+/>
+<meta-data
+android:name="google_analytics_default_allow_ad_personalization_signals"
+android:value="true"
+/>
+```
+Update your consent calls to include the parameters for ad user data and ad
+personalization:
+Java
+// Set consent types.
+Map<ConsentType
+,
+ConsentStatus
+>
+consentMap
+=
+new
+EnumMap
+<>
+(
+ConsentType
+.
+class
+);
+consentMap
+.
+put
+(
+ConsentType
+.
+ANALYTICS_STORAGE
+,
+ConsentStatus
+.
+GRANTED
+);
+consentMap
+.
+put
+(
+ConsentType
+.
+AD_STORAGE
+,
+ConsentStatus
+.
+GRANTED
+);
+consentMap
+.
+put
+(
+ConsentType
+.
+AD_USER_DATA
+,
+ConsentStatus
+.
+GRANTED
+);
+consentMap
+.
+put
+(
+ConsentType
+.
+AD_PERSONALIZATION
+,
+ConsentStatus
+.
+GRANTED
+);
+mFirebaseAnalytics
+.
+setConsent
+(
+consentMap
+);
+Kotlin
+Firebase
+.
+analytics
+.
+setConsent
+{
+analyticsStorage
+(
+ConsentStatus
+.
+GRANTED
+)
+adStorage
+(
+ConsentStatus
+.
+GRANTED
+)
+adUserData
+(
+ConsentStatus
+.
+GRANTED
+)
+adPersonalization
+(
+ConsentStatus
+.
+GRANTED
+)
+}
+Verify consent settings
+You can verify that your consent settings are working as intended by viewing the
+log messages for your app.
+Follow these steps:
+Enable verbose logging
+on your device.
+In the Android Studio logcat, find the log message that starts with
+Setting
+consent
+. For example, Ad storage is enabled, you'll see the following log
+message:
+Setting consent, ... AD_STORAGE=granted
+Send feedback
+Except as otherwise noted, the content of this page is licensed under the
+Creative Commons Attribution 4.0 License
+, and code samples are licensed under the
+Apache 2.0 License
+. For details, see the
+Google Developers Site Policies
+. Java is a registered trademark of Oracle and/or its affiliates.
+Last updated 2026-07-30 UTC.
+Need to tell us more?
+[[["Easy to understand","easyToUnderstand","thumb-up"],["Solved my problem","solvedMyProblem","thumb-up"],["Other","otherUp","thumb-up"]],[["Missing the information I need","missingTheInformationINeed","thumb-down"],["Too complicated / too many steps","tooComplicatedTooManySteps","thumb-down"],["Out of date","outOfDate","thumb-down"],["Samples / code issue","samplesCodeIssue","thumb-down"],["Other","otherDown","thumb-down"]],["Last updated 2026-07-30 UTC."],[],["Developers integrate consent mode with the Google Analytics for Firebase SDK to manage user consent. Key actions involve setting default consent states in the `info.plist` file using keys like `GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_STORAGE` with `true` or `false` values, which now include `ad_user_data` and `ad_personalization`. The `setConsent` method updates consent after app launch, overriding defaults and persisting across sessions. Upgrading to consent mode v2 requires adding the two new consent parameters to both `info.plist` and `setConsent` calls. Verification is done via the Xcode debug console, checking for specific consent parameters.\n"]]
+Engage
+Google AI Forum
+Google Developer Program
+Google Developer Groups
+Google Developer Experts
+Accelerators
+Google Cloud & NVIDIA
+Connect
+Blog
+Bluesky
+Instagram
+LinkedIn
+X (Twitter)
+YouTube
+Build
+Android
+Chrome
+Firebase
+Google AI Studio
+Google Antigravity
+Google Cloud
+Google Play
+View all
+Android
+Chrome
+Firebase
+Google Cloud Platform
+Google AI
+All products
+Terms
+Privacy
+Manage cookies
+English
+Deutsch
+Español
+Español – América Latina
+Français
+Indonesia
+Italiano
+Polski
+Português – Brasil
+Tiếng Việt
+Türkçe
+Русский
+עברית
+العربيّة
+فارسی
+हिंदी
+বাংলা
+ภาษาไทย
+中文 – 简体
+中文 – 繁體
+日本語
+한국어

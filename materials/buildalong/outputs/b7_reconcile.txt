@@ -1,0 +1,17 @@
+# Run 2026-12-12: Python 3.11.11, DuckDB 1.5.3, on the constructed rows (seed 20261212)
+delivered rows                         10141
+exact duplicates inside one table      183
+rows with debug_mode = 1               474
+rows with no user_pseudo_id            525
+  ...of which carry a user_id          256
+UTC date differs from event_date       126
+purchase rows with no value            68
+intraday rows the daily table holds    362
+
+AppsFlyer installs (deduplicated)      859
+AppsFlyer reinstall rows               32
+first_open rows as delivered           974
+  ...daily table, distinct rows        931
+  ...minus debug                       891
+  ...minus reinstalls (= AppsFlyer)    859
+  ...as distinct user_pseudo_id        807

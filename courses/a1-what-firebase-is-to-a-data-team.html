@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Leader session 1 of 6. The slice of Firebase a data and AI team touches, the free Spark plan against pay-as-you-go Blaze, a Firebase project as a Google Cloud project, and where Firebase sits beside AppsFlyer.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="What Firebase is to a data team - learn firebase with phoebe">
+<meta property="og:description" content="Leader session 1 of 6. Five Firebase products produce data a data team inherits. Which ones, on which plan, landing where, owned by whom.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/courses/a1-what-firebase-is-to-a-data-team.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What Firebase is to a data team - learn firebase with phoebe">
+<meta name="twitter:description" content="Leader session 1 of 6. The data and AI slice of Firebase, Spark against Blaze, and where Firebase sits beside AppsFlyer.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Leader session 1 · What Firebase is to a data team - learn firebase with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-firebase-with-phoebe</a> / Leader session 1 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Firebase with Phoebe · Leader track · Session 1 of 6</div>
+    <h1>What <span class="accent">Firebase</span> is to a data team</h1>
+    <p class="sub">Firebase is a large platform, and most of it is not your problem. A data and AI team inherits the output of five products: Analytics events, Crashlytics crash data, Remote Config and A/B Testing experiments, Firestore app data, and Firebase AI Logic calls to Gemini. Tonight we draw that slice, learn what the free Spark plan allows and what needs pay-as-you-go Blaze, and place Firebase beside the attribution tool the marketing team already reads.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Foundations</span>
+      <span class="chip audience">Data, product and engineering leaders</span>
+      <span class="chip audience">No code, no account</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · The slice, the plans, the neighbour</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: the ownership sheet</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co, a constructed direct-to-consumer tea brand, runs a mobile app called Tea Club for subscriptions and reorders, plus a small web companion. The mobile developer added the Firebase SDK on day one because it was free and the quickstart took an afternoon. Four months later the data team of three analysts is asked a question nobody planned for: "Can we trust the experiment result, and can we get all of this into BigQuery?" To answer, a leader first needs to know which parts of Firebase produce data, where that data goes, and which of it costs money.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A one-page Firebase ownership sheet for your own app: each product that produces data, what it produces, where it lands, which plan it needs and which role owns it. Kettle &amp; Co's constructed setup is the worked example. Plus one sentence for any planning meeting: Firebase produces the app's own record of what happened; the attribution tool decides who gets the credit; BigQuery is where the two meet.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the data and AI slice of the product</span>
+      <h2>Five products, one export</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">Firebase ships dozens of products. A data team touches five. Each one writes a different kind of record, and only some of those records travel to BigQuery on their own. The drawing below is the whole map a data team needs: the app on the left, the products in the middle, and the two places their data ends up.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The Tea Club app and web companion carry the Firebase SDK. Five products sit in the middle: Analytics writes events, Crashlytics writes crash reports, Remote Config and A/B Testing write parameter values and experiment membership, Firestore holds orders and profiles, AI Logic sends prompts to Gemini. Analytics, Crashlytics and A/B membership flow to the BigQuery export. Firestore data stays in Firestore. AI Logic calls go to Gemini and are logged for monitoring.">
+        <defs>
+          <filter id="a1Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a1Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a1H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a1L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a1S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a1A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a1N { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="a1H" x="30" y="26">THE SLICE OF FIREBASE A DATA AND AI TEAM INHERITS</text>
+
+        <g filter="url(#a1Sk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="120" width="150" height="120" rx="12" fill="#FFEBD1"/>
+          <rect x="260" y="50" width="250" height="44" rx="10" fill="#FF9100"/>
+          <rect x="260" y="106" width="250" height="44" rx="10" fill="#FF9100"/>
+          <rect x="260" y="162" width="250" height="44" rx="10" fill="#FF9100"/>
+          <rect x="260" y="218" width="250" height="44" rx="10" fill="#FFF7EC"/>
+          <rect x="260" y="274" width="250" height="44" rx="10" fill="#EAF1FE"/>
+          <rect x="610" y="78" width="240" height="140" rx="12" fill="#FFC400"/>
+          <rect x="610" y="244" width="240" height="88" rx="12" fill="#FFFFFF"/>
+          <path d="M180 160 L254 72" marker-end="url(#a1Ar)"/>
+          <path d="M180 170 L254 128" marker-end="url(#a1Ar)"/>
+          <path d="M180 180 L254 184" marker-end="url(#a1Ar)"/>
+          <path d="M180 190 L254 240" marker-end="url(#a1Ar)"/>
+          <path d="M180 200 L254 296" marker-end="url(#a1Ar)"/>
+          <path d="M510 72 L604 112" marker-end="url(#a1Ar)"/>
+          <path d="M510 128 L604 146" marker-end="url(#a1Ar)"/>
+          <path d="M510 184 L604 182" marker-end="url(#a1Ar)"/>
+          <path d="M510 240 L604 276" marker-end="url(#a1Ar)"/>
+          <path d="M510 296 L604 304" marker-end="url(#a1Ar)"/>
+        </g>
+
+        <text class="a1A" x="46" y="146">TEA CLUB</text>
+        <text class="a1L" x="46" y="166">Android + iOS app</text>
+        <text class="a1L" x="46" y="186">web companion</text>
+        <text class="a1S" x="46" y="210">one Firebase SDK,</text>
+        <text class="a1S" x="46" y="226">one project</text>
+
+        <text class="a1L" x="276" y="70">Analytics</text>
+        <text class="a1S" x="276" y="86" style="fill:#22180E">events, user properties</text>
+        <text class="a1L" x="276" y="126">Crashlytics</text>
+        <text class="a1S" x="276" y="142" style="fill:#22180E">crash reports, crash-free %</text>
+        <text class="a1L" x="276" y="182">Remote Config + A/B Testing</text>
+        <text class="a1S" x="276" y="198" style="fill:#22180E">parameters, experiment groups</text>
+        <text class="a1L" x="276" y="238">Firestore</text>
+        <text class="a1S" x="276" y="254">orders, profiles, subscriptions</text>
+        <text class="a1L" x="276" y="294">AI Logic</text>
+        <text class="a1S" x="276" y="310">prompts to Gemini, responses</text>
+
+        <text class="a1A" x="626" y="102">BIGQUERY EXPORT</text>
+        <text class="a1L" x="626" y="124">events_YYYYMMDD tables</text>
+        <text class="a1L" x="626" y="144">Crashlytics tables</text>
+        <text class="a1L" x="626" y="164">experiment membership</text>
+        <text class="a1S" x="626" y="186">rides on Analytics events as</text>
+        <text class="a1S" x="626" y="202">firebase_exp_ user properties</text>
+        <text class="a1A" x="626" y="266">STAYS WHERE IT IS BORN</text>
+        <text class="a1L" x="626" y="288">Firestore documents</text>
+        <text class="a1L" x="626" y="308">AI calls: Gemini + monitoring</text>
+
+        <text class="a1N" x="30" y="362">Three products reach BigQuery through the export. Firestore and AI Logic need their own route out.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the five products a data team inherits, and where each one's data lands</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>What each product writes, in one line each<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Analytics</strong> writes events: some automatic, such as <code>first_open</code> and <code>session_start</code>, some the app sends on purpose, such as <code>purchase</code>. The documentation is blunt about volume: "There is no limit on the total volume of events your app logs." <strong>Crashlytics</strong> writes crash reports and turns them into crash-free percentages. <strong>Remote Config</strong> changes what the app does without a new release, and <strong>A/B Testing</strong> splits users between values and reports which one did better. <strong>Firestore</strong> is a database the app reads and writes directly: Kettle's orders and subscriptions live there. <strong>Firebase AI Logic</strong> lets the app call Gemini models straight from the client.</p>
+        <p>For a data team the difference that matters is the last column of the drawing. Analytics, Crashlytics and experiment membership arrive in BigQuery through the export once someone links it; the export documentation lists Google Analytics, Cloud Messaging, Crashlytics, Performance Monitoring, A/B Testing and Remote Config personalization as the products that support it. Firestore documents and AI Logic calls do not appear there on their own.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What is deliberately left out<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Hosting, Authentication in depth, Cloud Functions, Data Connect, Cloud Messaging campaigns, App Distribution, Performance Monitoring and Extensions are all real Firebase products. They matter to the people who build and ship the app. They are out of scope here because they either produce no data a data team analyses, or they produce it through a route a data team rarely owns. If your company leans on one of them, add a row to the sheet in the build-along and write "outside the data lane" in the source column.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The SDK nobody remembers adding.</strong> A constructed but familiar scene: a product team asks the data team for retention by acquisition channel. The data team says it has no app data. Three weeks later someone notices the app has carried an analytics SDK since launch and has been logging events into a property nobody on the data team can open. The data existed the whole time. What was missing was a sheet that said which product writes what, and who holds the key.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers Spark against Blaze and the Google Cloud project underneath</span>
+      <h2>Two plans, one project</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Firebase has exactly two pricing plans. The pricing plans page puts them side by side: Spark is "No payment information needed to get started or to use only the no-cost Firebase products", and Blaze means you "Link a billing account to access more services and usage levels beyond the no-cost usage quota". The plan belongs to the whole project, not to one app in it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One Firebase project sits on top of one Google Cloud project. On the Spark plan with no billing account: Analytics, Crashlytics on mobile, A/B Testing, App Check, Remote Config within its quota, Firestore within its quota, Gemini Developer API models marked billing not required, and BigQuery through the sandbox with tables that expire after 60 days. On Blaze, with a billing account linked: streaming export, the Agent Platform Gemini API, and Google Cloud services. Linking a billing account upgrades the whole project.">
+        <defs>
+          <filter id="a1bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a1bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a1bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a1bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a1bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a1bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a1bW { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+        </style>
+
+        <text class="a1bH" x="30" y="26">ONE PROJECT, ONE PLAN, CHOSEN BY WHETHER A BILLING ACCOUNT IS LINKED</text>
+
+        <g filter="url(#a1bSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="268" width="820" height="40" rx="10" fill="#5C3000"/>
+          <rect x="30" y="50" width="390" height="200" rx="12" fill="#FFEBD1"/>
+          <rect x="460" y="50" width="390" height="200" rx="12" fill="#FFFFFF"/>
+          <path d="M420 150 L454 150" marker-end="url(#a1bAr)"/>
+        </g>
+
+        <text class="a1bA" x="48" y="76">SPARK · NO BILLING ACCOUNT</text>
+        <text class="a1bL" x="48" y="100">Analytics, A/B Testing, App Check</text>
+        <text class="a1bL" x="48" y="122">Crashlytics on Android and iOS</text>
+        <text class="a1bL" x="48" y="144">Remote Config within its no-cost quota</text>
+        <text class="a1bL" x="48" y="166">Firestore within its no-cost quota</text>
+        <text class="a1bL" x="48" y="188">Gemini Developer API (some models)</text>
+        <text class="a1bL" x="48" y="210">BigQuery through the sandbox</text>
+        <text class="a1bS" x="48" y="232">sandbox tables expire after 60 days</text>
+
+        <text class="a1bA" x="478" y="76">BLAZE · BILLING ACCOUNT LINKED</text>
+        <text class="a1bL" x="478" y="100">everything on Spark, plus:</text>
+        <text class="a1bL" x="478" y="122">streaming (intraday) export</text>
+        <text class="a1bL" x="478" y="144">Agent Platform Gemini API</text>
+        <text class="a1bL" x="478" y="166">Crashlytics for web (Preview)</text>
+        <text class="a1bL" x="478" y="188">paid Google Cloud services</text>
+        <text class="a1bS" x="478" y="216">budget alerts warn; they do not cap</text>
+        <text class="a1bS" x="478" y="232">usage or charges</text>
+
+        <text class="a1bW" x="48" y="293">UNDERNEATH: ONE GOOGLE CLOUD PROJECT. THE PLAN APPLIES TO EVERY APP IN IT.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the plan is a property of the project, set by one switch: a linked billing account</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>What Spark gives a data team, and the one line that bites<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Several products cost nothing on either plan: "No matter which Firebase pricing plan your project uses, you get full usage of the following Firebase products at no charge", and the list includes A/B Testing, App Check and Crashlytics. Remote Config, Firestore and AI Logic are listed with a no-cost quota and pay-as-you-go above it on Blaze. The Gemini Developer API route of AI Logic is "Available on both the no-cost Spark pricing plan and the pay-as-you-go Blaze pricing plan", while the Agent Platform Gemini API (formerly Vertex AI) "Always requires the pay-as-you-go Blaze pricing plan".</p>
+        <p>The line a data team trips on is this one: "Paid Google Cloud products and features (like Pub/Sub, Cloud Run, or BigQuery streaming for Analytics) are not available for projects on the Spark pricing plan." A Spark project can still link BigQuery through the no-cost sandbox, which gives the daily export with limits. Session 6 is the whole story of that hand-off.</p>
+        <p>Two official pages do not quite agree on which products are no-cost: the pricing page lists Analytics among them, while the pricing plans page leaves Analytics off its no-cost list. Neither puts Analytics behind Blaze. The sheet below records what each product needs, with the page it came from.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>A Firebase project is a Google Cloud project<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The projects page says it in one sentence: "A Firebase project is actually just a Google Cloud project that has additional Firebase-specific configurations and services enabled for it." Upgrading to Blaze "means that you're linking a Cloud Billing account to the underlying Google Cloud project", and "linking a Cloud Billing account to your project will auto-upgrade your project to the Blaze pricing plan". So the person who owns billing in Google Cloud can change the Firebase plan without opening the Firebase console. How Google Cloud projects, IAM and billing accounts fit together is taught in <a href="https://phoebefu6.github.io/learn-gcp-with-phoebe/">Learn Google Cloud with Phoebe ↗</a>.</p>
+        <p>Blaze carries one warning a leader should repeat to finance: "budget alerts do <em>not</em> cap your usage or charges". An alert is an email, not a brake.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The upgrade nobody decided.</strong> A constructed scene: an engineer links a billing account to try a Google Cloud service in the same project. The whole project is now on Blaze, including the AI feature whose per-user limit was never lowered from its default. Nothing went wrong that week. The point is that the plan changed as a side effect of an unrelated task, and nobody on the data or finance side was told.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers where Firebase sits beside AppsFlyer</span>
+      <h2>Same app, two record keepers</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">Kettle's marketing lead already reads installs and ROAS in AppsFlyer, the mobile measurement partner. Firebase runs in the same app. Both see the first launch, so both produce an install-shaped number, and the two numbers will not match. That is not a bug. AppsFlyer's job is to decide which media source gets the credit for an install. Firebase's job is to record what the app and its users did. One link explains the attribution side in depth: <a href="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/">Learn AppsFlyer with Phoebe ↗</a>.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The Tea Club app at the centre sends to two record keepers. AppsFlyer, above, answers who gets the credit for the install and for the revenue, and serves marketing. Firebase, below, answers what users did, crashed on, were shown and asked, and serves product and data. Both flow into BigQuery, where the data team joins them. In September 2026 AppsFlyer counts 859 installs and Firebase delivers 974 first_open rows, constructed.">
+        <defs>
+          <filter id="a1cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a1cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a1cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a1cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a1cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a1cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a1cC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+        </style>
+
+        <text class="a1cH" x="30" y="26">TWO RECORD KEEPERS IN ONE APP, ONE PLACE WHERE THEY MEET</text>
+
+        <g filter="url(#a1cSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="120" width="160" height="70" rx="12" fill="#FFEBD1"/>
+          <rect x="280" y="46" width="330" height="88" rx="12" fill="#EAF1FE"/>
+          <rect x="280" y="176" width="330" height="88" rx="12" fill="#FF9100"/>
+          <rect x="690" y="110" width="160" height="90" rx="12" fill="#FFC400"/>
+          <path d="M190 140 L274 96" marker-end="url(#a1cAr)"/>
+          <path d="M190 170 L274 216" marker-end="url(#a1cAr)"/>
+          <path d="M610 96 L684 136" marker-end="url(#a1cAr)"/>
+          <path d="M610 216 L684 176" marker-end="url(#a1cAr)"/>
+        </g>
+
+        <text class="a1cA" x="46" y="146">TEA CLUB APP</text>
+        <text class="a1cS" x="46" y="166">first launch seen</text>
+        <text class="a1cS" x="46" y="180">by both SDKs</text>
+
+        <text class="a1cC" x="296" y="70">APPSFLYER · MARKETING</text>
+        <text class="a1cL" x="296" y="92">Who gets the credit for the install?</text>
+        <text class="a1cS" x="296" y="112">859 installs in September (constructed),</text>
+        <text class="a1cS" x="296" y="126">reinstalls inside its window not counted</text>
+
+        <text class="a1cA" x="296" y="200">FIREBASE · PRODUCT AND DATA</text>
+        <text class="a1cL" x="296" y="222">What did users do, crash on, see, ask?</text>
+        <text class="a1cS" x="296" y="242" style="fill:#22180E">974 first_open rows delivered (constructed),</text>
+        <text class="a1cS" x="296" y="256" style="fill:#22180E">before any validation</text>
+
+        <text class="a1cA" x="706" y="136">BIGQUERY</text>
+        <text class="a1cL" x="706" y="158">the data team</text>
+        <text class="a1cL" x="706" y="178">joins the two</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - two honest record keepers with different jobs; the numbers are constructed for Kettle &amp; Co</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Why 859 and 974 are both honest<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>In the constructed September, AppsFlyer's deduplicated installs report holds 859 installs. Firebase delivers 974 <code>first_open</code> rows for the same app and month. Firebase's own definition explains most of the gap: <code>first_open</code> fires "the first time a user launches an app after installing or re-installing it", so a reinstall is a new first open, while AppsFlyer does not count a reinstall inside its re-attribution window. The rest is test phones, repeated rows and a table read twice. Builder session 7 splits the gap row by row: 859 + 32 reinstalls + 40 test-device first opens + 17 duplicate rows + 26 intraday copies = 974.</p>
+        <p>A leader does not need the arithmetic tonight. A leader needs the rule: never put an AppsFlyer number and a Firebase number in the same column without a line saying what each one counts.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Who owns which question at Kettle &amp; Co<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The roles are constructed and match the AppsFlyer course. The marketing lead owns install campaigns and reads AppsFlyer. The mobile developer owns both SDKs and every event call. The data team of three analysts owns the BigQuery export, validation and the metric layer. The finance partner asks what anything costs. What the AppsFlyer course did not need, and this one does, is an owner for stability alerts, for the experiment readout and for the AI feature's limits. The build-along makes you name them.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The Firebase ownership sheet</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">One page, one row per product, five columns: what it writes, where it lands, which plan it needs, who owns it, and the one question the data team will be asked about it. You fill it once for Kettle &amp; Co with the constructed setup, then once for your own app, writing "ask" wherever you do not know. Nobody needs a Firebase login for this.</p>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>List the products that write data in your app.</strong> Start from the five in the drawing. Cross out any your app does not use; add any it uses that are not on the list, marked "outside the data lane".</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co Tea Club (constructed)</span>Analytics      Android, iOS, web companion
+Crashlytics    Android, iOS
+Remote Config  Android, iOS (reorder_reminder_copy, brew_buddy_enabled, ai_model_name)
+A/B Testing    one experiment: Reorder reminder copy (experiment 3)
+Firestore      users, orders, subscriptions
+AI Logic       Brew Buddy, the tea recommender in the web companion</div>
+      </div>
+      <div class="step">
+        <p><strong>Write where each product's data lands.</strong> Console only, BigQuery export, or its own store. This column is the one that surprises people.</p>
+        <div class="prompt-box good"><span class="label">★ Where it lands</span>Analytics      console reports + BigQuery: dataset analytics_412000042, events_YYYYMMDD
+Crashlytics    console + BigQuery Crashlytics tables (mobile only)
+A/B Testing    console readout + firebase_exp_3 user property on every exported event
+Remote Config  the template in the console (values, not user data)
+Firestore      Firestore itself; no export to BigQuery set up
+AI Logic       Gemini calls; prompts and responses in AI monitoring</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the plan each row needs.</strong> Spark, Blaze, or "Spark with a limit". Kettle's production project <code>kettle-teaclub-prod</code> is on Blaze (constructed); the column still matters, because it tells you what a learner or a new team can rebuild on a free project.</p>
+        <div class="prompt-box good"><span class="label">★ The plan column</span>Analytics          Spark (no-cost)
+Daily export       Spark through the BigQuery sandbox (tables expire after 60 days)
+Streaming export   Blaze only
+Crashlytics        Spark on mobile; web is Preview and Blaze only
+Remote Config      Spark within its no-cost quota
+A/B Testing        Spark (no-cost)
+Firestore          Spark within its no-cost quota
+AI Logic           Spark on the Gemini Developer API; Blaze for Agent Platform</div>
+      </div>
+      <div class="step">
+        <p><strong>Name one owner per row.</strong> A role, not a team. If two roles are written in one cell, nobody owns it.</p>
+        <div class="prompt-box good"><span class="label">★ Owners at Kettle &amp; Co (constructed)</span>Analytics events     the mobile developer (sends), the data team (defines and validates)
+BigQuery export      the data team
+Crashlytics alerts   the mobile developer
+Experiment readout   the data team, with the marketing lead deciding
+AI Logic limits      the mobile developer, with the finance partner told the cap</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the one question per row.</strong> The question the data team will get first. Tonight you only write it; the next five sessions answer it.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's questions</span>Analytics      Why does Firebase show more installs than AppsFlyer?      (session 2)
+Crashlytics    Is the new release stable enough to keep rolling out?     (session 3)
+A/B Testing    Did the new reminder copy win?                            (session 4)
+AI Logic       What stops one user running up the Gemini bill?          (session 5)
+Export         What exactly lands in BigQuery, and for how long?        (session 6)</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The sheet that helps nobody</span>Firebase: installed, working, free
+(no products, no destinations, no owners, no plan)</div>
+
+    <div class="callout tip">
+      <p><strong>Ask "where does it land?" before "what does it measure?".</strong> A product whose data never reaches the warehouse cannot be joined, audited or kept. The destination column decides what the data team can promise.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 2</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Fill the sheet for your own app.</strong> One row per product that writes data. Write "ask" where you do not know, and who you will ask.</li>
+      <li><strong>Find out which plan your project is on.</strong> Ask whoever owns billing in Google Cloud. If the answer is Blaze, also ask who receives the budget alerts.</li>
+      <li><strong>Ask whether BigQuery export is linked.</strong> If it is, ask for the dataset name and whether streaming is on. If it is not, write down why.</li>
+      <li><strong>Bring one pair of numbers that disagree.</strong> An install, user or revenue figure from Firebase and one from another tool for the same week. Session 2 explains what Analytics counts.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and leader session 1 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · Kettle &amp; Co's data team wants Analytics events in BigQuery as they happen, within minutes. The project is on Spark. What is true?</p>
+      <button class="qopt" type="button">A · Streaming works on Spark as long as the sandbox has room</button>
+      <button class="qopt" type="button">B · Streaming export needs Blaze; Spark gets the daily export through the sandbox</button>
+      <button class="qopt" type="button">C · Analytics cannot be exported from a Spark project at all</button>
+      <button class="qopt" type="button">D · Streaming is free on both plans because Analytics is a no-cost product</button>
+      <p class="qwhy">The pricing plans page lists "BigQuery streaming for Analytics" among the paid features "not available for projects on the Spark pricing plan". A Spark project can still use the BigQuery sandbox for the daily export, with its limits.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · An engineer links a Cloud Billing account to the project to try a Google Cloud service. What happens to the Firebase plan?</p>
+      <button class="qopt" type="button">A · Nothing; Firebase plans are chosen only in the Firebase console</button>
+      <button class="qopt" type="button">B · Only the app that uses the new service moves to Blaze</button>
+      <button class="qopt" type="button">C · The project moves to Blaze, and budget alerts cap spending automatically</button>
+      <button class="qopt" type="button">D · The whole project moves to Blaze, and budget alerts do not cap charges</button>
+      <p class="qwhy">"Linking a Cloud Billing account to your project will auto-upgrade your project to the Blaze pricing plan", plans "apply to the entire project, not just to individual apps", and "budget alerts do not cap your usage or charges".</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · For September, AppsFlyer shows 859 installs and Firebase delivers 974 first_open rows for the same app. What is the sound first reading?</p>
+      <button class="qopt" type="button">A · Expected: the two count different things, and first_open also fires on a reinstall</button>
+      <button class="qopt" type="button">B · Firebase is double counting and should be switched off</button>
+      <button class="qopt" type="button">C · AppsFlyer is losing 115 installs and the SDK must be fixed</button>
+      <button class="qopt" type="button">D · Take the average of the two and report 917</button>
+      <p class="qwhy"><code>first_open</code> fires "the first time a user launches an app after installing or re-installing it", while AppsFlyer does not count a reinstall inside its re-attribution window. The rest of the constructed gap is test phones, repeated rows and a table read twice, all split out in builder session 7.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Spark and Blaze, no-cost products, auto-upgrade, budget alerts, streaming export not on Spark</span><span class="note">Firebase pricing plans, firebase.google.com/docs/projects/billing/firebase-pricing-plans, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">No-cost product list and per-product quotas</span><span class="note">Firebase Pricing, firebase.google.com/pricing, read 12 December 2026 (its list differs from the plans page; both shown)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">A Firebase project is a Google Cloud project</span><span class="note">Understand Firebase projects, firebase.google.com/docs/projects/learn-more, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Products that export to BigQuery</span><span class="note">Export Firebase data into BigQuery, firebase.google.com/docs/projects/bigquery-export, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Event volume; <code>first_open</code> on install or reinstall</span><span class="note">Log events (Android), firebase.google.com/docs/analytics/android/events; Automatically collected events, support.google.com/analytics/answer/9234069, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Gemini Developer API on Spark, Agent Platform Gemini API on Blaze</span><span class="note">Firebase AI Logic FAQ, firebase.google.com/docs/ai-logic/faq-and-troubleshooting, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co, Tea Club, its project, owners and counts</span><span class="note">Constructed: a fictional tea brand shared with the AppsFlyer course; counts printed by the bench in builder session 8</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Firebase codelabs and the Firebase YouTube channel</span><span class="note">The official self-study routes; named, not mapped</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Leader session 1 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>The slice</b><span>Analytics, Crashlytics, Remote Config + A/B Testing, Firestore, AI Logic. The rest is outside a data team's lane.</span></div>
+      <div class="cheat-item"><b>Where it lands</b><span>Analytics, Crashlytics and experiment groups reach BigQuery by export. Firestore and AI calls stay where they are born.</span></div>
+      <div class="cheat-item"><b>Two plans</b><span>Spark: no billing account. Blaze: billing linked. The plan covers the whole project.</span></div>
+      <div class="cheat-item"><b>The Spark line</b><span>No streaming export on Spark; daily export through the sandbox, tables expire after 60 days.</span></div>
+      <div class="cheat-item"><b>Beside AppsFlyer</b><span>AppsFlyer decides credit; Firebase records behaviour. 859 installs and 974 first_open rows are both honest (constructed).</span></div>
+      <div class="cheat-item"><b>The habit</b><span>Every product gets a destination, a plan and one named owner.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>What Analytics actually counts. Automatic, recommended and custom events, user properties, what consent mode removes from a row, why reports apply thresholds, and the documented reasons a Firebase count and an AppsFlyer count never line up.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Leader session 1 of 6 · learn-firebase-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a> &nbsp;·&nbsp; <a href="a2-what-analytics-counts.html">Next: What Analytics counts →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

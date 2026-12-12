@@ -1,0 +1,189 @@
+SOURCE: https://genkit.dev/docs/overview
+TITLE: Genkit | Open-source framework for AI-powered and agentic apps by Google | Genkit
+PAGE LAST UPDATED: not shown
+READ: 2026-12-12 (curl + bs4)
+
+ 
+
+An open-source framework for building full-stack, AI-powered and agentic applications, built and used in production by Google
+
+  Get Started 
+
+  View on GitHub 
+
+Genkit is Google’s open-source framework for building full-stack, AI-powered and agentic applications.
+
+It offers a unified interface for integrating AI models from many model providers, so you can use the best models for your needs. Rapidly build and deploy production-ready AI-powered and agentic applications—chatbots, automations, recommendation systems, and more—using streamlined APIs for multimodal content, structured outputs, tool calling, and agentic workflows.
+
+Get started with just a few lines of code:
+
+  Gemini 
+
+  Nano Banana 
+
+  OpenAI 
+
+  Anthropic 
+
+  xAI 
+
+  DeepSeek 
+
+  Ollama 
+
+```
+import { genkit } from 'genkit';import { googleAI } from '@genkit-ai/google-genai';
+const ai = genkit({ plugins: [googleAI()] });
+const { text } = await ai.generate({  model: googleAI.model('gemini-flash-latest'),  prompt: 'Why is the sky blue?',});
+```
+
+```
+import { genkit } from 'genkit';import { googleAI } from '@genkit-ai/google-genai';
+const ai = genkit({ plugins: [googleAI()] });
+const { media } = await ai.generate({  model: googleAI.model('gemini-nano-banana-2.1'),  prompt: 'a banana riding a bicycle',});
+```
+
+```
+import { genkit } from 'genkit';import { openAI } from '@genkit-ai/compat-oai/openai';
+const ai = genkit({ plugins: [openAI()] });
+const { text } = await ai.generate({  model: openAI.model('gpt-5.5'),  prompt: 'Why is the sky blue?',});
+```
+
+```
+import { genkit } from 'genkit';import { anthropic } from '@genkit-ai/anthropic';
+const ai = genkit({ plugins: [anthropic()] });
+const { text } = await ai.generate({  model: anthropic.model('claude-opus-4-8'),  prompt: 'Why is the sky blue?',});
+```
+
+```
+import { genkit } from 'genkit';import { xAI } from '@genkit-ai/compat-oai/xai';
+const ai = genkit({ plugins: [xAI()] });
+const { text } = await ai.generate({  model: xAI.model('grok-4.3'),  prompt: 'Why is the sky blue?',});
+```
+
+```
+import { genkit } from 'genkit';import { deepSeek } from '@genkit-ai/compat-oai/deepseek';
+const ai = genkit({ plugins: [deepSeek()] });
+const { text } = await ai.generate({  model: deepSeek.model('deepseek-chat'),  prompt: 'Why is the sky blue?',});
+```
+
+```
+import { genkit } from 'genkit';import { ollama } from 'genkitx-ollama';
+const ai = genkit({ plugins: [ollama()] });
+const { text } = await ai.generate({  model: ollama.model('gemma4:latest'),  prompt: 'Why is the sky blue?',});
+```
+
+Explore & build with Genkit
+Section titled “Explore & build with Genkit”
+
+Play with AI sample apps, with visualizations of the Genkit code that powers
+them, at no cost to you.
+
+Explore Genkit by Example
+
+Create your own AI-powered feature in minutes with our guides.
+
+Key capabilities
+Section titled “Key capabilities”
+
+Broad AI model support
+Use a unified interface to integrate with hundreds of models from providers like 
+Google
+, 
+OpenAI
+, 
+Anthropic
+, 
+Ollama
+, and more. Explore, compare, and use the best models for your needs.
+Simplified AI development
+Use streamlined APIs to build AI features with 
+structured output
+, 
+agentic tool calling
+, 
+context-aware generation
+, 
+multi-modal input/output
+, and more. Genkit handles the complexity of AI development, so you can build and iterate faster.
+Web and mobile ready
+Integrate seamlessly with frameworks and platforms including Next.js, React, Angular, iOS, and Android using 
+client helpers that call your flows over HTTP
+.
+Cross-language support
+Build with the language that best fits your project. Genkit provides SDKs for JavaScript/TypeScript, Go, Python, and Dart with consistent APIs and capabilities across all supported languages.
+Deploy anywhere
+Deploy AI logic to any environment that supports your chosen programming language, such as 
+Google Cloud Run
+ or 
+any other platform that runs your language’s binaries or containers
+, with or without Google services.
+Developer tools
+Accelerate AI development with a purpose-built, local 
+CLI and Developer UI
+. Test prompts and flows against individual inputs or datasets, compare outputs from different models, debug with detailed execution traces, and use immediate visual feedback to iterate rapidly on prompts. Coding with an AI assistant? 
+Genkit Agent Skills
+ teach it to write idiomatic Genkit code.
+Production monitoring
+Ship AI features with confidence using comprehensive production monitoring. Track model performance, request volumes, latency, and error rates in a 
+purpose-built dashboard
+. Identify issues quickly with detailed observability metrics, and ensure your AI features meet quality and performance targets in real-world usage.
+
+How does it work?
+Section titled “How does it work?”
+
+Genkit simplifies building AI-powered and agentic applications with an open-source SDK and unified APIs that
+work across various model providers and programming languages. It abstracts away complexity so you can focus on delivering great app experiences.
+
+Some key features offered by Genkit include:
+
+Text and image generation
+
+Type-safe, structured data generation
+
+Tool calling
+
+Prompt templating
+
+Persisted chat interfaces
+
+AI workflows
+
+AI-powered data retrieval (RAG)
+
+Genkit is designed for server-side deployment in multiple language environments, and also provides seamless client-side integration through 
+dedicated client helpers
+.
+
+Implementation path
+Section titled “Implementation path”
+
+1
+Choose your language and model provider
+Select the Genkit SDK for your preferred language (JavaScript/TypeScript, Go, Python, or Dart). Choose a model provider like 
+Google Gemini
+ or Anthropic, and get an API key. Some providers, like 
+Gemini Enterprise
+, may rely on a different means of authentication.
+2
+Install the SDK and initialize
+Install the Genkit SDK, model-provider package of your choice, and the Genkit CLI. Import the Genkit and provider packages and initialize Genkit with the provider API key.
+3
+Write and test AI features
+Use the Genkit SDK to build AI features for your use case, from basic text generation to complex multi-step agentic applications. Use the CLI and Developer UI to help you rapidly test and iterate.
+4
+Deploy and monitor
+Deploy your AI features to Firebase, Google Cloud Run, or any environment that supports your chosen programming language. Integrate them into your app, and monitor them in production in the Firebase console.
+
+Connect with us
+Section titled “Connect with us”
+
+Join us on Discord
+ – Get help, share
+ideas, and chat with other developers.
+
+Contribute on GitHub
+ – Report
+bugs, suggest features, or explore the source code.
+
+ 

@@ -1,0 +1,2039 @@
+[
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788221820919000,
+  "event_name": "first_open",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788221820
+    }
+   },
+   {
+    "key": "previous_first_open_count",
+    "value": {
+     "int_value": 0
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1000,
+  "user_id": null,
+  "user_pseudo_id": "89935f024be7fc93dfd8a93252ac4470",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "firebase_exp_3",
+    "value": {
+     "string_value": "0"
+    }
+   },
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "Android"
+  },
+  "geo": {
+   "country": "Japan"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "google-play"
+  },
+  "platform": "ANDROID",
+  "stream_id": "4120000421"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788221836926919,
+  "event_name": "session_start",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788221836
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1001,
+  "user_id": null,
+  "user_pseudo_id": "89935f024be7fc93dfd8a93252ac4470",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "firebase_exp_3",
+    "value": {
+     "string_value": "0"
+    }
+   },
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "Android"
+  },
+  "geo": {
+   "country": "Japan"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "google-play"
+  },
+  "platform": "ANDROID",
+  "stream_id": "4120000421"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788222643950676,
+  "event_name": "purchase",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788222643
+    }
+   },
+   {
+    "key": "transaction_id",
+    "value": {
+     "string_value": "T000001"
+    }
+   },
+   {
+    "key": "currency",
+    "value": {
+     "string_value": "JPY"
+    }
+   },
+   {
+    "key": "value",
+    "value": {
+     "double_value": 2600.0
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1004,
+  "user_id": null,
+  "user_pseudo_id": "89935f024be7fc93dfd8a93252ac4470",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "firebase_exp_3",
+    "value": {
+     "string_value": "0"
+    }
+   },
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "Android"
+  },
+  "geo": {
+   "country": "Japan"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "google-play"
+  },
+  "platform": "ANDROID",
+  "stream_id": "4120000421"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788223696958595,
+  "event_name": "first_open",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788223696
+    }
+   },
+   {
+    "key": "previous_first_open_count",
+    "value": {
+     "int_value": 0
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1005,
+  "user_id": null,
+  "user_pseudo_id": "db7bf809771750b96a7d28cb56a8696f",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "iOS"
+  },
+  "geo": {
+   "country": "Japan"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.2.0"
+  },
+  "traffic_source": {
+   "source": "teabox_qr"
+  },
+  "platform": "IOS",
+  "stream_id": "4120000422"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788223736966514,
+  "event_name": "session_start",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788223736
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1006,
+  "user_id": null,
+  "user_pseudo_id": "db7bf809771750b96a7d28cb56a8696f",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "iOS"
+  },
+  "geo": {
+   "country": "Japan"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.2.0"
+  },
+  "traffic_source": {
+   "source": "teabox_qr"
+  },
+  "platform": "IOS",
+  "stream_id": "4120000422"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788232745982352,
+  "event_name": "first_open",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788232745
+    }
+   },
+   {
+    "key": "previous_first_open_count",
+    "value": {
+     "int_value": 0
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1008,
+  "user_id": null,
+  "user_pseudo_id": "fd7084710cb1855e8c978604e314a64c",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "Android"
+  },
+  "geo": {
+   "country": "Japan"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "google-play"
+  },
+  "platform": "ANDROID",
+  "stream_id": "4120000421"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788232767990271,
+  "event_name": "session_start",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788232767
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1009,
+  "user_id": null,
+  "user_pseudo_id": "fd7084710cb1855e8c978604e314a64c",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "Android"
+  },
+  "geo": {
+   "country": "Japan"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "google-play"
+  },
+  "platform": "ANDROID",
+  "stream_id": "4120000421"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788234250006109,
+  "event_name": "first_open",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788234250
+    }
+   },
+   {
+    "key": "previous_first_open_count",
+    "value": {
+     "int_value": 0
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1011,
+  "user_id": null,
+  "user_pseudo_id": "176ed70ce3bbd951c21cdb4d85f9414a",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "firebase_exp_3",
+    "value": {
+     "string_value": "0"
+    }
+   },
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "iOS"
+  },
+  "geo": {
+   "country": "Japan"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "(direct)"
+  },
+  "platform": "IOS",
+  "stream_id": "4120000422"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788234256014028,
+  "event_name": "session_start",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788234256
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1012,
+  "user_id": null,
+  "user_pseudo_id": "176ed70ce3bbd951c21cdb4d85f9414a",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "firebase_exp_3",
+    "value": {
+     "string_value": "0"
+    }
+   },
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "iOS"
+  },
+  "geo": {
+   "country": "Japan"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "(direct)"
+  },
+  "platform": "IOS",
+  "stream_id": "4120000422"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788235362021947,
+  "event_name": "first_open",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788235362
+    }
+   },
+   {
+    "key": "previous_first_open_count",
+    "value": {
+     "int_value": 0
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1013,
+  "user_id": null,
+  "user_pseudo_id": "4c861cdc4c75b01ecf6a93abda0b5236",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "firebase_exp_3",
+    "value": {
+     "string_value": "0"
+    }
+   },
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "Android"
+  },
+  "geo": {
+   "country": "Japan"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "google-play"
+  },
+  "platform": "ANDROID",
+  "stream_id": "4120000421"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788235370029866,
+  "event_name": "session_start",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788235370
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1014,
+  "user_id": null,
+  "user_pseudo_id": "4c861cdc4c75b01ecf6a93abda0b5236",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "firebase_exp_3",
+    "value": {
+     "string_value": "0"
+    }
+   },
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "Android"
+  },
+  "geo": {
+   "country": "Japan"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "google-play"
+  },
+  "platform": "ANDROID",
+  "stream_id": "4120000421"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788239809045704,
+  "event_name": "first_open",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788239809
+    }
+   },
+   {
+    "key": "previous_first_open_count",
+    "value": {
+     "int_value": 0
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1016,
+  "user_id": null,
+  "user_pseudo_id": "c18ee75ccb0bd0f9cd802f2b368bde88",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "firebase_exp_3",
+    "value": {
+     "string_value": "1"
+    }
+   },
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "Android"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "kettle_email"
+  },
+  "platform": "ANDROID",
+  "stream_id": "4120000421"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788239832053623,
+  "event_name": "session_start",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788239832
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1017,
+  "user_id": null,
+  "user_pseudo_id": "c18ee75ccb0bd0f9cd802f2b368bde88",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "firebase_exp_3",
+    "value": {
+     "string_value": "1"
+    }
+   },
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "Android"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "kettle_email"
+  },
+  "platform": "ANDROID",
+  "stream_id": "4120000421"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788246201069461,
+  "event_name": "first_open",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788246201
+    }
+   },
+   {
+    "key": "previous_first_open_count",
+    "value": {
+     "int_value": 0
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1019,
+  "user_id": null,
+  "user_pseudo_id": null,
+  "privacy_info": {
+   "analytics_storage": "No",
+   "ads_storage": "No"
+  },
+  "user_properties": [],
+  "device": {
+   "category": "mobile",
+   "operating_system": "iOS"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "kettle_email"
+  },
+  "platform": "IOS",
+  "stream_id": "4120000422"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788246236077380,
+  "event_name": "session_start",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788246236
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1020,
+  "user_id": null,
+  "user_pseudo_id": null,
+  "privacy_info": {
+   "analytics_storage": "No",
+   "ads_storage": "No"
+  },
+  "user_properties": [],
+  "device": {
+   "category": "mobile",
+   "operating_system": "iOS"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "kettle_email"
+  },
+  "platform": "IOS",
+  "stream_id": "4120000422"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788246428085299,
+  "event_name": "first_open",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788246428
+    }
+   },
+   {
+    "key": "previous_first_open_count",
+    "value": {
+     "int_value": 0
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1021,
+  "user_id": null,
+  "user_pseudo_id": "25aa4f2580df3f61d705b7d9da56db78",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "firebase_exp_3",
+    "value": {
+     "string_value": "1"
+    }
+   },
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "iOS"
+  },
+  "geo": {
+   "country": "Japan"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.2.0"
+  },
+  "traffic_source": {
+   "source": "(direct)"
+  },
+  "platform": "IOS",
+  "stream_id": "4120000422"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788246437093218,
+  "event_name": "session_start",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788246437
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1022,
+  "user_id": null,
+  "user_pseudo_id": "25aa4f2580df3f61d705b7d9da56db78",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "firebase_exp_3",
+    "value": {
+     "string_value": "1"
+    }
+   },
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "iOS"
+  },
+  "geo": {
+   "country": "Japan"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.2.0"
+  },
+  "traffic_source": {
+   "source": "(direct)"
+  },
+  "platform": "IOS",
+  "stream_id": "4120000422"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788246460101137,
+  "event_name": "first_open",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788246460
+    }
+   },
+   {
+    "key": "previous_first_open_count",
+    "value": {
+     "int_value": 0
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1023,
+  "user_id": null,
+  "user_pseudo_id": "a09ca2669181ffdaa0dc729317c59930",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "firebase_exp_3",
+    "value": {
+     "string_value": "1"
+    }
+   },
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "iOS"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.2.0"
+  },
+  "traffic_source": {
+   "source": "(direct)"
+  },
+  "platform": "IOS",
+  "stream_id": "4120000422"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788246495109056,
+  "event_name": "session_start",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788246495
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1024,
+  "user_id": null,
+  "user_pseudo_id": "a09ca2669181ffdaa0dc729317c59930",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "firebase_exp_3",
+    "value": {
+     "string_value": "1"
+    }
+   },
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "iOS"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.2.0"
+  },
+  "traffic_source": {
+   "source": "(direct)"
+  },
+  "platform": "IOS",
+  "stream_id": "4120000422"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788247932148651,
+  "event_name": "first_open",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788247932
+    }
+   },
+   {
+    "key": "previous_first_open_count",
+    "value": {
+     "int_value": 0
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1029,
+  "user_id": null,
+  "user_pseudo_id": "ad12e2b819507a4e5f9da5a468a94310",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "iOS"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "(direct)"
+  },
+  "platform": "IOS",
+  "stream_id": "4120000422"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788247964156570,
+  "event_name": "session_start",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788247964
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1030,
+  "user_id": null,
+  "user_pseudo_id": "ad12e2b819507a4e5f9da5a468a94310",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "iOS"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "(direct)"
+  },
+  "platform": "IOS",
+  "stream_id": "4120000422"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788248383180327,
+  "event_name": "purchase",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788248383
+    }
+   },
+   {
+    "key": "transaction_id",
+    "value": {
+     "string_value": "T000005"
+    }
+   },
+   {
+    "key": "currency",
+    "value": {
+     "string_value": "GBP"
+    }
+   },
+   {
+    "key": "value",
+    "value": {
+     "double_value": 9.5
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1033,
+  "user_id": null,
+  "user_pseudo_id": "ad12e2b819507a4e5f9da5a468a94310",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "iOS"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "(direct)"
+  },
+  "platform": "IOS",
+  "stream_id": "4120000422"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788253823196165,
+  "event_name": "session_start",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788253823
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1035,
+  "user_id": null,
+  "user_pseudo_id": "58b035dbe6.1758569217",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "desktop",
+   "operating_system": "Web"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": null,
+  "traffic_source": {
+   "source": "(direct)"
+  },
+  "platform": "WEB",
+  "stream_id": "4120000423"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788254809219922,
+  "event_name": "session_start",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788254809
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1038,
+  "user_id": null,
+  "user_pseudo_id": "43225de4de.1758062718",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "desktop",
+   "operating_system": "Web"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": null,
+  "traffic_source": {
+   "source": "brew_buddy_web"
+  },
+  "platform": "WEB",
+  "stream_id": "4120000423"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788255651235760,
+  "event_name": "first_open",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788255651
+    }
+   },
+   {
+    "key": "previous_first_open_count",
+    "value": {
+     "int_value": 1
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1040,
+  "user_id": "KC-160014",
+  "user_pseudo_id": "536391cc39270e39478dabdaeca19adf",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "Android"
+  },
+  "geo": {
+   "country": "Japan"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "google-play"
+  },
+  "platform": "ANDROID",
+  "stream_id": "4120000421"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788255665243679,
+  "event_name": "session_start",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788255665
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1041,
+  "user_id": "KC-160014",
+  "user_pseudo_id": "536391cc39270e39478dabdaeca19adf",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "Android"
+  },
+  "geo": {
+   "country": "Japan"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "google-play"
+  },
+  "platform": "ANDROID",
+  "stream_id": "4120000421"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788256351259517,
+  "event_name": "first_open",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788256351
+    }
+   },
+   {
+    "key": "previous_first_open_count",
+    "value": {
+     "int_value": 0
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1043,
+  "user_id": null,
+  "user_pseudo_id": "93a1892656e086f137e60078fd36ce46",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "Android"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "google-play"
+  },
+  "platform": "ANDROID",
+  "stream_id": "4120000421"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788256365267436,
+  "event_name": "session_start",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788256365
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1044,
+  "user_id": null,
+  "user_pseudo_id": "93a1892656e086f137e60078fd36ce46",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "Android"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "google-play"
+  },
+  "platform": "ANDROID",
+  "stream_id": "4120000421"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788256716291193,
+  "event_name": "purchase",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788256716
+    }
+   },
+   {
+    "key": "transaction_id",
+    "value": {
+     "string_value": "T000006"
+    }
+   },
+   {
+    "key": "currency",
+    "value": {
+     "string_value": "JPY"
+    }
+   },
+   {
+    "key": "value",
+    "value": {
+     "double_value": 2600.0
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1047,
+  "user_id": "KC-160014",
+  "user_pseudo_id": "536391cc39270e39478dabdaeca19adf",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "Android"
+  },
+  "geo": {
+   "country": "Japan"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "google-play"
+  },
+  "platform": "ANDROID",
+  "stream_id": "4120000421"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788257904299112,
+  "event_name": "first_open",
+  "event_params": [
+   {
+    "key": "debug_mode",
+    "value": {
+     "int_value": 1
+    }
+   },
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788257904
+    }
+   },
+   {
+    "key": "previous_first_open_count",
+    "value": {
+     "int_value": 1
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1048,
+  "user_id": "KC-100005",
+  "user_pseudo_id": "e27fd114e4026715259cbf48bbedee71",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "firebase_exp_3",
+    "value": {
+     "string_value": "1"
+    }
+   },
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "Android"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "(direct)"
+  },
+  "platform": "ANDROID",
+  "stream_id": "4120000421"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788246201069461,
+  "event_name": "first_open",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788246201
+    }
+   },
+   {
+    "key": "previous_first_open_count",
+    "value": {
+     "int_value": 0
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1019,
+  "user_id": null,
+  "user_pseudo_id": null,
+  "privacy_info": {
+   "analytics_storage": "No",
+   "ads_storage": "No"
+  },
+  "user_properties": [],
+  "device": {
+   "category": "mobile",
+   "operating_system": "iOS"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "kettle_email"
+  },
+  "platform": "IOS",
+  "stream_id": "4120000422"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788246236077380,
+  "event_name": "session_start",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788246236
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1020,
+  "user_id": null,
+  "user_pseudo_id": null,
+  "privacy_info": {
+   "analytics_storage": "No",
+   "ads_storage": "No"
+  },
+  "user_properties": [],
+  "device": {
+   "category": "mobile",
+   "operating_system": "iOS"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "kettle_email"
+  },
+  "platform": "IOS",
+  "stream_id": "4120000422"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788246937124894,
+  "event_name": "brew_timer_started",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788246937
+    }
+   },
+   {
+    "key": "blend",
+    "value": {
+     "string_value": "earl_grey_100g"
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1026,
+  "user_id": null,
+  "user_pseudo_id": null,
+  "privacy_info": {
+   "analytics_storage": "No",
+   "ads_storage": "No"
+  },
+  "user_properties": [],
+  "device": {
+   "category": "mobile",
+   "operating_system": "iOS"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "kettle_email"
+  },
+  "platform": "IOS",
+  "stream_id": "4120000422"
+ },
+ {
+  "_table": "events_20260903",
+  "event_date": "20260903",
+  "event_timestamp": 1788430985086600,
+  "event_name": "first_open",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788430985
+    }
+   },
+   {
+    "key": "previous_first_open_count",
+    "value": {
+     "int_value": 0
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1400,
+  "user_id": null,
+  "user_pseudo_id": null,
+  "privacy_info": {
+   "analytics_storage": "No",
+   "ads_storage": "No"
+  },
+  "user_properties": [],
+  "device": {
+   "category": "mobile",
+   "operating_system": "Android"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "google-play"
+  },
+  "platform": "ANDROID",
+  "stream_id": "4120000421"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788257904299112,
+  "event_name": "first_open",
+  "event_params": [
+   {
+    "key": "debug_mode",
+    "value": {
+     "int_value": 1
+    }
+   },
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788257904
+    }
+   },
+   {
+    "key": "previous_first_open_count",
+    "value": {
+     "int_value": 1
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1048,
+  "user_id": "KC-100005",
+  "user_pseudo_id": "e27fd114e4026715259cbf48bbedee71",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "firebase_exp_3",
+    "value": {
+     "string_value": "1"
+    }
+   },
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "Android"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "(direct)"
+  },
+  "platform": "ANDROID",
+  "stream_id": "4120000421"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788257909307031,
+  "event_name": "session_start",
+  "event_params": [
+   {
+    "key": "debug_mode",
+    "value": {
+     "int_value": 1
+    }
+   },
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788257909
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1049,
+  "user_id": "KC-100005",
+  "user_pseudo_id": "e27fd114e4026715259cbf48bbedee71",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "firebase_exp_3",
+    "value": {
+     "string_value": "1"
+    }
+   },
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "Android"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "(direct)"
+  },
+  "platform": "ANDROID",
+  "stream_id": "4120000421"
+ },
+ {
+  "_table": "events_20260901",
+  "event_date": "20260901",
+  "event_timestamp": 1788257964314950,
+  "event_name": "add_to_cart",
+  "event_params": [
+   {
+    "key": "debug_mode",
+    "value": {
+     "int_value": 1
+    }
+   },
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1788257964
+    }
+   },
+   {
+    "key": "currency",
+    "value": {
+     "string_value": "GBP"
+    }
+   },
+   {
+    "key": "value",
+    "value": {
+     "double_value": 11.0
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 1050,
+  "user_id": "KC-100005",
+  "user_pseudo_id": "e27fd114e4026715259cbf48bbedee71",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "firebase_exp_3",
+    "value": {
+     "string_value": "1"
+    }
+   },
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "mobile",
+   "operating_system": "Android"
+  },
+  "geo": {
+   "country": "United Kingdom"
+  },
+  "app_info": {
+   "id": "co.kettleandco.teaclub",
+   "version": "1.3.0"
+  },
+  "traffic_source": {
+   "source": "(direct)"
+  },
+  "platform": "ANDROID",
+  "stream_id": "4120000421"
+ },
+ {
+  "_table": "events_intraday_20260930",
+  "event_date": "20260930",
+  "event_timestamp": 1790723565043046,
+  "event_name": "first_visit",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1790723565
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 10234,
+  "user_id": null,
+  "user_pseudo_id": "2ce416b9ac.1756312430",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "desktop",
+   "operating_system": "Web"
+  },
+  "geo": {
+   "country": "Japan"
+  },
+  "app_info": null,
+  "traffic_source": null,
+  "platform": "WEB",
+  "stream_id": "4120000423"
+ },
+ {
+  "_table": "events_intraday_20260930",
+  "event_date": "20260930",
+  "event_timestamp": 1790723599050965,
+  "event_name": "session_start",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1790723599
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 10235,
+  "user_id": null,
+  "user_pseudo_id": "2ce416b9ac.1756312430",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "desktop",
+   "operating_system": "Web"
+  },
+  "geo": {
+   "country": "Japan"
+  },
+  "app_info": null,
+  "traffic_source": null,
+  "platform": "WEB",
+  "stream_id": "4120000423"
+ },
+ {
+  "_table": "events_intraday_20260930",
+  "event_date": "20260930",
+  "event_timestamp": 1790723980058884,
+  "event_name": "sign_up",
+  "event_params": [
+   {
+    "key": "ga_session_id",
+    "value": {
+     "int_value": 1790723980
+    }
+   },
+   {
+    "key": "method",
+    "value": {
+     "string_value": "web"
+    }
+   }
+  ],
+  "event_bundle_sequence_id": 10236,
+  "user_id": "KC-172465",
+  "user_pseudo_id": "2ce416b9ac.1756312430",
+  "privacy_info": {
+   "analytics_storage": "Yes",
+   "ads_storage": "Yes"
+  },
+  "user_properties": [
+   {
+    "key": "tea_club_tier",
+    "value": {
+     "string_value": "free"
+    }
+   }
+  ],
+  "device": {
+   "category": "desktop",
+   "operating_system": "Web"
+  },
+  "geo": {
+   "country": "Japan"
+  },
+  "app_info": null,
+  "traffic_source": null,
+  "platform": "WEB",
+  "stream_id": "4120000423"
+ }
+]

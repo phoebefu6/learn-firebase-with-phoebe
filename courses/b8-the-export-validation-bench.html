@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 8 of 8. Seven checks on 10,141 constructed Firebase export rows, a six-rung ladder to retention, conversion, revenue and ARPU, three break buttons and an A/B readout that changes its verdict.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="The export validation bench - learn firebase with phoebe">
+<meta property="og:description" content="Builder session 8 of 8. As delivered, the reorder reminder wins by +10.0 points. Validated, it is -1.1 points and no winner. Click the rungs to see which fix moved it.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/courses/b8-the-export-validation-bench.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The export validation bench - learn firebase with phoebe">
+<meta name="twitter:description" content="Builder session 8 of 8. Validate a constructed Firebase export, climb a six-rung ladder, then break it on purpose.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 8 · The export validation bench - learn firebase with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-firebase-with-phoebe</a> / Builder session 8 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Firebase with Phoebe · Builder track · Session 8 of 8</div>
+    <h1>The export <span class="accent">validation bench</span></h1>
+    <p class="sub">The capstone. One month of Tea Club's constructed BigQuery export, 10,141 rows with seven kinds of defect planted in known quantities. First the checks, each with what was found beside what was planted. Then a six-rung ladder from rows as delivered to a validated table, with retention, purchase conversion, revenue and ARPU recomputed on every rung. Then three break buttons and an anti-lever. Last, the reorder reminder experiment read on every rung, where the verdict changes.</p>
+    <div class="chip-row">
+      <span class="chip level">🔴 Capstone</span>
+      <span class="chip audience">Analysts and analytics engineers</span>
+      <span class="chip audience">A browser; no account</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:2">3-11 · Validate before you measure</span>
+      <span class="a3" style="flex:6">11-39 · The bench</span>
+      <span class="a4" style="flex:1">39-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">It is the first week of October at Kettle &amp; Co, a constructed tea brand. The marketing lead has seen the A/B Testing console call the new reorder reminder copy a likely winner and wants it rolled out to everyone. The finance partner wants September revenue from the app. The data team holds dataset <code>analytics_412000042</code>: daily tables <code>events_20260901</code> to <code>events_20260930</code>, plus <code>events_intraday_20260930</code>, which someone's wildcard query also picked up. Builder sessions 6 and 7 taught the schema and each check one at a time. Tonight they run together, in order, and every number on this page is computed by the bench below.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you click every lever</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A validation ladder you can copy onto any Firebase export: six named rungs, each one a single fix, each with the numbers it moved. And two sentences for the Monday meeting: "As delivered, the new copy wins by 10.0 points. With test devices removed it loses by 1.1 points and is not significant, so we do not roll it out on this evidence."</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the order of validation</span>
+      <h2>Validate first, then measure</h2>
+      <span class="tag concept">8 min live</span>
+    </div>
+    <p class="lede">Every rung removes one documented reason the rows overstate or misplace what happened. The order is not arbitrary. Duplicates go first because every later count would double them. Debug traffic goes before any user count because QA phones are real app instances. Consent comes before anything per user, the clock before anything per day, and the intraday overlap last, because it only matters once a query reaches the day the stream is still writing.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A ladder of six rungs from rows as delivered at the top to intraday de-overlapped at the bottom. Beside each rung, the fix it applies and the row count after it: 10,141 delivered, 9,958 deduplicated, 9,484 with debug traffic removed, the same 9,484 consent-aware and time zone aligned, 9,122 with the intraday copy dropped. On the right, the experiment readout: plus 10.0 points as delivered, minus 1.1 points from rung 3 onwards.">
+        <defs>
+          <filter id="b8Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b8Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b8H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b8L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b8S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b8A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b8N { font: 800 13px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b8W { font: 800 13px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+        </style>
+
+        <text class="b8H" x="30" y="26">SIX RUNGS, ONE FIX EACH, THE SAME METRICS RECOMPUTED ON EVERY RUNG</text>
+
+        <g filter="url(#b8Sk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M60 46 L60 340"/>
+          <path d="M100 46 L100 340"/>
+          <rect x="120" y="50" width="420" height="38" rx="8" fill="#FF9100"/>
+          <rect x="120" y="98" width="420" height="38" rx="8" fill="#FFEBD1"/>
+          <rect x="120" y="146" width="420" height="38" rx="8" fill="#FFEBD1"/>
+          <rect x="120" y="194" width="420" height="38" rx="8" fill="#FFEBD1"/>
+          <rect x="120" y="242" width="420" height="38" rx="8" fill="#FFEBD1"/>
+          <rect x="120" y="290" width="420" height="38" rx="8" fill="#FFC400"/>
+          <rect x="610" y="60" width="240" height="92" rx="12" fill="#FFFFFF"/>
+          <rect x="610" y="214" width="240" height="108" rx="12" fill="#EAF1FE"/>
+          <path d="M540 69 L604 100" marker-end="url(#b8Ar)"/>
+          <path d="M540 165 L604 250" marker-end="url(#b8Ar)"/>
+        </g>
+        <g stroke="#22180E" stroke-width="2" stroke-linecap="round">
+          <path d="M60 69 L100 69"/><path d="M60 117 L100 117"/><path d="M60 165 L100 165"/>
+          <path d="M60 213 L100 213"/><path d="M60 261 L100 261"/><path d="M60 309 L100 309"/>
+        </g>
+
+        <text class="b8L" x="134" y="74">1 · Rows as delivered</text>
+        <text class="b8N" x="460" y="74">10,141</text>
+        <text class="b8L" x="134" y="122">2 · Deduplicated</text>
+        <text class="b8S" x="270" y="122">183 copies dropped</text>
+        <text class="b8N" x="460" y="122">9,958</text>
+        <text class="b8L" x="134" y="170">3 · Debug traffic removed</text>
+        <text class="b8S" x="318" y="170">474 rows</text>
+        <text class="b8N" x="460" y="170">9,484</text>
+        <text class="b8L" x="134" y="218">4 · Consent-aware</text>
+        <text class="b8S" x="270" y="218">users need an id</text>
+        <text class="b8N" x="460" y="218">9,484</text>
+        <text class="b8L" x="134" y="266">5 · Time zone aligned</text>
+        <text class="b8S" x="300" y="266">days by event_date</text>
+        <text class="b8N" x="460" y="266">9,484</text>
+        <text class="b8L" x="134" y="314">6 · Intraday de-overlapped</text>
+        <text class="b8S" x="330" y="314">362 rows</text>
+        <text class="b8N" x="460" y="314">9,122</text>
+
+        <text class="b8A" x="626" y="84">EXPERIMENT, AS DELIVERED</text>
+        <text class="b8N" x="626" y="108">variant +10.0 pts</text>
+        <text class="b8S" x="626" y="128">one-tailed p 0.014</text>
+        <text class="b8S" x="626" y="142">reads as a winner</text>
+
+        <text class="b8A" x="626" y="238">FROM RUNG 3 ON</text>
+        <text class="b8N" x="626" y="262">variant -1.1 pts</text>
+        <text class="b8S" x="626" y="280">one-tailed p 0.596</text>
+        <text class="b8S" x="626" y="296">no winner: the 40 QA phones</text>
+        <text class="b8S" x="626" y="310">were all in the variant</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the ladder on constructed rows; every count is printed by the bench below</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Why each rung is grounded in the docs<span class="mini">5 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Debug traffic.</strong> The DebugView page says events logged in debug mode "are included in your daily BigQuery export by default". Kettle's QA team ran 40 test app instances, and every one of them landed in the export with <code>debug_mode = 1</code> on its rows.</p>
+        <p><strong>The clock.</strong> The export schema gives two times in every row: <code>event_date</code> is "YYYYMMDD format in the registered timezone of your app", while <code>event_timestamp</code> is "in microseconds, UTC". Kettle's property runs on Europe/London, one hour ahead of UTC all September, so an event at 00:30 local on the 15th carries a UTC timestamp on the 14th.</p>
+        <p><strong>The intraday table.</strong> The setup page is direct: "You should query events_YYYYMMDD rather than events_intraday_YYYYMMDD so you're querying a stable dataset for the day." A wildcard over <code>events_*</code> or <code>events_2026*</code> silently reads both.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What the bench is, and what it is not<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The bench runs in this page on rows generated with a fixed seed. Field names and documented behaviours follow the Firebase and Google Analytics documentation as read on 12 December 2026; the rows, people and money are constructed. A Python twin recomputes every figure and the two agree on all 861 compared values, and a DuckDB script reproduces the Stage 1 counts. It is not Google Analytics: a real property also applies data thresholds, modelling and processing rules that are not public, and the A/B Testing console computes its own readout.</p>
+        <p>Where the documentation gives no definition, the bench uses its own and says so in the note under each table: new users are <code>first_open</code> rows with <code>previous_first_open_count</code> 0, day 1 and day 7 retention are activity on exactly that day after first open, and ARPU is revenue divided by active users.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="section" id="bench">
+    <div class="section-kicker">
+      <span class="klabel">Build-along · the main event</span>
+      <h2>Run the checks, climb the ladder, then break it</h2>
+      <span class="tag demo">★ 28 min · everyone clicks</span>
+    </div>
+    <p class="lede">The bench opens on rung 6, the validated view. Click rung 1 first to see the numbers the marketing lead saw, then walk down one rung at a time and read the tiles under the buttons after each click. Revenue as delivered stays on the left tile; the selected rung sits beside it.</p>
+
+    <div id="fb-bench"></div>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Read Stage 1 before any metric.</strong> Seven checks, each with a found count and a planted count. Open the sample row first: one nested <code>purchase</code> row, then the same row flattened, so you see where <code>transaction_id</code>, <code>currency</code> and <code>value</code> live inside <code>event_params</code>.</p>
+        <div class="prompt-box good"><span class="label">★ What Stage 1 prints for Kettle &amp; Co (constructed)</span>Exact duplicate rows inside one table           183 found, 183 planted (6 are purchases)
+Rows with debug_mode = 1                         474 found, 474 planted
+Rows with no user_pseudo_id                      525 found, 525 planted (256 carry a user_id)
+Rows whose UTC date differs from event_date      126 found, 126 planted
+purchase rows with no currency and no value       68 found,  68 planted (all iOS 1.2.0)
+Intraday rows the daily table already holds      362 found, 362 planted
+Reinstall first_opens                             32 found,  32 planted</div>
+      </div>
+      <div class="step">
+        <p><strong>Read the first_open gap under Stage 1.</strong> AppsFlyer's 859 installs plus 32 reinstalls, 40 QA debug first opens, 17 duplicate rows and 26 intraday copies make the 974 <code>first_open</code> rows delivered. Every row of the gap has a documented cause.</p>
+      </div>
+      <div class="step">
+        <p><strong>Click rung 1, then rung 2.</strong> Rows fall from 10,141 to 9,958. Revenue moves from £8,505.11 to £8,427.61: six of the duplicate copies were purchases, re-sent by the iOS 1.3.0 build. New users stay at 813, because a copied <code>first_open</code> is still one app instance.</p>
+      </div>
+      <div class="step">
+        <p><strong>Click rung 3 and watch the money.</strong> Revenue drops to £6,457.61 and ARPU from £8.22 to £6.56. The 40 QA instances bought something on every test pass. Now look at Stage 3: the experiment flips from +10.0 points to -1.1 points, because every QA phone had been forced into the variant.</p>
+        <div class="prompt-box good"><span class="label">★ The debug filter in SQL (the shape; run on your own export)</span>SELECT *
+FROM   `kettle-teaclub-prod.analytics_412000042.events_*`
+WHERE  _TABLE_SUFFIX BETWEEN '20260901' AND '20260930'
+  AND  NOT EXISTS (SELECT 1 FROM UNNEST(event_params) AS p
+                   WHERE p.key = 'debug_mode' AND p.value.int_value = 1);</div>
+      </div>
+      <div class="step">
+        <p><strong>Click rung 4.</strong> Rows do not change, but ARPU moves from £6.56 to £6.22. Rows with no <code>user_pseudo_id</code> cannot belong to a user, so their revenue leaves the per-user numerator while total revenue stays. Consent removed the identifier, not the purchase.</p>
+      </div>
+      <div class="step">
+        <p><strong>Click rung 5.</strong> Money does not move. Day 1 retention goes from 43.6% to 44.4% and day 7 from 26.1% to 26.3%: 126 rows had been put on the wrong day by reading the UTC timestamp as the date.</p>
+      </div>
+      <div class="step">
+        <p><strong>Click rung 6.</strong> The intraday copy of 30 September goes: 9,484 rows become 9,122, revenue becomes £6,214.11 and ARPU £5.97. The setup page gives the rule: query the daily table, not the intraday one.</p>
+      </div>
+      <div class="step">
+        <p><strong>Press each break button on rung 6, one at a time.</strong> Each one undoes a single rule, and the note under the buttons counts how many results it changes.</p>
+        <div class="prompt-box good"><span class="label">★ What each break does on rung 6</span>Count web first_visit as installs    new users 957, day 7 25.1%          (16 results change)
+Count reinstalls as new users        new users 835, day 1 44.9%          (20 results change)
+Add JPY values as if they were GBP   revenue £409,182.00, ARPU £415.08   (18 results change)</div>
+      </div>
+      <div class="step">
+        <p><strong>Press the anti-lever last.</strong> "Count every row, skip validation" counts every delivered row, treats web visitors and reinstalls as new users, and adds yen as pounds. Revenue reads £422,813.00 against a validated £6,214.11. This is the number that would reach a board slide if nobody asked which rung it came from.</p>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The query behind the Monday message</span>SELECT event_name, count(*) AS events, sum(value) AS revenue
+FROM   `kettle-teaclub-prod.analytics_412000042.events_*`   -- daily + intraday, debug rows, duplicates
+GROUP  BY event_name;
+-- 10,141 rows, "revenue" read straight off the row value: three currencies and 40 test phones inside</div>
+
+    <div class="callout tip">
+      <p><strong>Write the rung beside the number.</strong> "Revenue £6,214.11, deduplicated, debug removed, days by event_date, daily tables only" is a number someone can check. "Revenue £6,214.11" is a number someone can only believe. The rung names on the ladder are the wording to copy.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers what the validated table can and cannot say</span>
+      <h2>Reading the validated table honestly</h2>
+      <span class="tag concept">self-study</span>
+    </div>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The experiment: why the verdict flips, and what the console does differently<span class="mini">5 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Firebase A/B Testing documents its method: it "uses frequentist inference", with a significance level of 0.05 and p-values from a one-tailed test. Stage 3 follows that framing with a two-proportion z test of our own; it is a teaching readout, not the console's calculation. As delivered, the baseline converts 33.8% (75 of 222) and the variant 43.8% (106 of 242): +10.0 points, p 0.014, interval +1.2 to +18.8 points. From rung 3 on, the variant is 32.7% (66 of 202): -1.1 points, p 0.596, interval -10.1 to +7.9 points.</p>
+        <p>The lesson is not that the console is wrong. It is that QA devices enrolled in an experiment are experiment members unless something removes them, and a forced variant on test phones is a common way to check a new screen. Ask who was in the variant before you ask whether it won.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Revenue the export cannot see<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Sixty-eight <code>purchase</code> rows from iOS 1.2.0 carry no <code>currency</code> and no <code>value</code>. The documentation requires a currency whenever a value is sent, and this build sent neither. No rung can restore them; at item prices they would have been near £1,003.50. Report validated revenue with that sentence beside it, and fix the build, not the query. The same holds for the per-platform split: iOS revenue in the validated view is £2,074.05 against Android's £3,045.42, and part of that gap is the missing values, not the customers.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Sources are not AppsFlyer media sources<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>traffic_source.source</code> holds the source that first acquired the user as Google Analytics saw it, and the schema notes it is not populated in intraday tables. It is not the AppsFlyer media source. On the validated rung, <code>(direct)</code> and <code>google-play</code> hold most new users because the app stores and untagged launches arrive without campaign tags. Compare campaigns in AppsFlyer, and use Firebase for what users did after they arrived. The <code>brew_buddy_web</code> row shows 0 new users and £549.45 of revenue: web companion users are not app installs, but they do buy.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>After the last session</h2>
+      <span class="tag exercise">45 min</span>
+    </div>
+    <ol>
+      <li><strong>Write your own ladder.</strong> Six rungs for your export, in the bench's order. For each, the one SQL condition that applies it.</li>
+      <li><strong>Count the debug rows in your own export.</strong> Group by <code>event_date</code>. If the number is not zero, ask whether your property filters developer traffic, and whether your experiments enrol test devices.</li>
+      <li><strong>Check your wildcard.</strong> Find every saved query that reads <code>events_*</code>. Does any of them also read <code>events_intraday_</code>?</li>
+      <li><strong>Rewrite one dashboard title.</strong> Add the rung to the headline number, in the bench's wording.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 8 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · On the bench, which single rung turns the experiment from +10.0 points (p 0.014) into -1.1 points (p 0.596)?</p>
+      <button class="qopt" type="button">A · Deduplicated</button>
+      <button class="qopt" type="button">B · Time zone aligned</button>
+      <button class="qopt" type="button">C · Debug traffic removed</button>
+      <button class="qopt" type="button">D · Intraday de-overlapped</button>
+      <p class="qwhy">The 40 QA instances were all in the variant and every one bought something. Removing rows with <code>debug_mode = 1</code> takes them out, and the variant drops from 43.8% to 32.7%.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">2 · Rung 4, consent-aware, leaves the row count at 9,484 but moves ARPU from £6.56 to £6.22. Why?</p>
+      <button class="qopt" type="button">A · Consent mode deletes the purchase rows</button>
+      <button class="qopt" type="button">B · Rows with no user_pseudo_id cannot be attributed to a user, so their revenue leaves the per-user numerator</button>
+      <button class="qopt" type="button">C · Consent changes the currency of the purchase</button>
+      <button class="qopt" type="button">D · The rung removes users who said no to analytics from the denominator</button>
+      <p class="qwhy">The rows and total revenue stay. Only user-level arithmetic changes: a row with no identifier belongs to no user, so ARPU counts only identified revenue.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · A colleague's query reads <code>events_*</code> on the morning of 1 October and reports September. What does the documentation tell them to do?</p>
+      <button class="qopt" type="button">A · Query events_YYYYMMDD rather than events_intraday_YYYYMMDD, so the day is a stable dataset</button>
+      <button class="qopt" type="button">B · Query only the intraday table because it is fresher</button>
+      <button class="qopt" type="button">C · Add both tables and divide by two</button>
+      <button class="qopt" type="button">D · Nothing; the intraday table is never kept once the day starts</button>
+      <p class="qwhy">The setup page says "You should query events_YYYYMMDD rather than events_intraday_YYYYMMDD so you're querying a stable dataset for the day." On the bench that is rung 6: 362 intraday rows the daily table already holds.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>event_date</code>, <code>event_timestamp</code>, <code>event_params</code>, <code>traffic_source</code>, intraday fields</span><span class="note">BigQuery Export schema, support.google.com/analytics/answer/7029846, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Daily and streaming export; query the daily table</span><span class="note">Set up BigQuery Export, support.google.com/analytics/answer/9358801, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Debug-mode events in the daily export by default</span><span class="note">Debug events (DebugView), firebase.google.com/docs/analytics/debugview, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Frequentist inference, 0.05, one-tailed p-values</span><span class="note">About Firebase A/B Tests, firebase.google.com/docs/ab-testing/ab-concepts, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>first_open</code> on install or reinstall; <code>previous_first_open_count</code></span><span class="note">Automatically collected events, support.google.com/analytics/answer/9234069, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Retention, new users and ARPU definitions on the bench</span><span class="note">Ours, written under each table; the documentation gives no export-level definition</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Every row, user and pound on the bench</span><span class="note">Constructed for Kettle &amp; Co with a fixed seed; recomputed by a Python twin and reproduced in DuckDB 1.5.3</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 8 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>The order</b><span>Dedup, debug, consent, clock, intraday. Each rung keeps the fixes above it.</span></div>
+      <div class="cheat-item"><b>Found = planted</b><span>A check that cannot be compared with a known count is an opinion, not a test.</span></div>
+      <div class="cheat-item"><b>Debug rows</b><span>In the daily export by default. Test phones in an experiment are experiment members.</span></div>
+      <div class="cheat-item"><b>Two clocks</b><span><code>event_date</code> is local, <code>event_timestamp</code> is UTC micros. Days come from <code>event_date</code>.</span></div>
+      <div class="cheat-item"><b>Intraday</b><span>Query <code>events_YYYYMMDD</code>, not the intraday table, for a stable day.</span></div>
+      <div class="cheat-item"><b>The headline</b><span>+10.0 pts as delivered, -1.1 pts validated (constructed). Write the rung beside the number.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Where next</span>
+    <p>That is the last builder session. If you skipped the leader track, leader session 4 reads the same experiment for the people who decide, and leader session 6 turns the export into a scorecard. The AppsFlyer course shows the same app from the attribution side.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 8 of 8 · learn-firebase-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b7-validating-firebase-against-appsflyer.html">← Previous: Validating Firebase against AppsFlyer</a> &nbsp;·&nbsp; <a href="../index.html">Course home →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/firebase-bench-data.js?v=1"></script>
+<script src="../assets/firebase-bench.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

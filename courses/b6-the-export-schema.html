@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 6 of 8. The Google Analytics export to BigQuery: daily and intraday tables, one nested row read field by field, the two clocks in every row, and a really run DuckDB flatten of constructed Tea Club rows.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="The export schema - learn firebase with phoebe">
+<meta property="og:description" content="Builder session 6 of 8. events_YYYYMMDD and events_intraday_YYYYMMDD, nested event_params, event_date against event_timestamp, and 10,141 constructed rows flattened in DuckDB, output pasted as printed.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/courses/b6-the-export-schema.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The export schema - learn firebase with phoebe">
+<meta name="twitter:description" content="Builder session 6 of 8. Where a purchase value really lives in the Analytics export, and which clock decides the day. Really run in DuckDB.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 6 · The export schema - learn firebase with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-firebase-with-phoebe</a> / Builder session 6 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Firebase with Phoebe · Builder track · Session 6 of 8</div>
+    <h1>The export <span class="accent">schema</span></h1>
+    <p class="sub">Sessions 2 and 4 sent events and user properties into Google Analytics. Tonight we follow them out the other side, into the BigQuery export, and learn to read what lands there: which tables appear and when, why one row hides a list of parameters inside it, and why every row carries two clocks that disagree around midnight. Then we flatten 10,141 constructed Tea Club rows in DuckDB on a laptop. The run is real; the output is pasted as printed.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Hands-on</span>
+      <span class="chip audience">Analysts and engineers</span>
+      <span class="chip audience">Python, DuckDB, a little SQL</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:6">3-20 · Tables, rows, clocks</span>
+      <span class="a3" style="flex:7">20-42 · Build-along: flatten in DuckDB</span>
+      <span class="a4" style="flex:1">42-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co, a constructed tea brand, links its production project <code>kettle-teaclub-prod</code> to BigQuery. Its Google Analytics property, ID 412000042 (constructed), exports every raw event into one dataset. The data team of three analysts are about to build the September retention and revenue numbers from it. Before anyone writes a <code>SUM</code>, someone has to know what one row looks like. That is tonight. Validating the rows against AppsFlyer is session 7; the full bench is session 8.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you run it on your laptop</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A DuckDB script that reads one nested export sample and one flat file of 10,141 constructed rows, pulls <code>transaction_id</code>, <code>currency</code> and <code>value</code> out of <code>event_params</code> by key, and counts rows by table family and by event. You will be able to point at any field in a purchase row and say where it lives, and which clock gave it its date.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the dataset, daily tables and intraday tables</span>
+      <h2>One dataset, a table a day, and one that disappears</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The schema page sets out the container: "a single dataset named "analytics_&lt;property_id&gt;" is added to your BigQuery project." For Kettle that is <code>analytics_412000042</code> (constructed). Android, iOS and the web companion are three data streams of one property, so all three land in that one dataset, told apart by the <code>platform</code> and <code>stream_id</code> columns.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three data streams, Android, iOS and Web, feed one dataset named analytics_412000042. The daily export, once a day, writes one table per day, events_20260901 through events_20260930. The streaming export, Blaze only, writes events_intraday_20260930, which is replaced by the daily table once that day is complete. Intraday rows leave traffic_source and user_ltv empty. On Spark with the BigQuery sandbox there is no intraday import.">
+        <defs>
+          <filter id="b6Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="16" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b6Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b6H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b6L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b6S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b6A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b6C { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+        </style>
+
+        <text class="b6H" x="30" y="26">THREE STREAMS, ONE DATASET: A TABLE PER DAY, PLUS A STAGING TABLE FOR TODAY</text>
+
+        <g filter="url(#b6Sk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="60" width="150" height="40" rx="8" fill="#FF9100"/>
+          <rect x="30" y="110" width="150" height="40" rx="8" fill="#FF9100"/>
+          <rect x="30" y="160" width="150" height="40" rx="8" fill="#FF9100"/>
+          <path d="M180 80 L200 80 M180 130 L200 130 M180 180 L200 180 M200 80 L200 180"/>
+          <rect x="300" y="46" width="550" height="240" rx="14" fill="#FFF7EC"/>
+          <rect x="320" y="86" width="140" height="44" rx="8" fill="#FFC400"/>
+          <rect x="470" y="86" width="140" height="44" rx="8" fill="#FFC400"/>
+          <rect x="670" y="86" width="160" height="44" rx="8" fill="#FFC400"/>
+          <rect x="600" y="170" width="230" height="44" rx="8" fill="#EAF1FE" stroke-dasharray="7 5"/>
+          <path d="M200 96 L314 108" marker-end="url(#b6Ar)"/>
+          <path d="M200 180 L260 250 L715 250 L715 220" marker-end="url(#b6Ar)"/>
+          <path d="M750 168 L750 136" marker-end="url(#b6Ar)"/>
+        </g>
+
+        <text class="b6L" x="44" y="85">Android stream</text>
+        <text class="b6L" x="44" y="135">iOS stream</text>
+        <text class="b6L" x="44" y="185">Web stream</text>
+        <text class="b6S" x="215" y="124">once a day</text>
+
+        <text class="b6A" x="320" y="70">ANALYTICS_412000042 (CONSTRUCTED)</text>
+        <text class="b6L" x="332" y="113">events_20260901</text>
+        <text class="b6L" x="482" y="113">events_20260902</text>
+        <text class="b6L" x="628" y="113">...</text>
+        <text class="b6L" x="682" y="113">events_20260930</text>
+        <text class="b6S" x="320" y="152">daily: one per day, updated with late events for a few days</text>
+
+        <text class="b6S" x="320" y="186">intraday: Blaze only, near real time,</text>
+        <text class="b6S" x="320" y="202">traffic_source and user_ltv left empty;</text>
+        <text class="b6S" x="320" y="218">query the daily table instead</text>
+        <text class="b6L" x="612" y="190">events_intraday_20260930</text>
+        <text class="b6S" x="612" y="206">deleted once daily is complete</text>
+        <text class="b6S" x="758" y="156">replaced</text>
+        <text class="b6C" x="330" y="240">streaming export (Blaze)</text>
+
+        <text class="b6S" x="30" y="312">On Spark with the BigQuery sandbox there is no intraday import: daily tables only, each expiring after 60 days.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - query the daily tables; the intraday table is a staging copy of today that the daily table replaces</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>When each table exists<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Two switches, two table families. With the Daily export option on, "a table named events_YYYYMMDD is created each day". With the Streaming export option on, a table named <code>events_intraday_YYYYMMDD</code> "is populated continuously as events are recorded throughout the day", and "This table is deleted at the end of each day once events_YYYYMMDD is complete." The setup page gives the working rule: "You should query events_YYYYMMDD rather than events_intraday_YYYYMMDD so you're querying a stable dataset for the day."</p>
+        <p>Streaming is not on Spark. The schema page says: "If you are using BigQuery sandbox, there is no intraday import of events". Kettle's production project is on Blaze with streaming on, which is why its constructed delivery for session 8 contains one intraday table. In the really run count below, 9,779 rows sit in 30 daily tables and 362 rows in one intraday table.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Late events, and two pages that word it differently<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A daily table is not frozen the night it appears. The schema page says Analytics updates daily tables "for up to three days after the dates of the events", and "Events that arrive after that three-day window are not recorded." The setup page words the same window differently: "up to 2 calendar days, plus today beyond the date of the table". Both are official. The setup page's worked example is the safest thing to plan around: a table dated 20220101 is updated "through 20220104".</p>
+        <p>The practical rule for the data team: a September report built on 1 October may still move until the last daily tables settle. Re-run it a few days later before anyone quotes it.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What the sandbox gives you on Spark<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Your own <code>teaclub-sandbox-&lt;you&gt;</code> project can still link to BigQuery. The Firebase export page says: "If your Firebase project is on the no-cost Spark pricing plan, you can use the BigQuery sandbox, which provides no-cost trial access to BigQuery." The sandbox page lists the limits: "a lifetime limit of 10 GiB of storage", "1 TiB of processed query data each month", and "all tables, views, and partitions automatically expire after 60 days." So a sandbox dataset holds roughly the last 60 days of daily tables and no intraday table at all.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The dashboard that changed after lunch.</strong> A constructed but familiar scene: an analyst points a live dashboard at <code>events_*</code>, which matches both the daily and the intraday tables. Every morning today's numbers look high, then settle in the afternoon. Today's events were being counted from the intraday table while yesterday's late rows were still arriving in the daily one. Pointing the wildcard at daily tables only fixed it. Session 7 counts exactly this overlap in Kettle's rows.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers event_params, user_properties, items, privacy_info and the two user ids</span>
+      <h2>One row, with lists folded inside it</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">An exported row is one event, but some of its columns are repeated records: lists of key and value pairs that live inside the row. The schema page says the event_params record "is repeated for each key that is associated with an event." That is why <code>value</code>, <code>currency</code> and <code>transaction_id</code> are not columns you can select by name. They are entries in a list, and you have to go in and find them by key.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 562" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One constructed purchase row from events_20260901 drawn as a tree. Top-level columns: event_name purchase, event_date 20260901, event_timestamp 1788222643950676. event_params is a repeated list of four entries: ga_session_id in int_value 1788222643, transaction_id in string_value T000001, currency in string_value JPY, value in double_value 2600.0. user_pseudo_id holds an app instance id and user_id is null. user_properties holds firebase_exp_3 with string_value 0 and tea_club_tier with string_value free. privacy_info shows analytics_storage Yes and ads_storage Yes. traffic_source source is google-play and is empty in intraday tables. items is repeated, one entry per item, and is not in this sample.">
+        <defs>
+          <filter id="b6bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="17" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b6bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b6bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b6bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b6bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b6bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b6bC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+        </style>
+
+        <text class="b6bH" x="30" y="26">ONE PURCHASE ROW, UNFOLDED: WHERE EACH VALUE REALLY LIVES (CONSTRUCTED VALUES)</text>
+
+        <g filter="url(#b6bSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="200" height="70" rx="10" fill="#FFC400"/>
+          <path d="M230 85 L260 85 M260 75 L260 500"/>
+          <rect x="290" y="50" width="240" height="50" rx="8" fill="#FFEBD1"/>
+          <rect x="290" y="116" width="240" height="92" rx="8" fill="#FF9100"/>
+          <rect x="290" y="224" width="240" height="56" rx="8" fill="#EAF1FE"/>
+          <rect x="290" y="296" width="240" height="56" rx="8" fill="#FFEBD1"/>
+          <rect x="290" y="368" width="240" height="40" rx="8" fill="#FFEBD1"/>
+          <rect x="290" y="424" width="240" height="40" rx="8" fill="#FFEBD1"/>
+          <rect x="290" y="480" width="240" height="40" rx="8" fill="#FFEBD1" stroke-dasharray="7 5"/>
+          <path d="M260 75 L284 75" marker-end="url(#b6bAr)"/>
+          <path d="M260 162 L284 162" marker-end="url(#b6bAr)"/>
+          <path d="M260 252 L284 252" marker-end="url(#b6bAr)"/>
+          <path d="M260 324 L284 324" marker-end="url(#b6bAr)"/>
+          <path d="M260 388 L284 388" marker-end="url(#b6bAr)"/>
+          <path d="M260 444 L284 444" marker-end="url(#b6bAr)"/>
+          <path d="M260 500 L284 500" marker-end="url(#b6bAr)"/>
+          <rect x="570" y="50" width="280" height="50" rx="8" fill="#FFFFFF"/>
+          <rect x="570" y="116" width="280" height="92" rx="8" fill="#FFFFFF"/>
+          <rect x="570" y="224" width="280" height="56" rx="8" fill="#FFFFFF"/>
+          <rect x="570" y="296" width="280" height="56" rx="8" fill="#FFFFFF"/>
+          <rect x="570" y="368" width="280" height="40" rx="8" fill="#FFFFFF"/>
+          <rect x="570" y="424" width="280" height="40" rx="8" fill="#FFFFFF"/>
+          <rect x="570" y="480" width="280" height="40" rx="8" fill="#FFFFFF"/>
+          <path d="M530 75 L564 75" marker-end="url(#b6bAr)"/>
+          <path d="M530 162 L564 162" marker-end="url(#b6bAr)"/>
+          <path d="M530 252 L564 252" marker-end="url(#b6bAr)"/>
+          <path d="M530 324 L564 324" marker-end="url(#b6bAr)"/>
+          <path d="M530 388 L564 388" marker-end="url(#b6bAr)"/>
+          <path d="M530 444 L564 444" marker-end="url(#b6bAr)"/>
+          <path d="M530 500 L564 500" marker-end="url(#b6bAr)"/>
+        </g>
+
+        <text class="b6bL" x="44" y="78">One exported row</text>
+        <text class="b6bL" x="44" y="96">purchase, events_20260901</text>
+
+        <text class="b6bL" x="304" y="72">event_name, event_date</text>
+        <text class="b6bS" x="304" y="90">event_timestamp: plain columns</text>
+        <text class="b6bS" x="584" y="72">purchase · 20260901</text>
+        <text class="b6bS" x="584" y="90">1788222643950676</text>
+
+        <text class="b6bL" x="304" y="140">event_params</text>
+        <text class="b6bL" x="304" y="158">repeated: one per key</text>
+        <text class="b6bS" x="584" y="136">ga_session_id · int_value · 1788222643</text>
+        <text class="b6bS" x="584" y="154">transaction_id · string_value · T000001</text>
+        <text class="b6bS" x="584" y="172">currency · string_value · JPY</text>
+        <text class="b6bS" x="584" y="190">value · double_value · 2600.0</text>
+
+        <text class="b6bL" x="304" y="246">user_pseudo_id, user_id</text>
+        <text class="b6bC" x="304" y="264">app instance vs your own id</text>
+        <text class="b6bS" x="584" y="246">89935f024be7fc93dfd8a93252ac4470</text>
+        <text class="b6bS" x="584" y="264">user_id: null on this row</text>
+
+        <text class="b6bL" x="304" y="318">user_properties</text>
+        <text class="b6bS" x="304" y="336">repeated: one per key</text>
+        <text class="b6bS" x="584" y="318">firebase_exp_3 · string_value · 0</text>
+        <text class="b6bS" x="584" y="336">tea_club_tier · string_value · free</text>
+
+        <text class="b6bL" x="304" y="393">privacy_info</text>
+        <text class="b6bS" x="584" y="393">analytics_storage Yes · ads_storage Yes</text>
+
+        <text class="b6bL" x="304" y="449">traffic_source</text>
+        <text class="b6bS" x="584" y="449">source google-play; empty in intraday</text>
+
+        <text class="b6bL" x="304" y="505">items</text>
+        <text class="b6bS" x="584" y="505">one entry per item; not in this sample</text>
+
+        <text class="b6bA" x="30" y="546">Values constructed for Kettle &amp; Co; field names from the BigQuery Export schema page.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the money is three entries inside event_params, each in a different typed value field</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>event_params: key, then one of three value fields<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Each entry has a <code>key</code> and a <code>value</code> record, and the value sits in whichever field matches its type. From the schema page: <code>string_value</code> "If the event parameter is represented by a string, such as a URL or campaign name, it is populated in this field."; <code>int_value</code> "If the event parameter is represented by an integer, it is populated in this field."; <code>double_value</code> "If the event parameter is represented by a double value, it is populated in this field." There is also a <code>float_value</code>, which the same page says "is not currently in use."</p>
+        <p>In the constructed row above, <code>transaction_id</code> and <code>currency</code> are strings and <code>value</code> is a double. A query that reads only <code>string_value</code> for <code>value</code> gets nothing back and no error. That is the most common silent miss in this schema. <code>ga_session_id</code> is an integer: the sessions page says the session ID "is automatically generated as the timestamp in seconds when a session starts."</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>user_pseudo_id is not user_id<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The schema page: <code>user_id</code> is "The unique ID assigned to a user."; <code>user_pseudo_id</code> is "The pseudonymous id (e.g., app instance ID) for the user." The pseudo id belongs to an install of the app or a browser; Kettle sets <code>user_id</code> to its own customer id (<code>KC-</code> plus six digits, constructed) at sign-up, as in session 2. Before sign-up, as on the row above, <code>user_id</code> is null. A reinstall gets a new pseudo id for the same customer, so counting users by <code>user_pseudo_id</code> counts installs, not people.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>user_properties, items and privacy_info<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>user_properties</strong> has the same key and value shape, plus <code>set_timestamp_micros</code>, "The time (in microseconds) at which the user property was last set." This is where A/B membership lives: the A/B Testing BigQuery page says experiment and variant memberships are stored on every Analytics event as a user property, keyed <code>firebase_exp_</code> plus the experiment ID, whose <code>string_value</code> "contains the (zero-based) index of the experiment variant". Kettle's experiment 3 writes <code>firebase_exp_3</code> = "0" for baseline and "1" for the variant. There is no separate experiment table.</p>
+        <p><strong>items</strong> "is repeated for each item", with <code>item_id</code>, <code>item_name</code>, <code>price</code>, <code>quantity</code> and more as explicit fields. Unnest it to count tins; never to sum event value, or a three-item basket counts its revenue three times.</p>
+        <p><strong>privacy_info</strong> holds <code>analytics_storage</code> and <code>ads_storage</code>, each with "Possible values: Yes, No, Unset". Session 2's consent calls end up here. How a consent-denied row looks in Kettle's constructed delivery is our construction; session 7 covers it.</p>
+        <p><strong>traffic_source</strong> holds the source that first acquired the user. The schema page: "This record is not populated in intraday tables." So does <code>user_ltv</code>. A source report run on today's intraday table shows every user as unknown.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Revenue that came back as zero.</strong> Constructed, from Kettle &amp; Co: the finance partner asks for September revenue. The first query reads <code>value</code> from <code>string_value</code> and returns null for every purchase. The second reads <code>double_value</code> and returns a number, but adds 2,600 yen subscriptions to 9.50 pound baskets as if they were one currency. The schema was read correctly only on the third try: value by key, currency beside it. The bench in session 8 shows the size of that mistake; open its sample row on <a href="https://phoebefu6.github.io/learn-firebase-with-phoebe/courses/b8-the-export-validation-bench.html#bench">the export validation bench</a> to see this row nested and then flattened.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers event_date, event_timestamp and the time zone</span>
+      <h2>Two clocks in every row</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Every row has a date and a timestamp, and they are not on the same clock. The schema page: <code>event_date</code> is "The date when the event was logged (YYYYMMDD format in the registered timezone of your app)." <code>event_timestamp</code> is "The time (in microseconds, UTC) when the event was received by Google Analytics." Kettle's app time zone is Europe/London, which is UTC+1 all through September 2026. For one hour a night, the two clocks name different days.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two timelines for the same instant. On the London timeline, British Summer Time, UTC plus one, the event at 00:30 falls on 2 September, so event_date is 20260902. On the UTC timeline the same instant is 23:30 on 1 September, and event_timestamp is 1788305400000000. Reading the UTC timestamp as the date puts the event on the previous day. In the constructed Tea Club export, 126 rows have a UTC date that differs from event_date.">
+        <defs>
+          <filter id="b6cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="18" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b6cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b6cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b6cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b6cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b6cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b6cC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+        </style>
+
+        <text class="b6cH" x="30" y="26">ONE EVENT AT 00:30 IN LONDON, READ ON TWO CLOCKS (CONSTRUCTED)</text>
+
+        <g filter="url(#b6cSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M80 100 L820 100" marker-end="url(#b6cAr)"/>
+          <path d="M450 86 L450 114" stroke="#994F00" stroke-width="3"/>
+          <circle cx="480" cy="100" r="8" fill="#FF9100"/>
+          <path d="M80 220 L820 220" marker-end="url(#b6cAr)"/>
+          <path d="M510 206 L510 234" stroke="#1A4FA8" stroke-width="3"/>
+          <circle cx="480" cy="220" r="8" fill="#8AB4F8"/>
+          <path d="M480 110 L480 210" stroke-dasharray="6 5"/>
+        </g>
+
+        <text class="b6cA" x="30" y="70">LONDON, BST (UTC+1): THE APP TIME ZONE</text>
+        <text class="b6cL" x="200" y="130">1 September</text>
+        <text class="b6cL" x="620" y="130">2 September</text>
+        <text class="b6cS" x="490" y="130">00:30</text>
+        <text class="b6cL" x="492" y="80">event_date = 20260902</text>
+
+        <text class="b6cC" x="30" y="190">UTC: THE TIMESTAMP CLOCK</text>
+        <text class="b6cL" x="220" y="250">1 September</text>
+        <text class="b6cL" x="640" y="250">2 September</text>
+        <text class="b6cS" x="440" y="246">23:30</text>
+        <text class="b6cL" x="500" y="274">event_timestamp = 1788305400000000</text>
+        <text class="b6cS" x="500" y="290">its UTC date is 20260901, the day before</text>
+        <text class="b6cS" x="500" y="166">same instant</text>
+
+        <text class="b6cA" x="30" y="312">Same instant, two dates. Constructed: 126 Tea Club rows have a UTC date that differs from event_date.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - take the day from event_date; take the order of events from event_timestamp</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Which clock to use for what<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Use <code>event_date</code> for the day: daily active users, day 1 and day 7 retention, revenue by day. It is already in the app's time zone, the same one the daily tables are cut on. Use <code>event_timestamp</code> to order events and measure gaps, and remember what it records: the moment the event "was received by Google Analytics", not when it happened on the phone. The same page adds that "Multiple events can share the same timestamp if sent in the same request", so a timestamp is not a unique key.</p>
+        <p>In Kettle's constructed September delivery, 126 rows have a UTC date that differs from <code>event_date</code>. On the bench in session 8, aligning them moves day 1 retention from 43.6% to 44.4%. Small, and exactly the kind of gap that starts an argument between two dashboards.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>App time zone or property time zone? The pages do not equate them<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The schema page says <code>event_date</code> is in "the registered timezone of your app". The setup page describes the intraday tables as running "from 12:00:00 am until 11:59:59 pm in the property's time zone", and warns: "If the property time zone is changed, it will impact the BigQuery export, which may lead to data discrepancy or the daily export will be skipped." Neither page says the app's registered time zone and the property's time zone are the same setting. For Kettle both are Europe/London (constructed), so the question never bites. If yours differ, test it on your own rows rather than assume.</p>
+        <p>Two smaller notes from the schema page: <code>user_first_touch_timestamp</code> is described only as "in microseconds", with no time zone stated; and <code>event_original_occurrence_timestamp</code> is "only populated for events that are ingested after the standard 72-hour processing window."</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The Monday that lost an hour of orders.</strong> A constructed but familiar scene: a weekly revenue job groups purchases by the UTC date of <code>event_timestamp</code>. Every week, the first hour of Monday in London lands in Sunday's bar. Nobody notices until a late-night promotion makes that hour busy. The fix is one word in the <code>GROUP BY</code>: <code>event_date</code>.</p>
+    </div>
+
+    <p>BigQuery in depth, its SQL and cost tuning, belong to a planned separate BigQuery course; here we only name the schema.</p>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Flatten the export in DuckDB</h2>
+      <span class="tag demo">★ 22 min · everyone runs it</span>
+    </div>
+    <p class="lede">No BigQuery account needed. The repository's data folder holds two constructed Tea Club files: <code>events_sample.json</code>, 40 rows in the nested shape of the export, and <code>events_flat.csv</code>, the full 10,141-row September delivery already flattened. DuckDB reads both on a laptop and lets you unnest <code>event_params</code> the way BigQuery does. We ran it on 12 December 2026 with Python 3.11.11 and DuckDB 1.5.3. Your numbers will match only if your files are the same constructed rows.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 264" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="On the left, the nested event_params list of a purchase row, with four entries: ga_session_id in int_value, transaction_id in string_value, currency in string_value, value in double_value. In the middle, the step that picks an entry by key and reads the matching typed value field. On the right, the first flat row the real DuckDB run printed: event_date 20260901, event_name purchase, no_pseudo_id False, transaction_id T000001, currency JPY, value 2600.0.">
+        <defs>
+          <filter id="b6dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="19" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b6dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b6dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b6dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b6dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b6dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b6dC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+        </style>
+
+        <text class="b6dH" x="30" y="26">FROM A LIST INSIDE THE ROW TO ONE COLUMN PER PARAMETER</text>
+
+        <g filter="url(#b6dSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="56" width="260" height="160" rx="10" fill="#FFF7EC"/>
+          <rect x="330" y="86" width="200" height="110" rx="10" fill="#FFEBD1"/>
+          <rect x="570" y="56" width="280" height="160" rx="10" fill="#FFFFFF"/>
+          <path d="M290 140 L324 140" marker-end="url(#b6dAr)"/>
+          <path d="M530 140 L564 140" marker-end="url(#b6dAr)"/>
+        </g>
+
+        <text class="b6dA" x="44" y="78">EVENT_PARAMS (NESTED)</text>
+        <text class="b6dS" x="44" y="102">ga_session_id · int_value</text>
+        <text class="b6dS" x="44" y="122">transaction_id · string_value</text>
+        <text class="b6dS" x="44" y="142">currency · string_value</text>
+        <text class="b6dS" x="44" y="162">value · double_value</text>
+        <text class="b6dS" x="44" y="194">one entry per key, any order</text>
+
+        <text class="b6dL" x="344" y="112">Pick by key</text>
+        <text class="b6dS" x="344" y="134">WHERE p.key = 'currency'</text>
+        <text class="b6dS" x="344" y="152">then read the value field</text>
+        <text class="b6dS" x="344" y="170">that matches its type</text>
+
+        <text class="b6dC" x="584" y="78">ONE FLAT ROW, AS PRINTED</text>
+        <text class="b6dS" x="584" y="100">event_date: 20260901</text>
+        <text class="b6dS" x="584" y="118">event_name: purchase</text>
+        <text class="b6dS" x="584" y="136">no_pseudo_id: False</text>
+        <text class="b6dS" x="584" y="154">transaction_id: T000001</text>
+        <text class="b6dS" x="584" y="172">currency: JPY</text>
+        <text class="b6dS" x="584" y="190">value: 2600.0</text>
+
+        <text class="b6dA" x="30" y="246">First row of the real run on constructed rows. JPY 2600.0 is 2,600 yen, not pounds.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a correlated subquery over unnest(event_params) turns each key into its own column</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Install DuckDB for Python.</strong> pandas is used only to print the tables. Work from a scratch folder, not from inside the repository.</p>
+        <div class="prompt-box good"><span class="label">★ Terminal</span>python3 -m pip install duckdb pandas
+mkdir b6-scratch &amp;&amp; cd b6-scratch</div>
+      </div>
+      <div class="step">
+        <p><strong>Read the script before running it.</strong> Three queries. The first unnests <code>event_params</code> on the nested sample and picks three keys, each from the field that matches its type. The second groups the flat file by table family. The third counts rows by event name.</p>
+        <div class="prompt-box good"><span class="label">★ b6_flatten_duckdb.py (really run)</span>"""b6 build-along: read the constructed Tea Club export (nested sample + flat CSV) with DuckDB and flatten
+event_params the way the schema describes them (key + value.string_value / int_value / double_value).
+Run from a scratch directory: python3 &lt;repo&gt;/materials/buildalong/b6_flatten_duckdb.py"""
+import duckdb, os
+H = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
+con = duckdb.connect()
+con.execute("CREATE TABLE ev AS SELECT * FROM read_json_auto('%s')" % os.path.join(H, "events_sample.json"))
+print("nested sample rows:", con.execute("SELECT count(*) FROM ev").fetchone()[0])
+print(con.execute("""
+SELECT event_date, event_name, user_pseudo_id IS NULL AS no_pseudo_id,
+  (SELECT p.value.string_value FROM unnest(event_params) AS t(p) WHERE p.key = 'transaction_id') AS transaction_id,
+  (SELECT p.value.string_value FROM unnest(event_params) AS t(p) WHERE p.key = 'currency') AS currency,
+  (SELECT p.value.double_value FROM unnest(event_params) AS t(p) WHERE p.key = 'value') AS value
+FROM ev WHERE event_name = 'purchase' ORDER BY event_timestamp LIMIT 5""").df().to_string(index=False))
+con.execute("CREATE TABLE flat AS SELECT * FROM read_csv_auto('%s', all_varchar=true)" % os.path.join(H, "events_flat.csv"))
+print("\nflat rows delivered:", con.execute("SELECT count(*) FROM flat").fetchone()[0])
+print(con.execute("""SELECT split_part(_table, '_2026', 1) AS table_family, count(*) AS rows,
+  count(DISTINCT event_date) AS days FROM flat GROUP BY 1 ORDER BY 1""").df().to_string(index=False))
+print(con.execute("""SELECT event_name, count(*) AS rows FROM flat GROUP BY 1 ORDER BY 2 DESC""").df().to_string(index=False))</div>
+      </div>
+      <div class="step">
+        <p><strong>Run it and compare with ours.</strong> The first block asked for five purchases and printed three, because the 40-row sample holds three. Notice two of them are in JPY: 2,600 yen is the Japan subscription, not 2,600 pounds.</p>
+        <div class="prompt-box good"><span class="label">★ Output, as printed (Python 3.11.11, DuckDB 1.5.3, constructed rows)</span># Run 2026-12-12: Python 3.11.11, DuckDB 1.5.3, on the constructed rows (seed 20261212)
+nested sample rows: 40
+event_date event_name  no_pseudo_id transaction_id currency  value
+  20260901   purchase         False        T000001      JPY 2600.0
+  20260901   purchase         False        T000005      GBP    9.5
+  20260901   purchase         False        T000006      JPY 2600.0
+
+flat rows delivered: 10141
+   table_family  rows  days
+         events  9779    30
+events_intraday   362     1
+        event_name  rows
+     session_start  4626
+brew_timer_started  1159
+       add_to_cart  1127
+        first_open   974
+    begin_checkout   707
+          purchase   615
+           sign_up   579
+       first_visit   154
+    reorder_tapped   133
+       trial_start    67</div>
+      </div>
+      <div class="step">
+        <p><strong>Read the counts like an analyst.</strong> 9,779 rows in 30 daily tables plus 362 in one intraday table: the intraday rows are for 30 September, a day the daily table also covers. 974 <code>first_open</code> rows against AppsFlyer's 859 September installs is the gap session 7 explains row by row. Do not fix anything yet; just write down what looks odd.</p>
+      </div>
+      <div class="step">
+        <p><strong>Compare with the BigQuery shape.</strong> On a real export the same idea is written in BigQuery SQL. This query is copied from Google's basic queries page; it reads the public sample dataset, not Kettle's rows. Note the <code>COALESCE</code> across the three typed fields, which covers <code>value</code> sent as an integer or a double.</p>
+        <div class="prompt-box good"><span class="label">★ BigQuery SQL, shown, from the Google Analytics docs (not run here)</span>-- Example: Query values for a specific event name.
+--
+-- Queries the individual timestamps and values for all 'purchase' events.
+
+SELECT
+  event_timestamp,
+  (
+    SELECT COALESCE(value.int_value, value.float_value, value.double_value)
+    FROM UNNEST(event_params)
+    WHERE key = 'value'
+  ) AS event_value
+FROM
+  -- Replace table name.
+  `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`
+WHERE
+  event_name = 'purchase'
+  -- Replace date range.
+  AND _TABLE_SUFFIX BETWEEN '20201201' AND '20201202';</div>
+      </div>
+      <div class="step">
+        <p><strong>Add one column yourself.</strong> Extend the first query with <code>ga_session_id</code>. It is an integer, so read it from <code>p.value.int_value</code>. Then try reading it from <code>string_value</code> and watch it come back empty, with no error.</p>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The flatten that looks right and is wrong</span>SELECT event_date, SUM(value) FROM ... CROSS JOIN unnest(items)   -- value counted once per item
+GROUP BY the UTC date of event_timestamp                         -- an hour a night on the wrong day
+FROM events_*                                                    -- daily and intraday counted together
+SUM(value) with no currency column                               -- yen added to pounds</div>
+
+    <div class="callout tip">
+      <p><strong>Keep the typed field next to the key.</strong> Every time you pull a parameter, write down which of <code>string_value</code>, <code>int_value</code> or <code>double_value</code> it lives in, in your event plan from session 2. The wrong field returns null, not an error, and a null summed is a zero nobody questions.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 7</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Run the script yourself</strong> and save the output beside ours. Note your Python and DuckDB versions if they differ.</li>
+      <li><strong>Pull <code>user_properties</code> the same way:</strong> add a column for <code>firebase_exp_3</code> from <code>string_value</code> on the nested sample and count rows per variant.</li>
+      <li><strong>Write the date rule for your team</strong> in one sentence: which column gives the day, which gives the order, and why.</li>
+      <li><strong>If your Spark project is linked to the BigQuery sandbox,</strong> list the tables in your <code>analytics_</code> dataset and confirm there is no <code>events_intraday_</code> table. Your numbers will differ from Kettle's constructed ones.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 6 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · In an exported <code>purchase</code> row, where is the purchase value?</p>
+      <button class="qopt" type="button">A · In a top-level column named value</button>
+      <button class="qopt" type="button">B · In user_properties, under the key value</button>
+      <button class="qopt" type="button">C · In event_params, the entry with key value, in its typed value field such as double_value</button>
+      <button class="qopt" type="button">D · In traffic_source</button>
+      <p class="qwhy">The event_params record "is repeated for each key that is associated with an event". You find the entry by key and read the field that matches its type; in Kettle's constructed row that is <code>double_value</code>, with <code>currency</code> as its own entry beside it.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · A Tea Club event happens at 00:30 in London on 2 September. Which column puts it on the right day for a daily report?</p>
+      <button class="qopt" type="button">A · event_date, which is in the app's registered time zone</button>
+      <button class="qopt" type="button">B · The UTC date of event_timestamp</button>
+      <button class="qopt" type="button">C · user_first_touch_timestamp</button>
+      <button class="qopt" type="button">D · The suffix of the intraday table</button>
+      <p class="qwhy"><code>event_date</code> is "in the registered timezone of your app" and reads 20260902. <code>event_timestamp</code> is "in microseconds, UTC", and its date is 1 September. 126 constructed Tea Club rows differ this way.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · Which of these does the schema page say is not populated in <code>events_intraday_YYYYMMDD</code> tables?</p>
+      <button class="qopt" type="button">A · event_params</button>
+      <button class="qopt" type="button">B · event_timestamp</button>
+      <button class="qopt" type="button">C · user_pseudo_id</button>
+      <button class="qopt" type="button">D · traffic_source</button>
+      <p class="qwhy">"This record is not populated in intraday tables", says the schema page about <code>traffic_source</code>, and it says the same of <code>user_ltv</code>. Another reason to query the daily table once the day is complete.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Dataset, daily and intraday tables, late events, every field quoted</span><span class="note">BigQuery Export schema - Analytics Help, support.google.com/analytics/answer/7029846, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Query the daily table, intraday hours, late-event example, time zone change</span><span class="note">BigQuery Export - Analytics Help, support.google.com/analytics/answer/9358801, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The UNNEST purchase value query</span><span class="note">Basic queries for Google Analytics event data export, developers.google.com/analytics/bigquery/basic-queries, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>ga_session_id</code> as a timestamp in seconds</span><span class="note">About Analytics sessions - Analytics Help, support.google.com/analytics/answer/9191807, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>firebase_exp_</code> user properties, no separate table</span><span class="note">Explore A/B Testing data with BigQuery, firebase.google.com/docs/ab-testing/bigquery, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Spark and the BigQuery sandbox</span><span class="note">Export project data to BigQuery, firebase.google.com/docs/projects/bigquery-export, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Sandbox limits: 10 GiB, 1 TiB a month, 60-day expiry</span><span class="note">Try BigQuery using the sandbox, cloud.google.com/bigquery/docs/sandbox, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Late events: "three days" against "2 calendar days, plus today"</span><span class="note">Docs disagree: the schema page and the setup page word the window differently; both named above</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">App time zone against property time zone</span><span class="note">Not equated by either page; taught as open</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">DuckDB flatten and its output</span><span class="note">Really run 12 December 2026: Python 3.11.11, DuckDB 1.5.3, constructed Tea Club rows (seed 20261212)</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 6 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Dataset</b><span><code>analytics_&lt;property_id&gt;</code>: one per property, all streams in it.</span></div>
+      <div class="cheat-item"><b>Tables</b><span>Query <code>events_YYYYMMDD</code>. <code>events_intraday_</code> is Blaze only and deleted once the day is complete.</span></div>
+      <div class="cheat-item"><b>Parameters</b><span>Unnest <code>event_params</code>, pick by <code>key</code>, read the field that matches the type.</span></div>
+      <div class="cheat-item"><b>Users</b><span><code>user_pseudo_id</code> is an install; <code>user_id</code> is your own id, null before sign-up.</span></div>
+      <div class="cheat-item"><b>Clocks</b><span>Day from <code>event_date</code> (app time zone); order from <code>event_timestamp</code> (UTC microseconds, received time).</span></div>
+      <div class="cheat-item"><b>Intraday gaps</b><span><code>traffic_source</code> and <code>user_ltv</code> are not populated there. Sandbox: no intraday at all.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Validating Firebase against AppsFlyer. The same 10,141 constructed rows, checked for duplicates, debug traffic, consent gaps, time zone drift and intraday overlap, and <code>first_open</code> reconciled with AppsFlyer's 859 September installs, really run in DuckDB.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 6 of 8 · learn-firebase-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b5-calling-gemini-from-the-app.html">← Previous: Calling Gemini from the app</a> &nbsp;·&nbsp; <a href="b7-validating-firebase-against-appsflyer.html">Next: Validating Firebase against AppsFlyer →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

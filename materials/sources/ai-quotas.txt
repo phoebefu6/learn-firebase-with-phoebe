@@ -1,0 +1,153 @@
+SOURCE: https://firebase.google.com/docs/ai-logic/quotas
+FETCHED AS: https://firebase.google.com/docs/ai-logic/quotas.md.txt (the docs' own markdown export)
+READ: 2026-12-12
+
+> Documentation index: https://firebase.google.com/docs/ai-logic/llms.txt
+
+|---|
+| *Click your Gemini API provider to view provider-specific content and code on this page.* <button value="dev" default="">Gemini Developer API</button> <button value="vertex">Agent Platform Gemini API</button> |
+
+<br />
+
+<br />
+
+Rate limits (commonly called quotas) regulate the number of requests you can
+make to the Gemini API within a given timeframe. These limits help ensure
+fair usage, protect against abuse, and help maintain system performance for all
+users.
+
+When using Firebase AI Logic to access Gemini models, your
+project's rate limits depend on your chosen Gemini API provider.
+Firebase AI Logic also provides a way to
+[set "per user" rate limits](https://firebase.google.com/docs/ai-logic/quotas.md.txt#per-user-rate-limits).
+
+[View rate limits for the Gemini Developer API](https://ai.google.dev/gemini-api/docs/rate-limits)
+
+> [!CAUTION]
+> The rate limits (like requests per minute (RPM)) that are listed in the documentation are the *maximum* that the Gemini Developer API supports.
+>
+> The *actual maximum quota
+> **available to your Firebase project** and the model that
+> you're using* are dependent on several factors (for example,
+> the standing of your linked Cloud Billing account and capacity of the
+> overall system).
+
+If you exceed your quota or if capacity for the model you're accessing is
+exhausted, then you'll get a **429 error message**.
+
+## How rate limits (quotas) work
+
+Rate limits (quotas) are measured across four dimensions:
+
+- Requests per minute (RPM)
+- Requests per day (RPD)
+- Tokens per minute (TPM)
+- Tokens per day (TPD)
+
+Your usage is evaluated against each limit, and exceeding any of them will
+trigger a 429 quota-exceeded error. For example, if your RPM limit is 20, then
+making 21 requests within a minute will result in an error, even if you haven't
+exceeded your TPM or other limits.
+
+Rate limits are applied at the project-level and apply to all applications and
+IP addresses that use that Firebase project.
+
+Limits vary depending on the specific model being used, and some limits only
+apply to specific models.
+
+Rate limits are more restricted for experimental and preview models.
+
+## Request a rate limit increase
+
+If you're on a "paid tier" for the Gemini Developer API, then you can
+[request a rate limit increase](https://ai.google.dev/gemini-api/docs/rate-limits#request-rate-limit-increase).
+
+## Set "per user" rate limits
+
+To use Firebase AI Logic, your project needs your chosen
+Gemini API provider enabled, but you also need the
+[Firebase AI Logic API](https://console.cloud.google.com/apis/library/firebasevertexai.googleapis.com?project=_) enabled,
+which acts as a gateway between our client SDKs and your Gemini API
+provider. This API is enabled for you when you initially set up
+Firebase AI Logic in your Firebase project.
+
+**You can use the Firebase AI Logic API rate limit (quota) as a
+"per user" rate limit for your app** , specifically for the AI features that rely
+on Firebase AI Logic. You should
+[set this limit](https://firebase.google.com/docs/ai-logic/quotas.md.txt#edit-quota-or-request-quota-increase) to reasonably
+accommodate a single user accessing your AI features, while also ensuring that
+no single user overwhelms the limits of your Gemini API provider (which is
+meant to be shared by all your users).
+
+> [!NOTE]
+> **Note:** The Firebase AI Logic API rate limit is set quite high by default (100 RPM) to be usable for any app's use case. We recommend that you [adjust this rate limit](https://firebase.google.com/docs/ai-logic/quotas.md.txt#edit-quota-or-request-quota-increase) to meet the actual needs of your app and use case.
+
+### Details about the "per user" rate limit
+
+Here are some important details about the Firebase AI Logic API
+rate limits (quotas) -- specifically, requests per minute (RPM):
+
+- It's based on "Generate content requests"
+  on a per-user per-region per-minute basis, and it's *not* based on model.
+
+- It's the rate limit applied to *all* your users. Currently, there isn't a way
+  to set the rate limit for a specific user or
+  specific group of users^**\***^.
+
+- It applies at the project-level and applies to all applications and IP
+  addresses that use that Firebase project.
+
+- It applies to any call that specifically comes from any
+  Firebase AI Logic SDK.
+
+- The default rate limit is 100 RPM per user.  
+
+  Note that you still need to consider the
+  limits for your Gemini API provider (see above),
+  which take precedence over the Firebase AI Logic API.
+
+^**\*** *If you're using the Agent Platform Gemini API (formerly Vertex AI) and your
+app directs users to different regions (for example, using
+[Firebase Remote Config](https://firebase.google.com/docs/ai-logic/solutions/remote-config.md.txt?api=vertex)),
+then you could set a specific rate limit for users in a specific region.*^
+
+### Adjust the "per user" rate limit
+
+To adjust a rate limit (quota), you must have the `serviceusage.quotas.update`
+permission, which is included by default in the Owner and Editor role.
+
+Here's how to edit your rate limit (quota) or request an increase:
+
+1. In the Google Cloud console, go to the page for the
+   [Firebase AI Logic API](https://console.cloud.google.com/apis/library/firebasevertexai.googleapis.com?project=_).
+
+2. Click **Manage**.
+
+3. Lower on the page, click the **Quotas \& System Limits** tab.
+
+4. Filter the table to show the quotas of interest, like the capability
+   (requests for generating content) and region.
+
+   For example, to view the per-user quotas for generating content requests
+   in any of the supported Asian regions, your filter would look similar to
+   this:
+   `Generate content requests` + `Dimension:region:asia`
+
+   > [!NOTE]
+   > **Note:** To create a `Dimension` filter, you need to use the filter tooling, rather than just copy-pasting the values in this example above. Also, the `(default)` quota row doesn't apply to Firebase AI Logic.
+
+5. Select the checkbox to the left of each quota of interest.
+
+6. At the end of the quota's row, click
+   ,
+   and then select **Edit quota**.
+
+7. In the **Quota changes** form, do the following:
+
+   1. Enter the increased quota in the *New value* field.
+
+      This quota applies at the project-level and is shared across
+      all applications and IP addresses that use that Firebase project.
+   2. Complete any additional fields in the form, and then click **Done**.
+
+   3. Click **Submit request**.

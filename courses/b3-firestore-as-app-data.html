@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 3 of 8. Kettle's orders, profiles and subscriptions as Firestore documents, the security rules that guard them, and those rules tested locally with @firebase/rules-unit-testing on a demo project.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Firestore as app data - learn firebase with phoebe">
+<meta property="og:description" content="Builder session 3 of 8. Three collections, one rules file, eight expectations. The rules test was really run against the Firestore emulator: 8 of 8 expectations held.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/courses/b3-firestore-as-app-data.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Firestore as app data - learn firebase with phoebe">
+<meta name="twitter:description" content="Builder session 3 of 8. Firestore documents and collections, security rules, and a rules test really run on the emulator.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 3 · Firestore as app data - learn firebase with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-firebase-with-phoebe</a> / Builder session 3 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Firebase with Phoebe · Builder track · Session 3 of 8</div>
+    <h1><span class="accent">Firestore</span> as app data</h1>
+    <p class="sub">Analytics tells you what customers did. Firestore holds what the app needs to work: who the customer is, what they ordered, whether their subscription renews. Tonight we model Kettle's three collections, read the rules file that decides who may touch each document, and then prove those rules with a test script that runs against the Firestore emulator on a demo project. The run is pasted as printed: 8 of 8 expectations held.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Intermediate</span>
+      <span class="chip audience">Analysts and engineers</span>
+      <span class="chip audience">Node, Java, a terminal</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:3">3-17 · Documents, rules, tests</span>
+      <span class="a3" style="flex:6">17-40 · Build-along: test the rules</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co, a constructed tea brand, keeps its Tea Club customers' profiles, orders and subscriptions in Cloud Firestore. The web companion reads and writes those documents straight from the browser, which means the only thing standing between one customer and another customer's order is the security rules file. In session 1 that file was loaded once and refused a write to a collection it did not mention. Tonight we read it line by line and test every promise it makes, on the <code>demo-teaclub</code> project that never reaches a live service.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you run it on your laptop</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A <code>firestore.rules</code> file you can explain clause by clause, and a script, <code>b3_rules_test.mjs</code>, that checks eight expectations against it in the emulator: three that must succeed and five that must fail. You will know the difference between <code>resource.data</code> and <code>request.resource.data</code>, and why an order can never be edited once it is placed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers documents, collections and Kettle's data model</span>
+      <h2>Documents in collections, not rows in tables</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">The data model page sets the frame in one sentence: "Cloud Firestore is a NoSQL, document-oriented database. Unlike a SQL database, there are no tables or rows. Instead, you store data in <em>documents</em>, which are organized into <em>collections</em>." A document "is a lightweight record that contains fields, which map to values", and "Collections and documents are created implicitly in Cloud Firestore." Kettle's model (constructed) uses three collections.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three Firestore collections side by side. users/{uid} holds one profile per customer with fields displayName, preferredBlend and tier. orders/{orderId} holds one document per order with fields uid, items, value, currency and createdAt; its uid field points back to the customer in users. subscriptions/{uid} holds one subscription per customer with fields plan, status and renewsOn. Users and subscriptions use the customer's uid as the document id; orders get their own id and carry the uid as a field.">
+        <defs>
+          <filter id="b3Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="13" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b3Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b3H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b3L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b3S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b3A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b3N { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="b3H" x="30" y="26">KETTLE'S THREE COLLECTIONS AND THE FIELDS EACH DOCUMENT HOLDS (CONSTRUCTED)</text>
+
+        <g filter="url(#b3Sk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="260" height="46" rx="10" fill="#FF9100"/>
+          <rect x="30" y="110" width="260" height="150" rx="10" fill="#FFFFFF"/>
+          <rect x="310" y="50" width="260" height="46" rx="10" fill="#FF9100"/>
+          <rect x="310" y="110" width="260" height="150" rx="10" fill="#FFFFFF"/>
+          <rect x="590" y="50" width="260" height="46" rx="10" fill="#FF9100"/>
+          <rect x="590" y="110" width="260" height="150" rx="10" fill="#FFFFFF"/>
+          <path d="M160 96 L160 106" marker-end="url(#b3Ar)"/>
+          <path d="M440 96 L440 106" marker-end="url(#b3Ar)"/>
+          <path d="M720 96 L720 106" marker-end="url(#b3Ar)"/>
+          <path d="M318 157 L294 157" marker-end="url(#b3Ar)"/>
+        </g>
+
+        <text class="b3L" x="44" y="70">users/{uid}</text>
+        <text class="b3S" x="44" y="86" style="fill:#22180E">one profile per customer</text>
+        <text class="b3A" x="44" y="132">users/alice</text>
+        <text class="b3L" x="44" y="160">displayName</text>
+        <text class="b3S" x="164" y="160">string</text>
+        <text class="b3L" x="44" y="182">preferredBlend</text>
+        <text class="b3S" x="164" y="182">string</text>
+        <text class="b3L" x="44" y="204">tier</text>
+        <text class="b3S" x="164" y="204">free or subscriber</text>
+        <text class="b3S" x="44" y="242">document id = the customer's uid</text>
+
+        <text class="b3L" x="324" y="70">orders/{orderId}</text>
+        <text class="b3S" x="324" y="86" style="fill:#22180E">one document per order</text>
+        <text class="b3A" x="324" y="132">orders/T000101</text>
+        <text class="b3L" x="324" y="160">uid</text>
+        <text class="b3S" x="444" y="160">who placed it</text>
+        <text class="b3L" x="324" y="180">items</text>
+        <text class="b3S" x="444" y="180">array of item ids</text>
+        <text class="b3L" x="324" y="200">value</text>
+        <text class="b3S" x="444" y="200">number</text>
+        <text class="b3L" x="324" y="220">currency</text>
+        <text class="b3S" x="444" y="220">GBP or JPY</text>
+        <text class="b3L" x="324" y="240">createdAt</text>
+        <text class="b3S" x="444" y="240">timestamp</text>
+
+        <text class="b3L" x="604" y="70">subscriptions/{uid}</text>
+        <text class="b3S" x="604" y="86" style="fill:#22180E">one subscription per customer</text>
+        <text class="b3A" x="604" y="132">subscriptions/alice</text>
+        <text class="b3L" x="604" y="160">plan</text>
+        <text class="b3S" x="724" y="160">string</text>
+        <text class="b3L" x="604" y="182">status</text>
+        <text class="b3S" x="724" y="182">string</text>
+        <text class="b3L" x="604" y="204">renewsOn</text>
+        <text class="b3S" x="724" y="204">timestamp</text>
+        <text class="b3S" x="604" y="242">document id = the customer's uid</text>
+
+        <text class="b3N" x="30" y="286">The uid decides ownership: as the document id for profiles and subscriptions, as a field inside each order.</text>
+        <text class="b3S" x="30" y="306">Field types and document ids are constructed for Kettle &amp; Co.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - where the uid lives is what the rules in Part 2 check; the model is constructed for Kettle &amp; Co</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Why the uid sits in two different places<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A customer has exactly one profile and at most one subscription, so the document id can simply be their uid: <code>users/alice</code>, <code>subscriptions/alice</code>. Orders are different. Alice places many, so each order gets its own id (<code>orders/T000101</code>) and carries <code>uid</code> as a field. That choice is not cosmetic: in Part 2 the rules for profiles compare the signed-in user to the path, while the rules for orders have to look inside the document.</p>
+        <p>In the modular web SDK a reference is built the way the data model page shows, either as segments, <code>doc(db, 'users', 'alovelace')</code>, or as one path, <code>doc(db, 'users/alovelace')</code>. The page also sets a structural limit: "You cannot reference a collection in a collection or a document in a document."</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why analysts do not count orders in Firestore<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Firestore holds the app's working state, not its event history. Leader session 1 drew the line: the export documentation lists Google Analytics, Cloud Messaging, Crashlytics, Performance Monitoring, A/B Testing and Remote Config personalization as the products that export to BigQuery. Firestore is not on that list, so Firestore documents do not arrive in <code>analytics_412000042</code> on their own.</p>
+        <p>For metrics the data team reads the <code>purchase</code> event from the export (builder session 6). Firestore is where you check that an order exists, or reconcile a disputed one. Querying it for dashboards also costs reads: on Spark the pricing page lists Firestore Standard edition as "No-cost up to 50K reads/day" and "No-cost up to 20K writes/day", and an analyst's full scan of <code>orders</code> spends from the same quota the app uses.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Two order counts for the same week.</strong> A constructed but familiar scene: the finance partner asks how many Tea Club orders came in last week. One analyst counts documents in <code>orders</code>; another counts <code>purchase</code> events in the export. The numbers differ, and both analysts are right about what they counted. A document is the order as it stands now; an event is what the app reported at the moment it happened. Agree which one a report uses before anyone compares them.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers match, allow, request.auth and the two resource variables</span>
+      <h2>The rules file decides who touches which document</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The rules get-started page describes the whole grammar: "All Cloud Firestore Security Rules consist of <code>match</code> statements, which identify documents in your database, and <code>allow</code> expressions, which control access to those documents". Kettle's file has three <code>match</code> blocks, one per collection, and every <code>allow</code> starts by checking that <code>request.auth</code> is not null, that is, that someone is signed in.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One request walks the rules tree. Alice's client asks to create orders/T000102 with request.resource.data.uid set to bob. The request enters service cloud.firestore, then match /databases/{database}/documents. The users and subscriptions match blocks do not match the path; the orders match block does, with orderId T000102. Its allow create condition has two parts: request.auth is not null, which is true, and request.resource.data.uid equals request.auth.uid, which compares bob with alice and is false. The request is denied.">
+        <defs>
+          <filter id="b3bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="17" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b3bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b3bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b3bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b3bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b3bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b3bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b3bW { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .b3bC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+        </style>
+
+        <text class="b3bH" x="30" y="26">ONE CREATE REQUEST, CHECKED AGAINST KETTLE'S RULES TREE</text>
+
+        <g filter="url(#b3bSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="230" height="166" rx="12" fill="#EAF1FE"/>
+          <rect x="290" y="50" width="260" height="36" rx="8" fill="#FFF7EC"/>
+          <rect x="290" y="100" width="260" height="36" rx="8" fill="#FFF7EC"/>
+          <rect x="310" y="156" width="240" height="38" rx="8" fill="#FFFFFF" stroke-dasharray="6 5"/>
+          <rect x="310" y="206" width="240" height="38" rx="8" fill="#FFFFFF" stroke-dasharray="6 5"/>
+          <rect x="310" y="256" width="240" height="38" rx="8" fill="#FF9100"/>
+          <rect x="580" y="156" width="270" height="138" rx="10" fill="#FFFFFF"/>
+          <rect x="580" y="310" width="270" height="40" rx="10" fill="#5C3000"/>
+          <path d="M260 110 L284 72" marker-end="url(#b3bAr)"/>
+          <path d="M420 86 L420 96" marker-end="url(#b3bAr)"/>
+          <path d="M300 136 L300 275 L306 275" marker-end="url(#b3bAr)"/>
+          <path d="M300 175 L306 175"/>
+          <path d="M300 225 L306 225"/>
+          <path d="M550 275 L574 240" marker-end="url(#b3bAr)"/>
+          <path d="M715 294 L715 306" marker-end="url(#b3bAr)"/>
+        </g>
+
+        <text class="b3bC" x="44" y="72">INCOMING REQUEST</text>
+        <text class="b3bL" x="44" y="94">alice's client</text>
+        <text class="b3bS" x="44" y="116">method: create</text>
+        <text class="b3bS" x="44" y="132">path: /orders/T000102</text>
+        <text class="b3bS" x="44" y="148">request.auth.uid: alice</text>
+        <text class="b3bS" x="44" y="170">request.resource.data:</text>
+        <text class="b3bS" x="44" y="186">uid: bob, value: 13,</text>
+        <text class="b3bS" x="44" y="202">currency: GBP</text>
+
+        <text class="b3bL" x="304" y="73">service cloud.firestore</text>
+        <text class="b3bS" x="304" y="122">match /databases/{database}/documents</text>
+        <text class="b3bS" x="324" y="173">match /users/{uid}</text>
+        <text class="b3bS" x="324" y="187">path does not match</text>
+        <text class="b3bS" x="324" y="223">match /subscriptions/{uid}</text>
+        <text class="b3bS" x="324" y="237">path does not match</text>
+        <text class="b3bL" x="324" y="272">match /orders/{orderId}</text>
+        <text class="b3bS" x="324" y="287" style="fill:#22180E">orderId = T000102</text>
+
+        <text class="b3bA" x="594" y="178">allow create: if</text>
+        <text class="b3bL" x="594" y="200">request.auth != null</text>
+        <text class="b3bS" x="594" y="216">alice is signed in · true</text>
+        <text class="b3bL" x="594" y="240">request.resource.data.uid</text>
+        <text class="b3bL" x="594" y="256">== request.auth.uid</text>
+        <text class="b3bS" x="594" y="274">"bob" == "alice" · false</text>
+        <text class="b3bW" x="594" y="335">DENIED · the create rule is false</text>
+
+        <text class="b3bN" x="30" y="376">request.resource.data is the document as it would be after the write: create and update rules read it.</text>
+        <text class="b3bN" x="30" y="394">resource.data is the document as stored now: read rules, like "read your own order", check it.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the path picks the match block, then the incoming document decides; this is check 6 of the build-along</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span><code>resource.data</code> against <code>request.resource.data</code><span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The conditions page defines both. "The <code>resource</code> variable refers to the requested document, and <code>resource.data</code> is a map of all of the fields and values stored in the document." And for writes: "if your ruleset allows the pending write, the <code>request.resource</code> variable contains the future state of the document."</p>
+        <p>Kettle's orders block uses each where it belongs. Creating an order checks the future state: <code>request.resource.data.uid == request.auth.uid</code>, so you cannot place an order in someone else's name. Reading an order checks what is stored: <code>resource.data.uid == request.auth.uid</code>, so you only see your own. Swap them and the rules still parse, but the create rule would read a document that does not exist yet.</p>
+        <p>The last line is the bluntest: <code>allow update, delete: if false;</code>. No condition can make it true, so no client can change or delete a placed order. A refund or correction becomes a job for Kettle's backend, not the browser.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Version 2, rules that are not filters, and reads you pay for<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Version line.</strong> "You must opt-in to version 2 by making <code>rules_version = '2';</code> the first line" of the file. Kettle's file starts with it.</p>
+        <p><strong>Not filters.</strong> The conditions page warns that "security rules are not filters. You cannot write a query for all the documents in a collection and expect Rules to return only the documents that the current client has permission to access." For Kettle that means the web companion's "my orders" screen must query with a <code>uid</code> condition that matches the rule; an unfiltered query on <code>orders</code> is refused as a whole.</p>
+        <p><strong>Reads inside rules cost money.</strong> Rules can look up other documents with <code>get()</code>, and the page is explicit that this "means you will be billed for reading documents even if your rules reject the request". Kettle's rules make no such calls.</p>
+        <p><strong>Deploying.</strong> When you deploy from the CLI, "the rules defined in your project directory overwrite any existing rules in the Firebase console". Keep the file in version control and treat the console editor as read-only.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The order that got cheaper after checkout.</strong> A constructed but familiar scene: a store's rules let customers write their own orders with one rule, <code>allow read, write</code>, because it was quick and "it is their order anyway". Weeks later the finance partner finds orders whose value changed after payment. Nothing was hacked; the rule allowed it. Kettle's file splits <code>write</code> into <code>create</code> and <code>update, delete</code> precisely so that a placed order is frozen. Check 8 of the build-along tries to set an order's value to 0.01 and expects to be refused.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers @firebase/rules-unit-testing and the emulator default</span>
+      <h2>Rules you have not tested are a guess</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The Emulator Suite overview says it plainly: "Emulator Suite is the preferred toolset for testing Security Rules". The rules unit testing page adds why: "only the <code>@firebase/rules-unit-testing</code> library supports mocking <code>auth</code> in Security Rules", so you can act as alice, as bob, or as nobody, without a real sign-in. And it is safe by design: "The v9 Rules Unit Testing library is always aware of the emulators and never touches your production resources."</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The test harness. b3_rules_test.mjs calls initializeTestEnvironment with projectId demo-teaclub and the rules file. It creates three contexts: authenticatedContext alice, authenticatedContext bob, and unauthenticatedContext for a signed-out visitor. All three send requests to the Firestore emulator at 127.0.0.1 port 8080, which loads firestore.rules and checks each request. assertSucceeds expects no rules violation and assertFails expects one. The production project kettle-teaclub-prod is not on any route.">
+        <defs>
+          <filter id="b3cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="19" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b3cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b3cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b3cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b3cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b3cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b3cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b3cC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+        </style>
+
+        <text class="b3cH" x="30" y="26">THREE PRETEND USERS, ONE EMULATOR, ONE RULES FILE, NO ROUTE TO PRODUCTION</text>
+
+        <g filter="url(#b3cSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="80" width="210" height="82" rx="10" fill="#FFF7EC"/>
+          <rect x="280" y="46" width="230" height="46" rx="8" fill="#FF9100"/>
+          <rect x="280" y="104" width="230" height="46" rx="8" fill="#FF9100"/>
+          <rect x="280" y="162" width="230" height="46" rx="8" fill="#FFC400"/>
+          <rect x="560" y="46" width="290" height="162" rx="12" fill="#EAF1FE"/>
+          <rect x="560" y="238" width="290" height="50" rx="10" fill="#FFFFFF" stroke-dasharray="8 6"/>
+          <path d="M240 112 L274 72" marker-end="url(#b3cAr)"/>
+          <path d="M240 122 L274 127" marker-end="url(#b3cAr)"/>
+          <path d="M240 132 L274 182" marker-end="url(#b3cAr)"/>
+          <path d="M510 69 L554 90" marker-end="url(#b3cAr)"/>
+          <path d="M510 127 L554 127" marker-end="url(#b3cAr)"/>
+          <path d="M510 185 L554 164" marker-end="url(#b3cAr)"/>
+        </g>
+
+        <text class="b3cL" x="44" y="104">b3_rules_test.mjs</text>
+        <text class="b3cS" x="44" y="124">initializeTestEnvironment</text>
+        <text class="b3cS" x="44" y="140">projectId: demo-teaclub</text>
+        <text class="b3cS" x="44" y="154">rules: firestore.rules</text>
+
+        <text class="b3cL" x="294" y="66">alice</text>
+        <text class="b3cS" x="294" y="82" style="fill:#22180E">authenticatedContext("alice")</text>
+        <text class="b3cL" x="294" y="124">bob</text>
+        <text class="b3cS" x="294" y="140" style="fill:#22180E">authenticatedContext("bob")</text>
+        <text class="b3cL" x="294" y="182">signed-out visitor</text>
+        <text class="b3cS" x="294" y="198">unauthenticatedContext()</text>
+
+        <text class="b3cC" x="574" y="68">FIRESTORE EMULATOR · 127.0.0.1:8080</text>
+        <text class="b3cS" x="574" y="90">loads firestore.rules read from disk</text>
+        <text class="b3cS" x="574" y="106">checks every request against it</text>
+        <text class="b3cA" x="574" y="134">assertSucceeds(promise)</text>
+        <text class="b3cS" x="574" y="150">expects no Security Rules violation</text>
+        <text class="b3cA" x="574" y="174">assertFails(promise)</text>
+        <text class="b3cS" x="574" y="190">expects a Security Rules violation</text>
+
+        <text class="b3cL" x="574" y="260">kettle-teaclub-prod</text>
+        <text class="b3cS" x="574" y="278">not on any route the test library takes</text>
+
+        <text class="b3cN" x="30" y="316">The contexts mock sign-in; no real Authentication call is made, and the project id starts with demo-.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a test is a request with a pretend user plus an expectation; production never appears on the route</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The five names you need, copied from the docs<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>initializeTestEnvironment()</code> sets everything up, and "Successful execution requires emulators to be running." <code>authenticatedContext("alice")</code> creates a context that "behaves like an authenticated Authentication user"; <code>unauthenticatedContext()</code> one that "behaves like a client that is not logged in via Authentication". Each context gives you a Firestore instance with <code>.firestore()</code>.</p>
+        <p>Then you wrap a normal SDK call. <code>assertSucceeds</code> asserts that the promise "will be resolved with no Security Rules violations"; <code>assertFails</code> that it "will be rejected with a Security Rules violation".</p>
+        <p>One warning. The page's own short samples pass a Firestore instance where a document reference belongs, for example <code>setDoc(alice.firestore(), '/users/alice')</code>. Do not copy that line. The build-along script builds the reference first, <code>setDoc(doc(alice, "users/alice"), {...})</code>, and that is the version we ran.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Closed rules or open data security? Two pages, and what we saw<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Two official pages describe the emulator's starting point differently. The emulator install page says that if you do not configure it, the Firestore, Realtime Database and Storage emulators "will run with open data security". The rules unit testing page says "Each new database is started with closed rules, so non-admin users will not be able to read or write." We do not pick a winner between the pages.</p>
+        <p>What we can report is what builder session 1 really ran with firebase-tools 15.39.0 on 12 December 2026: with no rules file named in <code>firebase.json</code>, the emulator printed that it "will default to allowing all reads and writes"; with a rules file named, only that file's rules applied. The rules test sidesteps the question entirely, because <code>initializeTestEnvironment</code> loads the rules you pass it. Either way the habit is the same: always point at a file, and test what you wrote. See <a href="https://phoebefu6.github.io/learn-firebase-with-phoebe/courses/b1-project-apps-and-the-emulator-suite.html">builder session 1</a> for both runs.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Watching a rule decide in the Emulator UI<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>When a test fails and you cannot see why, start the emulator with its UI and use the Requests Monitor. The Firestore emulator page says: "Open the <em>Firestore &gt; Requests</em> tab to view the detailed evaluation sequence for each request." You see which <code>match</code> block caught the request and which condition returned false, the same walk the Part 2 drawing shows.</p>
+        <p>Two differences from production to keep in mind: the emulator "does not track compound indexes and instead will execute any valid query", and "does not enforce all limits enforced in production". A query that works on the laptop can still need an index in the live project.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Test Kettle's rules, eight expectations</h2>
+      <span class="tag demo">★ 23 min · everyone runs it</span>
+    </div>
+    <p class="lede">This is the folder from session 1 plus one script. We ran it on 12 December 2026 with firebase-tools 15.39.0, the Firebase JS SDK 13.5.0, @firebase/rules-unit-testing 6.0.0, Node 22.6.0 and OpenJDK 21.0.13.1, on the project <code>demo-teaclub</code>, which has no resources anywhere. Your log lines may differ; the eight verdicts should not.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The eight checks in the script as a table. 1 alice writes users/alice, allowed because auth uid equals the path uid. 2 alice reads users/alice, allowed. 3 bob reads users/alice, denied because bob is not alice. 4 a signed-out visitor reads users/alice, denied because request.auth is null. 5 alice creates orders/T000101 with uid alice, allowed. 6 alice creates orders/T000102 with uid bob, denied. 7 bob reads orders/T000101, denied because the stored uid is alice. 8 alice updates orders/T000101, denied because update is if false. All eight expectations held in the run.">
+        <defs>
+          <filter id="b3dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b3dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b3dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b3dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b3dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b3dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b3dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="b3dH" x="30" y="26">EIGHT CHECKS, EACH TIED TO THE RULE CLAUSE THAT DECIDES IT</text>
+
+        <g filter="url(#b3dSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="48" width="820" height="240" rx="10" fill="#FFFFFF"/>
+          <path d="M30 80 L850 80"/>
+          <rect x="694" y="85" width="72" height="18" rx="6" fill="#FF9100"/>
+          <rect x="694" y="111" width="72" height="18" rx="6" fill="#FF9100"/>
+          <rect x="694" y="137" width="72" height="18" rx="6" fill="#8AB4F8"/>
+          <rect x="694" y="163" width="72" height="18" rx="6" fill="#8AB4F8"/>
+          <rect x="694" y="189" width="72" height="18" rx="6" fill="#FF9100"/>
+          <rect x="694" y="215" width="72" height="18" rx="6" fill="#8AB4F8"/>
+          <rect x="694" y="241" width="72" height="18" rx="6" fill="#8AB4F8"/>
+          <rect x="694" y="267" width="72" height="18" rx="6" fill="#8AB4F8"/>
+        </g>
+        <g fill="none" stroke="#F0E6D8" stroke-width="1">
+          <path d="M30 106 L850 106"/>
+          <path d="M30 132 L850 132"/>
+          <path d="M30 158 L850 158"/>
+          <path d="M30 184 L850 184"/>
+          <path d="M30 210 L850 210"/>
+          <path d="M30 236 L850 236"/>
+          <path d="M30 262 L850 262"/>
+        </g>
+
+        <text class="b3dA" x="44" y="69">#</text>
+        <text class="b3dA" x="70" y="69">WHO</text>
+        <text class="b3dA" x="160" y="69">DOES</text>
+        <text class="b3dA" x="230" y="69">PATH</text>
+        <text class="b3dA" x="380" y="69">THE CLAUSE THAT DECIDES</text>
+        <text class="b3dA" x="694" y="69">EXPECTS</text>
+        <text class="b3dA" x="786" y="69">RUN</text>
+
+        <text class="b3dL" x="44" y="98">1</text>
+        <text class="b3dL" x="70" y="98">alice</text>
+        <text class="b3dS" x="160" y="98">write</text>
+        <text class="b3dS" x="230" y="98">users/alice</text>
+        <text class="b3dS" x="380" y="98">request.auth.uid == uid (alice)</text>
+        <text class="b3dL" x="704" y="98">allow</text>
+        <text class="b3dL" x="786" y="98">PASS</text>
+
+        <text class="b3dL" x="44" y="124">2</text>
+        <text class="b3dL" x="70" y="124">alice</text>
+        <text class="b3dS" x="160" y="124">read</text>
+        <text class="b3dS" x="230" y="124">users/alice</text>
+        <text class="b3dS" x="380" y="124">request.auth.uid == uid (alice)</text>
+        <text class="b3dL" x="704" y="124">allow</text>
+        <text class="b3dL" x="786" y="124">PASS</text>
+
+        <text class="b3dL" x="44" y="150">3</text>
+        <text class="b3dL" x="70" y="150">bob</text>
+        <text class="b3dS" x="160" y="150">read</text>
+        <text class="b3dS" x="230" y="150">users/alice</text>
+        <text class="b3dS" x="380" y="150">request.auth.uid is bob, uid is alice</text>
+        <text class="b3dL" x="704" y="150">deny</text>
+        <text class="b3dL" x="786" y="150">PASS</text>
+
+        <text class="b3dL" x="44" y="176">4</text>
+        <text class="b3dL" x="70" y="176">signed out</text>
+        <text class="b3dS" x="160" y="176">read</text>
+        <text class="b3dS" x="230" y="176">users/alice</text>
+        <text class="b3dS" x="380" y="176">request.auth != null is false</text>
+        <text class="b3dL" x="704" y="176">deny</text>
+        <text class="b3dL" x="786" y="176">PASS</text>
+
+        <text class="b3dL" x="44" y="202">5</text>
+        <text class="b3dL" x="70" y="202">alice</text>
+        <text class="b3dS" x="160" y="202">create</text>
+        <text class="b3dS" x="230" y="202">orders/T000101</text>
+        <text class="b3dS" x="380" y="202">request.resource.data.uid is alice</text>
+        <text class="b3dL" x="704" y="202">allow</text>
+        <text class="b3dL" x="786" y="202">PASS</text>
+
+        <text class="b3dL" x="44" y="228">6</text>
+        <text class="b3dL" x="70" y="228">alice</text>
+        <text class="b3dS" x="160" y="228">create</text>
+        <text class="b3dS" x="230" y="228">orders/T000102</text>
+        <text class="b3dS" x="380" y="228">request.resource.data.uid is bob</text>
+        <text class="b3dL" x="704" y="228">deny</text>
+        <text class="b3dL" x="786" y="228">PASS</text>
+
+        <text class="b3dL" x="44" y="254">7</text>
+        <text class="b3dL" x="70" y="254">bob</text>
+        <text class="b3dS" x="160" y="254">read</text>
+        <text class="b3dS" x="230" y="254">orders/T000101</text>
+        <text class="b3dS" x="380" y="254">resource.data.uid is alice</text>
+        <text class="b3dL" x="704" y="254">deny</text>
+        <text class="b3dL" x="786" y="254">PASS</text>
+
+        <text class="b3dL" x="44" y="280">8</text>
+        <text class="b3dL" x="70" y="280">alice</text>
+        <text class="b3dS" x="160" y="280">update</text>
+        <text class="b3dS" x="230" y="280">orders/T000101</text>
+        <text class="b3dS" x="380" y="280">allow update, delete: if false</text>
+        <text class="b3dL" x="704" y="280">deny</text>
+        <text class="b3dL" x="786" y="280">PASS</text>
+
+        <text class="b3dN" x="30" y="312">Five of eight checks expect a refusal. A rules test that only checks the happy path proves almost nothing.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - orange expects allow, blue expects deny; the RUN column is the real output, 8 of 8 held</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Install the test library next to the SDK.</strong> Work in the <code>teaclub-lab</code> folder from session 1, which already has the CLI, <code>firebase.json</code> and <code>firestore.rules</code>.</p>
+        <div class="prompt-box good"><span class="label">★ Terminal</span>cd teaclub-lab
+npm install firebase @firebase/rules-unit-testing</div>
+      </div>
+      <div class="step">
+        <p><strong>Check the rules file is exactly this.</strong> It is the same file session 1 loaded, with its comments. Read each <code>allow</code> against the Part 2 drawing before you go on.</p>
+        <div class="prompt-box good"><span class="label">★ firestore.rules</span>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // A signed-in Tea Club user reads and writes only their own profile and subscription.
+    match /users/{uid} {
+      allow read, write: if request.auth != null &amp;&amp; request.auth.uid == uid;
+    }
+    match /subscriptions/{uid} {
+      allow read, write: if request.auth != null &amp;&amp; request.auth.uid == uid;
+    }
+    // Orders: create with your own uid, read your own, never edit or delete.
+    match /orders/{orderId} {
+      allow create: if request.auth != null &amp;&amp; request.resource.data.uid == request.auth.uid;
+      allow read: if request.auth != null &amp;&amp; resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the test script.</strong> It reads the rules from disk, makes three contexts, and runs eight checks. Each check catches its own failure, so one broken rule does not hide the other seven.</p>
+        <div class="prompt-box good"><span class="label">★ b3_rules_test.mjs (as run)</span>// b3 build-along: test the Tea Club security rules against the Firestore emulator.
+import { readFileSync } from "node:fs";
+import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
+import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+
+const testEnv = await initializeTestEnvironment({
+  projectId: "demo-teaclub",
+  firestore: { rules: readFileSync("firestore.rules", "utf8"), host: "127.0.0.1", port: 8080 },
+});
+const alice = testEnv.authenticatedContext("alice").firestore();
+const bob = testEnv.authenticatedContext("bob").firestore();
+const anon = testEnv.unauthenticatedContext().firestore();
+
+const results = [];
+async function check(label, p) { try { await p; results.push(["PASS", label]); } catch (e) { results.push(["FAIL", label + " :: " + e.message]); } }
+
+await check("alice writes her own profile", assertSucceeds(setDoc(doc(alice, "users/alice"), { displayName: "A", preferredBlend: "sencha_100g", tier: "free" })));
+await check("alice reads her own profile", assertSucceeds(getDoc(doc(alice, "users/alice"))));
+await check("bob cannot read alice's profile", assertFails(getDoc(doc(bob, "users/alice"))));
+await check("a signed-out visitor cannot read alice's profile", assertFails(getDoc(doc(anon, "users/alice"))));
+await check("alice creates an order with her own uid", assertSucceeds(setDoc(doc(alice, "orders/T000101"), { uid: "alice", items: ["assam_breakfast_100g"], value: 8.5, currency: "GBP" })));
+await check("alice cannot create an order in bob's name", assertFails(setDoc(doc(alice, "orders/T000102"), { uid: "bob", items: ["matcha_40g"], value: 13, currency: "GBP" })));
+await check("bob cannot read alice's order", assertFails(getDoc(doc(bob, "orders/T000101"))));
+await check("alice cannot edit her order after it is placed", assertFails(updateDoc(doc(alice, "orders/T000101"), { value: 0.01 })));
+
+for (const [s, l] of results) console.log(s.padEnd(5), l);
+console.log(results.filter(r =&gt; r[0] === "PASS").length + " of " + results.length + " expectations held");
+await testEnv.cleanup();
+process.exit(0);</div>
+      </div>
+      <div class="step">
+        <p><strong>Run it inside the emulator.</strong> <code>emulators:exec</code> starts the Firestore emulator, runs the script and stops it again.</p>
+        <div class="prompt-box good"><span class="label">★ Terminal</span>firebase emulators:exec --only firestore --project demo-teaclub "node b3_rules_test.mjs"</div>
+      </div>
+      <div class="step">
+        <p><strong>Read the verdicts.</strong> Every line should say PASS. A PASS on a deny check means the request was refused, which is what we wanted.</p>
+        <div class="prompt-box good"><span class="label">★ Output, as printed (trimmed: our run-notes header line removed)</span>✔  firestore: Firestore Emulator was started in standard edition.
+PASS  alice writes her own profile
+PASS  alice reads her own profile
+PASS  bob cannot read alice's profile
+PASS  a signed-out visitor cannot read alice's profile
+PASS  alice creates an order with her own uid
+PASS  alice cannot create an order in bob's name
+PASS  bob cannot read alice's order
+PASS  alice cannot edit her order after it is placed
+8 of 8 expectations held
+✔  Script exited successfully (code 0)</div>
+      </div>
+      <div class="step">
+        <p><strong>Break a rule on purpose.</strong> Change the orders <code>update, delete</code> line from <code>if false</code> to the same condition as <code>read</code>, and run again. Check 8 should now print FAIL with the reason after <code>::</code>. We did not run this variant, so your exact message will differ; put the line back afterwards.</p>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The rules test that proves nothing</span>only assertSucceeds checks, no assertFails
+initializeTestEnvironment pointed at a project id without the demo- prefix
+one rule for orders: allow read, write: if request.auth != null</div>
+
+    <div class="callout tip">
+      <p><strong>Before you make it a gate, fix the exit code.</strong> The install page calls <code>emulators:exec</code> "generally more appropriate for continuous integration workflows", and in session 1 a failing script ended with "Script exited unsuccessfully (code 1)". But this script, as run, always ends with <code>process.exit(0)</code>, even if a line says FAIL. Make it exit with 1 when any result is FAIL (our suggestion, not run here) before a rules deploy, <code>firebase deploy --only firestore</code>, depends on it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 4</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Add four subscription checks</strong> to the script: alice writes and reads <code>subscriptions/alice</code>, bob cannot read it, a signed-out visitor cannot write it. Run it and record the new total.</li>
+      <li><strong>Add the <code>catalogue</code> rule</strong> left over from session 1: anyone may read, no client may write. Add one <code>assertSucceeds</code> read and one <code>assertFails</code> write for it.</li>
+      <li><strong>Break the orders create rule</strong> by swapping <code>request.resource.data.uid</code> for <code>resource.data.uid</code>. Predict which checks fail before you run it, then compare.</li>
+      <li><strong>Write one sentence for the data team</strong> on why monthly order counts come from the <code>purchase</code> event in the export, not from the <code>orders</code> collection.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 3 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Kettle's create rule for orders checks <code>request.resource.data.uid</code>, but its read rule checks <code>resource.data.uid</code>. Why?</p>
+      <button class="qopt" type="button">A · They are two names for the same value</button>
+      <button class="qopt" type="button">B · resource.data only works for signed-out users</button>
+      <button class="qopt" type="button">C · A create is judged on the document it would write; a read on the document already stored</button>
+      <button class="qopt" type="button">D · request.resource.data is faster to evaluate</button>
+      <p class="qwhy"><code>request.resource</code> "contains the future state of the document"; <code>resource.data</code> is "a map of all of the fields and values stored in the document". On a create nothing is stored yet.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · Why does the orders block say <code>allow update, delete: if false;</code>?</p>
+      <button class="qopt" type="button">A · So no client can change or remove an order once it is placed</button>
+      <button class="qopt" type="button">B · Because Firestore does not support updates</button>
+      <button class="qopt" type="button">C · To make the emulator start faster</button>
+      <button class="qopt" type="button">D · So only the customer who placed the order can edit it</button>
+      <p class="qwhy">A condition of <code>false</code> can never pass, for anyone. Check 8 tried to set an order's value to 0.01 and was refused. Corrections belong to the backend, not the browser.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · What does running the test against <code>demo-teaclub</code> protect you from?</p>
+      <button class="qopt" type="button">A · Rules that fail to parse</button>
+      <button class="qopt" type="button">B · Paying for the emulator</button>
+      <button class="qopt" type="button">C · Needing a Java JDK</button>
+      <button class="qopt" type="button">D · Any test write reaching a real project such as kettle-teaclub-prod</button>
+      <p class="qwhy">A <code>demo-</code> project has no resources anywhere, and the v9 library "is always aware of the emulators and never touches your production resources". A typo in the project id cannot turn a test into a production write.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Documents, collections, references, implicit creation</span><span class="note">Cloud Firestore Data model, firebase.google.com/docs/firestore/data-model, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>match</code> and <code>allow</code>, version 2, deploy overwrites the console</span><span class="note">Get started with Cloud Firestore Security Rules, firebase.google.com/docs/firestore/security/get-started, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>resource.data</code>, <code>request.resource</code>, rules are not filters, billed reads</span><span class="note">Writing conditions for Cloud Firestore Security Rules, firebase.google.com/docs/firestore/security/rules-conditions, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>@firebase/rules-unit-testing</code>, contexts, <code>assertSucceeds</code>, <code>assertFails</code>, "started with closed rules"</span><span class="note">Build unit tests (Security Rules), firebase.google.com/docs/rules/unit-tests, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Requests Monitor, indexes and limits in the emulator</span><span class="note">Connect your app to the Cloud Firestore Emulator, firebase.google.com/docs/emulator-suite/connect_firestore, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">"Open data security" default, <code>emulators:exec</code> for CI</span><span class="note">Install, configure and integrate Local Emulator Suite, firebase.google.com/docs/emulator-suite/install_and_configure, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Emulator Suite as the preferred rules testing toolset</span><span class="note">Introduction to Firebase Local Emulator Suite, firebase.google.com/docs/emulator-suite, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Firestore no-cost reads and writes per day</span><span class="note">Firebase pricing, firebase.google.com/pricing, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Rules test, 8 of 8 expectations held</span><span class="note">Really run 12 December 2026: firebase-tools 15.39.0, Firebase JS SDK 13.5.0, @firebase/rules-unit-testing 6.0.0, Node 22.6.0, OpenJDK 21.0.13.1, project demo-teaclub</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Closed rules against open data security</span><span class="note">Docs disagree; taught as a disagreement, with builder session 1's tested runs</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle's data model, field types, order ids</span><span class="note">Constructed for Kettle &amp; Co</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 3 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Model</b><span>Documents in collections; no tables or rows. <code>users/{uid}</code>, <code>orders/{orderId}</code>, <code>subscriptions/{uid}</code>.</span></div>
+      <div class="cheat-item"><b>Rules shape</b><span><code>rules_version = '2';</code> first, then <code>match</code> blocks with <code>allow</code> conditions.</span></div>
+      <div class="cheat-item"><b>Two resources</b><span><code>request.resource.data</code> = after the write. <code>resource.data</code> = stored now.</span></div>
+      <div class="cheat-item"><b>Frozen orders</b><span><code>allow update, delete: if false;</code> no client edits a placed order.</span></div>
+      <div class="cheat-item"><b>Test library</b><span><code>initializeTestEnvironment</code>, <code>authenticatedContext</code>, <code>unauthenticatedContext</code>, <code>assertSucceeds</code>, <code>assertFails</code>.</span></div>
+      <div class="cheat-item"><b>Run</b><span><code>firebase emulators:exec --only firestore --project demo-teaclub "node b3_rules_test.mjs"</code></span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Remote Config and A/B Testing. The three Tea Club parameters read from the web companion on the live Spark project, the reorder reminder copy driven by a parameter, and the "Reorder reminder copy" experiment set up as the docs show it.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 3 of 8 · learn-firebase-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b2-logging-events-the-way-the-docs-say.html">← Previous: Logging events the way the docs say</a> &nbsp;·&nbsp; <a href="b4-remote-config-and-ab-testing.html">Next: Remote Config and A/B Testing →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

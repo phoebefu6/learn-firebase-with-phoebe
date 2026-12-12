@@ -1,0 +1,12 @@
+# Run 2026-12-12 on macOS: firebase-tools 15.39.0, firebase JS SDK 13.5.0, @firebase/rules-unit-testing 6.0.0, Node v22.6.0, OpenJDK 21.0.13.1; project demo-teaclub (no real project)
+✔  firestore: Firestore Emulator was started in standard edition.
+PASS  alice writes her own profile
+PASS  alice reads her own profile
+PASS  bob cannot read alice's profile
+PASS  a signed-out visitor cannot read alice's profile
+PASS  alice creates an order with her own uid
+PASS  alice cannot create an order in bob's name
+PASS  bob cannot read alice's order
+PASS  alice cannot edit her order after it is placed
+8 of 8 expectations held
+✔  Script exited successfully (code 0)

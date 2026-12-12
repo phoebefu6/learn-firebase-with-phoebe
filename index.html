@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Fourteen sessions on Firebase for data and AI teams: Analytics, Crashlytics, Remote Config and A/B Testing, Firestore as app data, Firebase AI Logic, and the BigQuery export as the hand-off, with builder sessions on a free Spark project and the Local Emulator Suite.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Firebase for Data &amp; AI Teams - Learn with Phoebe">
+<meta property="og:description" content="On 10,141 constructed export rows the reorder-reminder experiment reads as a +10.0 point win. Validated, it is -1.1 points and no winner. The bench shows which fix moved it.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Firebase for Data &amp; AI Teams - Learn with Phoebe">
+<meta name="twitter:description" content="The data path plus AI in Firebase, from the first event to the BigQuery export, with a bench that computes every number.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Learn Firebase with Phoebe</title>
+<link rel="stylesheet" href="assets/style.css?v=3">
+<style>
+
+  .stats-row { display: flex; gap: 2.4rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .stat b { display: block; font-size: 2.1rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: .72rem; opacity: 1; text-transform: uppercase; letter-spacing: .09em; font-weight: 600; }
+
+  .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .course-card {
+    border: 1px solid var(--hairline);
+    border-top: 4px solid var(--diff, var(--indigo));
+    border-radius: var(--radius);
+    padding: 1.2rem 1.3rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    text-decoration: none;
+    color: var(--ink);
+    background: #fff;
+    transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+    position: relative;
+  }
+  .course-card:hover { border-color: var(--indigo-soft); border-top-color: var(--diff, var(--indigo)); box-shadow: 0 8px 28px rgba(var(--shadow-rgb),.16); transform: translateY(-3px); }
+  .course-card .cicon { font-size: 1.7rem; line-height: 1; }
+  .course-card .cnum { font-size: .72rem; font-weight: 700; color: var(--indigo); text-transform: uppercase; letter-spacing: .1em; }
+  .course-card h3 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; }
+  .course-card p { font-size: .85rem; color: var(--muted); flex: 1; }
+  .course-card .meta { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+  .diff-legend { display: flex; gap: 1rem; margin-top: 1.6rem; font-size: .74rem; color: var(--muted); font-weight: 600; flex-wrap: wrap; }
+  .diff-legend i { display: inline-block; width: .85rem; height: .35rem; border-radius: 999px; margin-right: .35rem; vertical-align: middle; }
+
+  .paths { margin-top: 2.6rem; }
+  .paths h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .3rem; }
+  .paths .plede { color: var(--muted); font-size: .92rem; margin-bottom: .8rem; }
+  .path { display: flex; gap: .55rem; align-items: center; padding: .75rem 0; border-bottom: .5px solid var(--hairline); flex-wrap: wrap; }
+  .path:last-child { border-bottom: none; }
+  .path b { min-width: 15.5rem; font-size: .9rem; }
+  .path .pstep { background: var(--indigo-50); color: var(--indigo-deep); border-radius: 999px; padding: .16rem .68rem; font-weight: 700; font-size: .8rem; text-decoration: none; transition: all .12s ease; }
+  .path .pstep:hover { background: var(--indigo); color: #fff; }
+  .path .parr { color: var(--muted); font-weight: 700; }
+
+  .mm-section { margin-top: 1.6rem; }
+  .mm-section h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .2rem; }
+  .mm-section .mm-lede { color: var(--muted); font-size: .92rem; margin-bottom: .4rem; }
+  .mm-wrap { border: 1px solid var(--hairline); border-radius: var(--radius); background: linear-gradient(180deg, #fff, var(--indigo-50)); padding: .6rem; overflow-x: auto; }
+  .mm-svg { width: 100%; height: auto; display: block; max-width: 60rem; margin: 0 auto; min-width: 34rem; }
+  .mm-link { cursor: pointer; text-decoration: none; }
+  .mm-node rect { transition: opacity .15s ease, filter .15s ease; }
+  .mm-node text { pointer-events: none; }
+  .mm-link:hover .mm-node rect { filter: brightness(1.06); }
+  .mm-edge { transition: opacity .15s ease; }
+  .bench-link { margin-top: 1rem; }
+  .bench-link a { display: inline-block; font-weight: 800; color: var(--indigo-deep); background: var(--amber-50); border: 1.5px solid var(--amber); border-radius: 999px; padding: .35rem 1rem; text-decoration: none; }
+  .bench-link a:hover { background: var(--amber); color: var(--ink); }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn with Phoebe · Data Engineering</div>
+    <h1>Firebase for <span class="accent">Data &amp; AI Teams</span></h1>
+    <p class="sub">Firebase is where an app's events, crashes, experiments, app data and AI calls are born. The scope is the data path plus AI: Analytics, Crashlytics, Remote Config and A/B Testing, Firestore as app data, Firebase AI Logic, and the BigQuery export as the hand-off to the data team. Six leader sessions teach you to judge the setup and the numbers with no account and no code. Eight builder sessions run on a free Spark project and the Local Emulator Suite, and end on a bench that validates a constructed export row by row.</p>
+    <div class="stats-row">
+      <div class="stat"><b data-count="14">14</b><span>sessions, two tracks</span></div>
+      <div class="stat"><b data-count="10141">10141</b><span>export rows on the bench</span></div>
+      <div class="stat"><b data-count="7">7</b><span>validation checks</span></div>
+      <div class="stat"><b data-count="5">5</b><span>build-alongs really run</span></div>
+      <div class="stat"><b data-count="45">45</b><span>min per session</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>Leader track 🧭 <span style="font-size:.85rem;font-weight:600;color:var(--muted)">· six sessions, no code, no account</span></h2>
+      <p class="plede">For data, product and engineering leaders who approve what the app collects and what the team builds on it. What Firebase counts and when, how stable is stable, how to read an experiment, what to ask before AI ships, and what arrives in BigQuery.</p>
+    </div>
+
+    <div class="course-grid">
+      <a class="course-card" href="courses/a1-what-firebase-is-to-a-data-team.html" style="--diff:#34D399">
+        <span class="cicon">🧭</span>
+        <span class="cnum">Leader session 1 · start here</span>
+        <h3>What Firebase is to a data team</h3>
+        <p>The slice of Firebase a data and AI team touches, the free Spark plan against pay-as-you-go Blaze, a Firebase project as a Google Cloud project, and where Firebase sits beside AppsFlyer.</p>
+        <span class="meta"><span class="pill amber">▶ Start here</span></span>
+      </a>
+      <a class="course-card" href="courses/a2-what-analytics-counts.html" style="--diff:#34D399">
+        <span class="cicon">📊</span>
+        <span class="cnum">Leader session 2</span>
+        <h3>What Analytics counts</h3>
+        <p>Automatic, recommended and custom events, user properties, consent mode, data thresholds, and why Firebase and AppsFlyer never show the same install count.</p>
+      </a>
+      <a class="course-card" href="courses/a3-stability-as-a-metric.html" style="--diff:#FBBF24">
+        <span class="cicon">🩺</span>
+        <span class="cnum">Leader session 3</span>
+        <h3>Stability as a metric</h3>
+        <p>Crashlytics, crash-free users against crash-free sessions as documented, velocity alerts, and who owns the alert when it fires at night.</p>
+      </a>
+      <a class="course-card" href="courses/a4-deciding-with-experiments.html" style="--diff:#FBBF24">
+        <span class="cicon">🧪</span>
+        <span class="cnum">Leader session 4</span>
+        <h3>Deciding with experiments</h3>
+        <p>Remote Config and A/B Testing, how a result is reported, when to stop, and a live readout that flips once the test devices leave the data.</p>
+      </a>
+      <a class="course-card" href="courses/a5-putting-ai-in-the-app.html" style="--diff:#FB923C">
+        <span class="cicon">🤖</span>
+        <span class="cnum">Leader session 5</span>
+        <h3>Putting AI in the app</h3>
+        <p>Firebase AI Logic, the two Gemini API providers, App Check, per-user limits and cost, safety settings, and the questions a leader asks before an AI feature ships.</p>
+      </a>
+      <a class="course-card" href="courses/a6-the-bigquery-hand-off.html" style="--diff:#F87171">
+        <span class="cicon">📦</span>
+        <span class="cnum">Leader session 6</span>
+        <h3>The BigQuery hand-off</h3>
+        <p>Daily and streaming export, the sandbox on Spark, retention, cost and user-data deletion, and a scorecard for the Tea Club setup.</p>
+        <span class="meta"><span class="pill amber">the leader capstone</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>Builder track 🔬 <span style="font-size:.85rem;font-weight:600;color:var(--muted)">· eight sessions, a free Spark project, the emulators, a laptop</span></h2>
+      <p class="plede">Everything a builder does works on the no-cost Spark plan or in the Local Emulator Suite. Anything that needs the pay-as-you-go Blaze plan or a live export is shown from the Firebase documentation and labelled, and the export sessions run on constructed rows in the browser and in DuckDB.</p>
+    </div>
+
+    <div class="course-grid">
+      <a class="course-card" href="courses/b1-project-apps-and-the-emulator-suite.html" style="--diff:#34D399">
+        <span class="cicon">🧱</span>
+        <span class="cnum">Builder session 1 · start here</span>
+        <h3>Project, apps and the Emulator Suite</h3>
+        <p>A free Spark project, the Tea Club web companion registered, and the Local Emulator Suite running on a demo project, with the rules surprise that greets every first run.</p>
+        <span class="meta"><span class="pill amber">▶ Start here</span></span>
+      </a>
+      <a class="course-card" href="courses/b2-logging-events-the-way-the-docs-say.html" style="--diff:#34D399">
+        <span class="cicon">🏷️</span>
+        <span class="cnum">Builder session 2</span>
+        <h3>Logging events the way the docs say</h3>
+        <p>logEvent and setUserProperties from the web companion, recommended event parameters, DebugView, consent, and an event plan checked against the documented limits.</p>
+      </a>
+      <a class="course-card" href="courses/b3-firestore-as-app-data.html" style="--diff:#FBBF24">
+        <span class="cicon">🗂️</span>
+        <span class="cnum">Builder session 3</span>
+        <h3>Firestore as app data</h3>
+        <p>Orders, profiles and subscriptions as documents in the emulator, security rules that keep each customer to their own data, and eight rule tests that really ran.</p>
+      </a>
+      <a class="course-card" href="courses/b4-remote-config-and-ab-testing.html" style="--diff:#FBBF24">
+        <span class="cicon">🎚️</span>
+        <span class="cnum">Builder session 4</span>
+        <h3>Remote Config and A/B Testing</h3>
+        <p>Defaults first, fetch and activate, a parameter-driven reorder reminder, and the experiment setup shown from the docs, with what web cannot do.</p>
+      </a>
+      <a class="course-card" href="courses/b5-calling-gemini-from-the-app.html" style="--diff:#FB923C">
+        <span class="cicon">✨</span>
+        <span class="cnum">Builder session 5</span>
+        <h3>Calling Gemini from the app</h3>
+        <p>Brew Buddy on the Gemini Developer API, the Spark-safe route: App Check with the debug provider, structured output, per-user limits and a remote model name.</p>
+      </a>
+      <a class="course-card" href="courses/b6-the-export-schema.html" style="--diff:#FB923C">
+        <span class="cicon">🧬</span>
+        <span class="cnum">Builder session 6</span>
+        <h3>The export schema</h3>
+        <p>events_ and events_intraday_ tables, nested event_params and user_properties, the two clocks in every row, flattened on constructed rows in the browser and in DuckDB.</p>
+      </a>
+      <a class="course-card" href="courses/b7-validating-firebase-against-appsflyer.html" style="--diff:#FB923C">
+        <span class="cicon">⚖️</span>
+        <span class="cnum">Builder session 7</span>
+        <h3>Validating Firebase against AppsFlyer</h3>
+        <p>Duplicates, debug traffic, consent gaps, time zone drift and the intraday overlap, then first_open against AppsFlyer installs split into documented causes.</p>
+      </a>
+      <a class="course-card" href="courses/b8-the-export-validation-bench.html" style="--diff:#F87171">
+        <span class="cicon">🎛️</span>
+        <span class="cnum">Builder session 8</span>
+        <h3>The export validation bench</h3>
+        <p>Seven checks on 10,141 constructed export rows, a six-rung ladder to retention, conversion, revenue and ARPU, three break buttons and an A/B readout that changes its verdict.</p>
+        <span class="meta"><span class="pill amber">the builder capstone</span></span>
+      </a>
+    </div>
+    <p class="bench-link"><a href="courses/b8-the-export-validation-bench.html#bench">🎛️ Open the export validation bench →</a></p>
+
+    <div class="diff-legend">
+      <span><i style="background:#34D399"></i>start here</span>
+      <span><i style="background:#FBBF24"></i>foundations</span>
+      <span><i style="background:#FB923C"></i>hands-on</span>
+      <span><i style="background:#F87171"></i>advanced and capstone</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths">
+      <h2>Choose your path 🗺️</h2>
+      <p class="plede">Three doors into the same app. Each track starts at its own session 1, because knowing which slice of Firebase you own is what makes the rest decidable.</p>
+      <div class="path"><b>💼 I approve what ships</b>
+        <a class="pstep" href="courses/a1-what-firebase-is-to-a-data-team.html">L1</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a3-stability-as-a-metric.html">L3</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a4-deciding-with-experiments.html">L4</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a5-putting-ai-in-the-app.html">L5</a>
+        <span style="font-size:.82rem;color:var(--muted)">the map, stability, experiments, then AI</span>
+      </div>
+      <div class="path"><b>📊 I own the numbers</b>
+        <a class="pstep" href="courses/a2-what-analytics-counts.html">L2</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a6-the-bigquery-hand-off.html">L6</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b6-the-export-schema.html">B6</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b7-validating-firebase-against-appsflyer.html">B7</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b8-the-export-validation-bench.html">B8</a>
+        <span style="font-size:.82rem;color:var(--muted)">what is counted, the hand-off, the schema, validation, the bench</span>
+      </div>
+      <div class="path"><b>🧱 I build the app side</b>
+        <a class="pstep" href="courses/b1-project-apps-and-the-emulator-suite.html">B1</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b2-logging-events-the-way-the-docs-say.html">B2</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b3-firestore-as-app-data.html">B3</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b4-remote-config-and-ab-testing.html">B4</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b5-calling-gemini-from-the-app.html">B5</a>
+        <span style="font-size:.82rem;color:var(--muted)">project, events, app data, config, then Gemini</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>Your passport 🎫</h2>
+      <p class="plede">Clear all three quiz questions in a session and it gets stamped. Fourteen stamps across both tracks, and they live in this browser only.</p>
+    </div>
+    <div class="pp-strip"></div>
+  </section>
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>What is real here 🧾</h2>
+      <p class="plede">Pages about data quality should be exact about which of their own numbers are documented, which are computed, and which are constructed.</p>
+    </div>
+    <table class="clean">
+      <tr><th>Claim</th><th>Status</th></tr>
+      <tr><td>Definitions, limits, plan rules, field names and method names</td><td>Quoted from the Firebase documentation, Google Analytics help and Google Cloud documentation as read on 12 December 2026, with the page named where it is used. Where two official pages disagree, both are shown. Firebase AI Logic changes fast: re-verify before relying on a model name or a date</td></tr>
+      <tr><td>Console and SDK steps that need a live project</td><td>Shown, from the official documentation and labelled. Analytics, Remote Config, A/B Testing and AI Logic have no emulator, so those steps were not run here</td></tr>
+      <tr><td>Emulator build-alongs</td><td>Really run on a laptop: firebase-tools 15.39.0, the Firebase JS SDK 13.5.0 and @firebase/rules-unit-testing 6.0.0 on a demo project, with outputs pasted as printed</td></tr>
+      <tr><td>The bench</td><td>Computed in the page from seeded rows with defects planted in known quantities. A Python twin recomputes every figure and the two agree; DuckDB 1.5.3 reproduces the checks. It is not Google Analytics: a real property also applies thresholds and modelling that are not public</td></tr>
+      <tr><td>The A/B readout</td><td>Our arithmetic, following the documented framing (frequentist, 0.05, one-tailed). It is a teaching readout, not the console's number</td></tr>
+      <tr><td>Kettle &amp; Co and the Tea Club app</td><td>Constructed: a fictional tea brand, its app, web companion, project, people and every row. The same app is the running case of the AppsFlyer course</td></tr>
+      <tr><td>Firebase codelabs and the Firebase YouTube channel</td><td>The official self-study routes. They are named, not mapped: their content was not read for these pages</td></tr>
+    </table>
+  </section>
+
+  <section class="section mm-section">
+    <h2>The knowledge map 🧠</h2>
+    <p class="mm-lede">Both tracks at a glance - hover a session to spotlight its concepts, click any node to jump in.</p>
+    <div class="mm-wrap"><div id="mindmap"></div></div>
+  </section>
+
+  <footer class="pagefoot">
+    <span>learn-firebase-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span>Neighbours on the shelf: <a href="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/">AppsFlyer ↗</a> &nbsp;·&nbsp; <a href="https://phoebefu6.github.io/learn-gcp-with-phoebe/">Google Cloud ↗</a> &nbsp;·&nbsp; <a href="https://phoebefu6.github.io/learn-product-analytics-with-phoebe/">Product Analytics ↗</a> &nbsp;·&nbsp; <a href="https://phoebefu6.github.io/learn-experimentation-with-phoebe/">Experimentation ↗</a></span>
+  </footer>
+
+</main>
+
+<script>
+window.MINDMAP_DATA = {
+  "title": "Firebase for\nData & AI Teams",
+  "centerColor": "#5C3000",
+  "sessions": [
+    {
+      "label": "Firebase for data",
+      "href": "courses/a1-what-firebase-is-to-a-data-team.html",
+      "color": "#34D399",
+      "concepts": [
+        {
+          "label": "Product map",
+          "href": "courses/a1-what-firebase-is-to-a-data-team.html"
+        },
+        {
+          "label": "Spark vs Blaze",
+          "href": "courses/a1-what-firebase-is-to-a-data-team.html"
+        }
+      ]
+    },
+    {
+      "label": "What Analytics counts",
+      "href": "courses/a2-what-analytics-counts.html",
+      "color": "#34D399",
+      "concepts": [
+        {
+          "label": "first_open",
+          "href": "courses/a2-what-analytics-counts.html"
+        },
+        {
+          "label": "Consent mode",
+          "href": "courses/a2-what-analytics-counts.html"
+        }
+      ]
+    },
+    {
+      "label": "Stability",
+      "href": "courses/a3-stability-as-a-metric.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "Crash-free users",
+          "href": "courses/a3-stability-as-a-metric.html"
+        },
+        {
+          "label": "Velocity alerts",
+          "href": "courses/a3-stability-as-a-metric.html"
+        }
+      ]
+    },
+    {
+      "label": "Experiments",
+      "href": "courses/a4-deciding-with-experiments.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "Remote Config",
+          "href": "courses/a4-deciding-with-experiments.html"
+        },
+        {
+          "label": "A/B readout",
+          "href": "courses/a4-deciding-with-experiments.html"
+        }
+      ]
+    },
+    {
+      "label": "AI in the app",
+      "href": "courses/a5-putting-ai-in-the-app.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "AI Logic",
+          "href": "courses/a5-putting-ai-in-the-app.html"
+        },
+        {
+          "label": "App Check",
+          "href": "courses/a5-putting-ai-in-the-app.html"
+        }
+      ]
+    },
+    {
+      "label": "BigQuery hand-off",
+      "href": "courses/a6-the-bigquery-hand-off.html",
+      "color": "#F87171",
+      "concepts": [
+        {
+          "label": "Daily vs streaming",
+          "href": "courses/a6-the-bigquery-hand-off.html"
+        },
+        {
+          "label": "Scorecard",
+          "href": "courses/a6-the-bigquery-hand-off.html"
+        }
+      ]
+    },
+    {
+      "label": "Project + emulators",
+      "href": "courses/b1-project-apps-and-the-emulator-suite.html",
+      "color": "#34D399",
+      "concepts": [
+        {
+          "label": "demo- projects",
+          "href": "courses/b1-project-apps-and-the-emulator-suite.html"
+        },
+        {
+          "label": "Emulators",
+          "href": "courses/b1-project-apps-and-the-emulator-suite.html"
+        }
+      ]
+    },
+    {
+      "label": "Logging events",
+      "href": "courses/b2-logging-events-the-way-the-docs-say.html",
+      "color": "#34D399",
+      "concepts": [
+        {
+          "label": "logEvent",
+          "href": "courses/b2-logging-events-the-way-the-docs-say.html"
+        },
+        {
+          "label": "DebugView",
+          "href": "courses/b2-logging-events-the-way-the-docs-say.html"
+        }
+      ]
+    },
+    {
+      "label": "Firestore",
+      "href": "courses/b3-firestore-as-app-data.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "Documents",
+          "href": "courses/b3-firestore-as-app-data.html"
+        },
+        {
+          "label": "Security rules",
+          "href": "courses/b3-firestore-as-app-data.html"
+        }
+      ]
+    },
+    {
+      "label": "Remote Config + A/B",
+      "href": "courses/b4-remote-config-and-ab-testing.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "fetchAndActivate",
+          "href": "courses/b4-remote-config-and-ab-testing.html"
+        },
+        {
+          "label": "Experiment setup",
+          "href": "courses/b4-remote-config-and-ab-testing.html"
+        }
+      ]
+    },
+    {
+      "label": "Calling Gemini",
+      "href": "courses/b5-calling-gemini-from-the-app.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "getGenerativeModel",
+          "href": "courses/b5-calling-gemini-from-the-app.html"
+        },
+        {
+          "label": "Guards",
+          "href": "courses/b5-calling-gemini-from-the-app.html"
+        }
+      ]
+    },
+    {
+      "label": "Export schema",
+      "href": "courses/b6-the-export-schema.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "event_params",
+          "href": "courses/b6-the-export-schema.html"
+        },
+        {
+          "label": "Two clocks",
+          "href": "courses/b6-the-export-schema.html"
+        }
+      ]
+    },
+    {
+      "label": "Validating",
+      "href": "courses/b7-validating-firebase-against-appsflyer.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "first_open gap",
+          "href": "courses/b7-validating-firebase-against-appsflyer.html"
+        },
+        {
+          "label": "Validation checks",
+          "href": "courses/b7-validating-firebase-against-appsflyer.html"
+        }
+      ]
+    },
+    {
+      "label": "The bench",
+      "href": "courses/b8-the-export-validation-bench.html",
+      "color": "#F87171",
+      "concepts": [
+        {
+          "label": "Validation ladder",
+          "href": "courses/b8-the-export-validation-bench.html"
+        },
+        {
+          "label": "A/B readout",
+          "href": "courses/b8-the-export-validation-bench.html"
+        }
+      ]
+    }
+  ]
+};
+</script>
+<script src="assets/app.js?v=1"></script>
+<script src="assets/mindmap.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 7 of 8. Five checks on one constructed month of the Tea Club export, then first_open reconciled against AppsFlyer installs line by line, from 974 rows to 859 installs, really run in DuckDB.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Validating Firebase against AppsFlyer - learn firebase with phoebe">
+<meta property="og:description" content="Builder session 7 of 8. Duplicates, debug rows, missing pseudo ids, two clocks and intraday copies, then a waterfall from 974 first_open rows to 859 AppsFlyer installs. Run in DuckDB 1.5.3, pasted as printed.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/courses/b7-validating-firebase-against-appsflyer.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Validating Firebase against AppsFlyer - learn firebase with phoebe">
+<meta name="twitter:description" content="Builder session 7 of 8. Every row of the gap between first_open and AppsFlyer installs gets a documented cause, really run in DuckDB.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 7 · Validating Firebase against AppsFlyer - learn firebase with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-firebase-with-phoebe</a> / Builder session 7 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Firebase with Phoebe · Builder track · Session 7 of 8</div>
+    <h1>Validating Firebase against <span class="accent">AppsFlyer</span></h1>
+    <p class="sub">Two tools, one September, two different install numbers. Tonight we run five checks over one constructed month of the Tea Club export, then reconcile Firebase's <code>first_open</code> rows against AppsFlyer's installs until every row of the gap has a documented cause. The whole reconciliation is a short DuckDB script, really run, with its output pasted as printed.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Hands-on</span>
+      <span class="chip audience">Analysts and engineers</span>
+      <span class="chip audience">Python, DuckDB, a terminal</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:5">3-20 · Five checks, the gap, the join key</span>
+      <span class="a3" style="flex:7">20-42 · Build-along: reconcile in DuckDB</span>
+      <span class="a4" style="flex:1">42-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co, a constructed tea brand, measures its Tea Club app with two SDKs: AppsFlyer for attribution and Firebase for product analytics. In September 2026 AppsFlyer reports 859 unique installs. The Firebase export, flattened in session 6, delivers 974 <code>first_open</code> rows. Neither tool is broken. They count different things, and the export carries rows that should never reach a report. Session 7 is the habit that sits between the raw export and any number a stakeholder sees: check, then reconcile, then join.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you run it on your laptop</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A DuckDB script that prints six validation counts and a five-step walk from 974 <code>first_open</code> rows to 859 AppsFlyer installs, with a written cause for every step. You will also know which single field joins a Firebase row to an AppsFlyer row, and which fields only look as if they should.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers duplicates, debug rows, missing ids, two clocks, intraday copies</span>
+      <h2>Five checks on one month</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">The constructed September export holds 10,141 delivered rows: 9,596 originals, 183 duplicate copies and 362 copies from <code>events_intraday_20260930</code>. Every check below was planted by the generator, and every check finds exactly what was planted. On a real export there is no planted count to compare against, so your numbers will differ; the checks are what carry over.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 452" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="10,141 delivered rows flow down a stream past six checks. Exact duplicates inside one table: 183, 6 of them purchases, dropped. Rows with debug_mode 1: 474, dropped. Rows with no user_pseudo_id: 525, kept and flagged, 256 of them still carry a user_id. Rows whose UTC date differs from event_date: 126, counted on event_date. Intraday rows the daily table already holds: 362, dropped. Purchase rows with no currency and no value: 68, all iOS 1.2.0, near 1,003.50 pounds missing. Dropping 183, 474 and 362 leaves 9,122 rows.">
+        <defs>
+          <filter id="b7Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b7Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b7H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b7L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b7S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b7A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b7N { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="b7H" x="30" y="26">ONE MONTH OF ROWS PAST SIX CHECKS: THREE DROP ROWS, THREE FLAG OR RE-DATE THEM</text>
+
+        <g filter="url(#b7Sk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="46" width="820" height="40" rx="10" fill="#FFF7EC"/>
+          <path d="M50 86 L50 414" marker-end="url(#b7Ar)"/>
+          <path d="M50 122 L80 122"/>
+          <path d="M50 176 L80 176"/>
+          <path d="M50 230 L80 230"/>
+          <path d="M50 284 L80 284"/>
+          <path d="M50 338 L80 338"/>
+          <path d="M50 392 L80 392"/>
+          <rect x="80" y="100" width="260" height="44" rx="8" fill="#FFEBD1"/>
+          <rect x="80" y="154" width="260" height="44" rx="8" fill="#FFEBD1"/>
+          <rect x="80" y="208" width="260" height="44" rx="8" fill="#FFEBD1"/>
+          <rect x="80" y="262" width="260" height="44" rx="8" fill="#FFEBD1"/>
+          <rect x="80" y="316" width="260" height="44" rx="8" fill="#FFEBD1"/>
+          <rect x="80" y="370" width="260" height="44" rx="8" fill="#FFEBD1"/>
+          <rect x="720" y="100" width="130" height="44" rx="8" fill="#FF9100"/>
+          <rect x="720" y="154" width="130" height="44" rx="8" fill="#FF9100"/>
+          <rect x="720" y="208" width="130" height="44" rx="8" fill="#FFC400"/>
+          <rect x="720" y="262" width="130" height="44" rx="8" fill="#FFC400"/>
+          <rect x="720" y="316" width="130" height="44" rx="8" fill="#FF9100"/>
+          <rect x="720" y="370" width="130" height="44" rx="8" fill="#FFC400"/>
+        </g>
+
+        <text class="b7L" x="46" y="71">10,141 rows delivered: 9,596 originals + 183 duplicate copies + 362 intraday copies</text>
+
+        <text class="b7L" x="94" y="119">Exact duplicates in one table</text>
+        <text class="b7S" x="94" y="135">action: drop the copy</text>
+        <text class="b7S" x="356" y="119">same _table, same row key, delivered twice</text>
+        <text class="b7S" x="356" y="135">the row key is our construction (see the card)</text>
+        <text class="b7L" x="734" y="119">183</text>
+        <text class="b7L" x="734" y="135">6 are purchases</text>
+
+        <text class="b7L" x="94" y="173">Debug rows</text>
+        <text class="b7S" x="94" y="189">action: drop</text>
+        <text class="b7S" x="356" y="173">event_params debug_mode, int_value 1</text>
+        <text class="b7S" x="356" y="189">debug events reach the daily export by default</text>
+        <text class="b7L" x="734" y="173">474</text>
+        <text class="b7L" x="734" y="189">drop</text>
+
+        <text class="b7L" x="94" y="227">No user_pseudo_id</text>
+        <text class="b7S" x="94" y="243">action: keep, flag</text>
+        <text class="b7S" x="356" y="227">user_pseudo_id empty (consent-denied shape)</text>
+        <text class="b7S" x="356" y="243">256 of them still carry a user_id</text>
+        <text class="b7L" x="734" y="227">525</text>
+        <text class="b7L" x="734" y="243">flag</text>
+
+        <text class="b7L" x="94" y="281">UTC date is not event_date</text>
+        <text class="b7S" x="94" y="297">action: count days on event_date</text>
+        <text class="b7S" x="356" y="281">event_timestamp is UTC, event_date is app time</text>
+        <text class="b7S" x="356" y="297">Europe/London was UTC+1 all September</text>
+        <text class="b7L" x="734" y="281">126</text>
+        <text class="b7L" x="734" y="297">re-date</text>
+
+        <text class="b7L" x="94" y="335">Intraday overlap</text>
+        <text class="b7S" x="94" y="351">action: drop</text>
+        <text class="b7S" x="356" y="335">intraday copy of a row the daily table holds</text>
+        <text class="b7S" x="356" y="351">query events_YYYYMMDD, not the intraday table</text>
+        <text class="b7L" x="734" y="335">362</text>
+        <text class="b7L" x="734" y="351">drop</text>
+
+        <text class="b7L" x="94" y="389">Purchase with no value</text>
+        <text class="b7S" x="94" y="405">action: flag, ask the developer</text>
+        <text class="b7S" x="356" y="389">no currency and no value on a purchase</text>
+        <text class="b7S" x="356" y="405">all 68 come from iOS 1.2.0</text>
+        <text class="b7L" x="734" y="389">68</text>
+        <text class="b7L" x="734" y="405">near £1,003.50</text>
+
+        <text class="b7N" x="30" y="436">Constructed rows, found = planted. Dropping 183 + 474 + 362 leaves 9,122, the bench's validated row count.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - three checks remove rows, three change how a row is counted; every count is constructed</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The five checks, and the documentation behind each<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Duplicates (183).</strong> An exact copy of a row inside the same daily table. The dedup key is our construction: in the constructed file every row carries its own <code>event_bundle_sequence_id</code>, so <code>(_table, event_bundle_sequence_id)</code> identifies a row. In a real export that field is "The sequential ID of the bundle in which these events were uploaded", so many events share one, and "Multiple events can share the same timestamp if sent in the same request." A real dedup key needs more columns; decide them with the mobile developer.</p>
+        <p><strong>Debug rows (474).</strong> The DebugView page warns about the events your test devices send: "These events are included in your daily BigQuery export by default." How a debug row is marked in the constructed export is our construction: an <code>event_params</code> key <code>debug_mode</code> with <code>int_value</code> 1. The schema page does not document a debug marker.</p>
+        <p><strong>No <code>user_pseudo_id</code> (525).</strong> The schema calls it "The pseudonymous id (e.g., app instance ID) for the user." The consent mode page says that when <code>analytics_storage</code> is denied in an app, "Events without device or user identifiers will be sent to Google Analytics for future measurement." The constructed consent-denied row has no pseudo id and <code>analytics_storage</code> "No"; whether your own export carries such rows needs re-verifying.</p>
+        <p><strong>Two clocks (126).</strong> <code>event_date</code> is "YYYYMMDD format in the registered timezone of your app"; <code>event_timestamp</code> is "in microseconds, UTC" and marks "when the event was received by Google Analytics". A purchase at 00:30 London time on 2 September is 1 September in UTC. Count days on <code>event_date</code>.</p>
+        <p><strong>Intraday copies (362).</strong> The BigQuery Export help page is direct: "You should query events_YYYYMMDD rather than events_intraday_YYYYMMDD so you're querying a stable dataset for the day." A wildcard over <code>events_*</code> reads both, and every row in the overlap counts twice.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The sixth check: purchases with no value<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>68 <code>purchase</code> rows arrive with no <code>currency</code> and no <code>value</code>. All 68 come from one app version, iOS 1.2.0, which points at a release, not at users. The rows are not dropped: the purchases happened, the money was taken, and the item prices in the same rows put the missing revenue near £1,003.50. They are flagged, and the question goes to the mobile developer with the version number attached.</p>
+        <p>The pattern to remember: a check that clusters on one <code>app_version</code> is an instrumentation bug. A check that spreads evenly across versions, platforms and days is usually a definition you have not agreed yet.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Found equals planted, and why that matters<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The constructed export was generated with seed 20261212, and the generator recorded how many faults of each kind it planted. Every check on this page finds exactly that many. That is the test of the check, not of the data: a check that cannot find a fault you planted will not find one you did not.</p>
+        <p>On Kettle's real property there is no planted count. Run the same checks, write the counts down every month, and watch for a count that jumps.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The revenue that shrank in review.</strong> In the constructed Kettle &amp; Co case, the marketing lead sees £8,505.11 of September revenue in a query over the raw export. After the duplicates, the debug rows and the intraday copies come out, the validated figure is £6,214.11. Nothing was hidden; the first query simply counted every row it was handed, including the purchases the QA team made on test devices.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers first_open against AppsFlyer installs</span>
+      <h2>From 859 installs to 974 rows</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">The automatically collected events page defines <code>first_open</code> as "the first time a user launches an app after installing or re-installing it". That last clause is most of the story. AppsFlyer's 859 is the deduplicated installs report in app time; in the AppsFlyer canon, reinstalls inside the 90-day re-attribution window are not counted there, and its Reinstalls report holds 32 September rows. Firebase counts each of those 32 as a <code>first_open</code>.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 412" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A waterfall with the axis starting at 800. AppsFlyer unique installs 859. Add 32 reinstalls, 40 QA debug first opens, 17 duplicate rows and 26 intraday copies to reach 974 first_open rows as delivered, 481 Android and 493 iOS. As people, the 859 first installs are 807 distinct user_pseudo_id, because 52 first launches carry no identifier.">
+        <defs>
+          <filter id="b7bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b7bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b7bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b7bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b7bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b7bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b7bC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+          .b7bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="b7bH" x="30" y="26">SEPTEMBER 2026: EVERY ROW BETWEEN APPSFLYER'S 859 AND FIREBASE'S 974 HAS A CAUSE</text>
+        <text class="b7bS" x="30" y="44">blue = AppsFlyer's count, orange = Firebase first_open rows; the axis starts at 800, not 0</text>
+
+        <g filter="url(#b7bSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M44 60 L44 320"/>
+          <path d="M44 320 L830 320"/>
+          <rect x="60" y="237.4" width="100" height="82.6" rx="4" fill="#8AB4F8"/>
+          <rect x="190" y="192.6" width="100" height="44.8" rx="4" fill="#FFC98A"/>
+          <rect x="320" y="136.6" width="100" height="56" rx="4" fill="#FFC98A"/>
+          <rect x="450" y="112.8" width="100" height="23.8" rx="4" fill="#FFC98A"/>
+          <rect x="580" y="76.4" width="100" height="36.4" rx="4" fill="#FFC98A"/>
+          <rect x="710" y="76.4" width="100" height="243.6" rx="4" fill="#FF9100"/>
+        </g>
+        <g fill="none" stroke="#CDBFAE" stroke-width="1.5" stroke-dasharray="4 4">
+          <path d="M160 237.4 L190 237.4"/>
+          <path d="M290 192.6 L320 192.6"/>
+          <path d="M420 136.6 L450 136.6"/>
+          <path d="M550 112.8 L580 112.8"/>
+          <path d="M680 76.4 L710 76.4"/>
+        </g>
+
+        <text class="b7bS" x="16" y="324">800</text>
+
+        <text class="b7bA" x="110" y="229" text-anchor="middle">859</text>
+        <text class="b7bA" x="240" y="185" text-anchor="middle">+32</text>
+        <text class="b7bA" x="370" y="129" text-anchor="middle">+40</text>
+        <text class="b7bA" x="500" y="105" text-anchor="middle">+17</text>
+        <text class="b7bA" x="630" y="68" text-anchor="middle">+26</text>
+
+        <text class="b7bL" x="110" y="284" text-anchor="middle">430 iOS</text>
+        <text class="b7bL" x="110" y="300" text-anchor="middle">429 Android</text>
+        <text class="b7bL" x="760" y="110" text-anchor="middle">974 rows</text>
+        <text class="b7bL" x="760" y="126" text-anchor="middle">481 Android</text>
+        <text class="b7bL" x="760" y="142" text-anchor="middle">493 iOS</text>
+
+        <text class="b7bC" x="110" y="340" text-anchor="middle">AppsFlyer</text>
+        <text class="b7bS" x="110" y="356" text-anchor="middle">unique installs</text>
+        <text class="b7bL" x="240" y="340" text-anchor="middle">reinstalls</text>
+        <text class="b7bS" x="240" y="356" text-anchor="middle">first_open fires</text>
+        <text class="b7bL" x="370" y="340" text-anchor="middle">QA debug</text>
+        <text class="b7bS" x="370" y="356" text-anchor="middle">test devices</text>
+        <text class="b7bL" x="500" y="340" text-anchor="middle">duplicates</text>
+        <text class="b7bS" x="500" y="356" text-anchor="middle">same row twice</text>
+        <text class="b7bL" x="630" y="340" text-anchor="middle">intraday</text>
+        <text class="b7bS" x="630" y="356" text-anchor="middle">copied rows</text>
+        <text class="b7bL" x="760" y="340" text-anchor="middle">first_open</text>
+        <text class="b7bS" x="760" y="356" text-anchor="middle">rows as delivered</text>
+
+        <text class="b7bN" x="30" y="380">Read right to left and you have the build-along: 974 - 26 - 17 = 931, then - 40 = 891, then - 32 = 859.</text>
+        <text class="b7bN" x="30" y="398">As people, the 859 first installs are 807 distinct user_pseudo_id: 52 first launches carry no identifier.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - two causes are definitions (reinstalls, people versus rows), three are rows that should never be counted</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Walking the gap, one cause at a time<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Start from the 974 <code>first_open</code> rows as delivered, Android 481 and iOS 493. Take out the 26 intraday copies and the 17 duplicate rows: those are export artefacts, the same first launch delivered twice. Take out the 40 first opens from QA debug devices: real launches, but not customers. Take out the 32 reinstalls, which Firebase records because <code>first_open</code> fires on re-installing, and the AppsFlyer installs report leaves out. What remains is 859, the AppsFlyer number exactly.</p>
+        <p>The reinstall marker is a documented parameter. The automatically collected events page lists <code>previous_first_open_count</code> among the parameters of <code>first_open</code>; in the constructed rows a value above 0 marks a reinstall, and there are 32 of them, matching the 32 rows of the AppsFlyer Reinstalls report.</p>
+        <p>An exact match is the constructed case. On a real property, expect a remainder, and write down its cause rather than forcing it to zero; your numbers will differ.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Downloads are a third number<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Neither number is a download count. The same page says <code>first_open</code> "is not triggered when a user downloads the app onto a device, but instead when he or she first uses it. To see raw download numbers, look in Google Play Developer Console or in iTunesConnect." When the finance partner asks for downloads, the answer comes from the stores, not from either SDK.</p>
+        <p>How AppsFlyer itself decides what an install is, and how its re-attribution window works, belongs to its own course: <a href="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/">Learn AppsFlyer with Phoebe ↗</a>.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Rows versus people: 859 against 807<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>859 is a count of first-install rows. Counted as distinct <code>user_pseudo_id</code>, the same rows give 807, because 52 of those first launches carry no identifier at all. A <code>COUNT(DISTINCT user_pseudo_id)</code> silently skips them: null is not a value it can count.</p>
+        <p>So "new users" depends on which of the two you chose. The validated bench rung reports 807 new users from 891 <code>first_open</code> rows. Say which one you are quoting, every time.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Two install numbers on one board slide.</strong> Constructed but familiar: the finance partner puts AppsFlyer's 859 installs and Firebase's 974 first opens side by side and asks which tool is wrong. The data team of three analysts answers with the waterfall instead of an opinion. Four bars, four causes, and the conversation moves from "which tool" to "which definition do we report".</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers the join key, consent and traffic_source</span>
+      <h2>Joining on the customer id</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Counting is one question; joining row to row is another. Kettle's app sets <code>user_id</code> at sign-up to its own customer id, the same value AppsFlyer carries as <code>customer_user_id</code>: <code>KC-</code> plus six digits, such as <code>KC-160014</code> (constructed, not personal data). That shared value is the only bridge between the two datasets.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A Firebase export row on the left with user_pseudo_id, user_id KC-160014, traffic_source.source and privacy_info.analytics_storage. An AppsFlyer installs row on the right with appsflyer_id, customer_user_id KC-160014, media_source and campaign. Only user_id to customer_user_id is a join. user_pseudo_id and appsflyer_id share no value; traffic_source.source and media_source are different definitions. Below, a consent-denied row has an empty user_pseudo_id but still carries user_id, so 256 of the 525 such rows can still join.">
+        <defs>
+          <filter id="b7cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b7cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b7cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b7cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b7cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b7cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b7cC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+          .b7cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="b7cH" x="30" y="26">ONE KEY CROSSES FROM FIREBASE TO APPSFLYER: USER_ID = CUSTOMER_USER_ID</text>
+
+        <g filter="url(#b7cSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="330" height="240" rx="12" fill="#FFEBD1"/>
+          <rect x="46" y="90" width="298" height="40" rx="8" fill="#FFFFFF"/>
+          <rect x="46" y="138" width="298" height="40" rx="8" fill="#FFC400"/>
+          <rect x="46" y="186" width="298" height="40" rx="8" fill="#FFFFFF"/>
+          <rect x="46" y="234" width="298" height="40" rx="8" fill="#FFFFFF"/>
+          <rect x="520" y="50" width="330" height="240" rx="12" fill="#EAF1FE"/>
+          <rect x="536" y="90" width="298" height="40" rx="8" fill="#FFFFFF"/>
+          <rect x="536" y="138" width="298" height="40" rx="8" fill="#FFC400"/>
+          <rect x="536" y="186" width="298" height="40" rx="8" fill="#FFFFFF"/>
+          <rect x="536" y="234" width="298" height="40" rx="8" fill="#FFFFFF"/>
+          <path d="M344 158 L530 158" marker-end="url(#b7cAr)" stroke-width="3"/>
+          <rect x="30" y="306" width="820" height="70" rx="12" fill="#FFF7EC"/>
+        </g>
+        <g fill="none" stroke="#CDBFAE" stroke-width="1.5" stroke-dasharray="5 5">
+          <path d="M344 110 L536 110"/>
+          <path d="M344 206 L536 206"/>
+        </g>
+
+        <text class="b7cA" x="46" y="76">FIREBASE EXPORT ROW (events_)</text>
+        <text class="b7cL" x="58" y="107">user_pseudo_id</text>
+        <text class="b7cS" x="58" y="123">app instance id, e.g. 89935f02...</text>
+        <text class="b7cL" x="58" y="155">user_id</text>
+        <text class="b7cL" x="58" y="171">KC-160014, set at sign-up</text>
+        <text class="b7cL" x="58" y="203">traffic_source.source</text>
+        <text class="b7cS" x="58" y="219">google-play, (direct), kettle_email</text>
+        <text class="b7cL" x="58" y="251">privacy_info.analytics_storage</text>
+        <text class="b7cS" x="58" y="267">Yes, No or Unset</text>
+
+        <text class="b7cC" x="536" y="76">APPSFLYER INSTALLS ROW</text>
+        <text class="b7cL" x="548" y="107">appsflyer_id</text>
+        <text class="b7cS" x="548" y="123">1785014024549-5475059</text>
+        <text class="b7cL" x="548" y="155">customer_user_id</text>
+        <text class="b7cL" x="548" y="171">KC-160014</text>
+        <text class="b7cL" x="548" y="203">media_source</text>
+        <text class="b7cS" x="548" y="219">Facebook Ads, teabox_qr, organic</text>
+        <text class="b7cL" x="548" y="251">campaign</text>
+        <text class="b7cS" x="548" y="267">uk_brand_search, jp_launch_cpi</text>
+
+        <text class="b7cS" x="440" y="102" text-anchor="middle">no shared value</text>
+        <text class="b7cA" x="440" y="150" text-anchor="middle">the join key</text>
+        <text class="b7cS" x="440" y="198" text-anchor="middle">different definitions</text>
+
+        <text class="b7cL" x="46" y="328">A consent-denied row (our construction)</text>
+        <text class="b7cS" x="46" y="346">user_pseudo_id is empty, but user_id is still sent: 256 of the 525 such rows can still join on a KC- id.</text>
+        <text class="b7cS" x="46" y="362">A row with no identifier at all counts in totals and never in a per-customer match.</text>
+
+        <text class="b7cN" x="30" y="398">Kettle's ids are constructed. The pseudo id and appsflyer_id are each tool's own; they never match.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - join on the id your own backend assigns, never on an id either SDK invents</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>user_id is the bridge; the pseudo id is not<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The schema defines <code>user_id</code> as "The unique ID assigned to a user." In the Tea Club app that ID is Kettle's own customer id, set when the customer signs up, and the mobile developer sends the same string to AppsFlyer as <code>customer_user_id</code>. Join the two datasets on it and each matched customer brings both views: the campaign AppsFlyer credited, and the product events Firebase recorded.</p>
+        <p><code>user_pseudo_id</code> is Firebase's app instance id; <code>appsflyer_id</code> is AppsFlyer's. Each SDK generates its own, so the two never hold the same value. Before sign-up there is no customer id, so an anonymous first launch cannot be joined row to row at all. Compare those in aggregate, as Part 2 did.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What consent removes, and what it does not<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The consent mode page says a denied app sends "Events without device or user identifiers", and then adds the line that matters for a join: "If an advertiser sets other fields, such as user_id and custom dimensions, they will be sent normally." In the constructed export, 525 rows have no <code>user_pseudo_id</code> and 256 of them still carry a <code>user_id</code>.</p>
+        <p>That is a joining fact and a governance question at once. The rows can be matched to AppsFlyer; whether they should be, for a customer who declined analytics storage, is a decision for Kettle's privacy owner, not for the query.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>traffic_source is not media_source<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>traffic_source.source</code> is the "Name of the network that first acquired the user." as Google Analytics saw it, and "The traffic_source values do not change if the user interacts with subsequent campaigns after installation." It is also not populated in intraday tables. It is not the AppsFlyer media source, and the values show it: on the validated bench rung, <code>google-play</code> holds 352 new users, <code>(direct)</code> 353, <code>kettle_email</code> 53 and <code>teabox_qr</code> 49. App stores and untagged launches arrive without campaign tags, so most installs land in the first two.</p>
+        <p>For paid attribution, use the AppsFlyer side of the join. Use <code>traffic_source</code> only for what it is: Firebase's own first-touch view.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The channel report that joined on the wrong key.</strong> Constructed but familiar: an analyst tries to report revenue by <code>media_source</code> by matching <code>traffic_source.source</code> values to AppsFlyer's network names. Almost nothing matches, and "Facebook Ads" shows no revenue. The fix is one change of key: join the Firebase purchases to AppsFlyer installs on <code>user_id</code> = <code>customer_user_id</code>, and take the network from AppsFlyer.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Reconcile the month in DuckDB</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">The constructed rows need no Firebase project and no BigQuery: two CSV files and a local DuckDB are enough. We ran this on 12 December 2026 with Python 3.11.11 and DuckDB 1.5.3, on the constructed Tea Club rows (seed 20261212). The script and its output below are pasted as printed.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five bars, to scale from zero, one per printed line of the script. first_open rows as delivered 974. Daily table only and distinct rows 931, minus 26 intraday and 17 duplicates. No debug 891, minus 40 QA debug first opens. previous_first_open_count equal to 0 gives 859, equal to AppsFlyer installs. Distinct user_pseudo_id gives 807, because 52 first launches carry no id.">
+        <defs>
+          <filter id="b7dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b7dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b7dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b7dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b7dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b7dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b7dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="b7dH" x="30" y="26">FIVE QUERIES, ONE PRINTED LINE EACH: FIRST_OPEN ROWS DOWN TO APPSFLYER INSTALLS</text>
+
+        <g filter="url(#b7dSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="280" y="50" width="560" height="40" rx="6" fill="#FF9100"/>
+          <rect x="280" y="104" width="535" height="40" rx="6" fill="#FFC98A"/>
+          <rect x="280" y="158" width="512" height="40" rx="6" fill="#FFC98A"/>
+          <rect x="280" y="212" width="494" height="40" rx="6" fill="#8AB4F8"/>
+          <rect x="280" y="266" width="464" height="40" rx="6" fill="#FFFFFF"/>
+        </g>
+
+        <text class="b7dA" x="30" y="67">AS DELIVERED</text>
+        <text class="b7dS" x="30" y="83">event_name = 'first_open'</text>
+        <text class="b7dL" x="294" y="75">974 rows · Android 481, iOS 493</text>
+
+        <text class="b7dA" x="30" y="121">DAILY TABLE, DISTINCT ROWS</text>
+        <text class="b7dS" x="30" y="137">intraday out, copies out</text>
+        <text class="b7dL" x="294" y="129">931 · minus 26 intraday copies and 17 duplicates</text>
+
+        <text class="b7dA" x="30" y="175">NO DEBUG</text>
+        <text class="b7dS" x="30" y="191">debug_mode IS NULL</text>
+        <text class="b7dL" x="294" y="183">891 · minus 40 QA debug first opens</text>
+
+        <text class="b7dA" x="30" y="229">FIRST INSTALLS ONLY</text>
+        <text class="b7dS" x="30" y="245">previous_first_open_count = '0'</text>
+        <text class="b7dL" x="294" y="237">859 · equals the AppsFlyer installs</text>
+
+        <text class="b7dA" x="30" y="283">AS PEOPLE</text>
+        <text class="b7dS" x="30" y="299">DISTINCT user_pseudo_id</text>
+        <text class="b7dL" x="294" y="291">807 · 52 first launches carry no user_pseudo_id</text>
+
+        <text class="b7dN" x="30" y="328">Bar widths to scale from 0. Each bar is one printed line of the run on 12 December 2026.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the waterfall from Part 2, rebuilt one WHERE clause at a time</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Install DuckDB for Python.</strong> Any recent Python 3 works; these are the versions we ran.</p>
+        <div class="prompt-box good"><span class="label">★ Terminal</span>python3 -m pip install duckdb
+python3 -c "import duckdb; print(duckdb.__version__)"</div>
+      </div>
+      <div class="step">
+        <p><strong>Lay out the folder.</strong> The script reads a <code>data</code> folder that sits beside its own folder. <code>events_flat.csv</code> is the constructed export flattened in session 6, one row per event with <code>debug_mode</code>, <code>previous_first_open_count</code> and <code>value</code> lifted out of <code>event_params</code>. <code>appsflyer_installs_sept.csv</code> holds the constructed AppsFlyer installs and reinstalls, with <code>customer_user_id</code>.</p>
+        <div class="prompt-box good"><span class="label">★ Folder layout</span>teaclub-lab/
+  data/
+    events_flat.csv
+    appsflyer_installs_sept.csv
+  buildalong/
+    b7_reconcile_duckdb.py</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the script.</strong> Each <code>print</code> is one question with one number. The first block is the five checks from Part 1 plus the purchases with no value; the second block is the waterfall from Part 2, walked top down.</p>
+        <div class="prompt-box good"><span class="label">★ b7_reconcile_duckdb.py, as run (docstring trimmed)</span>"""b7 build-along: validate the constructed Tea Club export and reconcile first_open against AppsFlyer installs."""
+import duckdb, os
+H = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
+con = duckdb.connect()
+con.execute("CREATE TABLE f AS SELECT * FROM read_csv_auto('%s', all_varchar=true)" % os.path.join(H, "events_flat.csv"))
+con.execute("CREATE TABLE af AS SELECT * FROM read_csv_auto('%s', all_varchar=true)" % os.path.join(H, "appsflyer_installs_sept.csv"))
+q = lambda s: con.execute(s).fetchone()[0]
+print("delivered rows                        ", q("SELECT count(*) FROM f"))
+print("exact duplicates inside one table     ", q("""SELECT count(*) - count(DISTINCT (_table, event_bundle_sequence_id)) FROM f"""))
+print("rows with debug_mode = 1              ", q("SELECT count(*) FROM f WHERE debug_mode = '1'"))
+print("rows with no user_pseudo_id           ", q("SELECT count(*) FROM f WHERE user_pseudo_id IS NULL"))
+print("  ...of which carry a user_id         ", q("SELECT count(*) FROM f WHERE user_pseudo_id IS NULL AND user_id IS NOT NULL"))
+print("UTC date differs from event_date      ", q("""SELECT count(*) FROM f WHERE strftime(make_timestamp(CAST(event_timestamp AS BIGINT)), '%Y%m%d') &lt;&gt; event_date"""))
+print("purchase rows with no value           ", q("SELECT count(*) FROM f WHERE event_name = 'purchase' AND value IS NULL"))
+print("intraday rows the daily table holds   ", q("""SELECT count(*) FROM f i WHERE _table LIKE 'events_intraday_%'
+   AND event_bundle_sequence_id IN (SELECT event_bundle_sequence_id FROM f WHERE _table = 'events_' || i.event_date)"""))
+print()
+print("AppsFlyer installs (deduplicated)     ", q("SELECT count(*) FROM af WHERE event_name = 'install'"))
+print("AppsFlyer reinstall rows              ", q("SELECT count(*) FROM af WHERE event_name = 'reinstall'"))
+print("first_open rows as delivered          ", q("SELECT count(*) FROM f WHERE event_name = 'first_open'"))
+print("  ...daily table, distinct rows       ", q("""SELECT count(DISTINCT event_bundle_sequence_id) FROM f WHERE event_name = 'first_open' AND _table NOT LIKE 'events_intraday_%'"""))
+print("  ...minus debug                      ", q("""SELECT count(DISTINCT event_bundle_sequence_id) FROM f WHERE event_name = 'first_open'
+   AND _table NOT LIKE 'events_intraday_%' AND debug_mode IS NULL"""))
+print("  ...minus reinstalls (= AppsFlyer)   ", q("""SELECT count(DISTINCT event_bundle_sequence_id) FROM f WHERE event_name = 'first_open'
+   AND _table NOT LIKE 'events_intraday_%' AND debug_mode IS NULL AND previous_first_open_count = '0'"""))
+print("  ...as distinct user_pseudo_id       ", q("""SELECT count(DISTINCT user_pseudo_id) FROM f WHERE event_name = 'first_open'
+   AND _table NOT LIKE 'events_intraday_%' AND debug_mode IS NULL AND previous_first_open_count = '0'"""))</div>
+      </div>
+      <div class="step">
+        <p><strong>Run it.</strong> From any folder; the script finds <code>data</code> relative to itself.</p>
+        <div class="prompt-box good"><span class="label">★ Output, as printed</span># Run 2026-12-12: Python 3.11.11, DuckDB 1.5.3, on the constructed rows (seed 20261212)
+delivered rows                         10141
+exact duplicates inside one table      183
+rows with debug_mode = 1               474
+rows with no user_pseudo_id            525
+  ...of which carry a user_id          256
+UTC date differs from event_date       126
+purchase rows with no value            68
+intraday rows the daily table holds    362
+
+AppsFlyer installs (deduplicated)      859
+AppsFlyer reinstall rows               32
+first_open rows as delivered           974
+  ...daily table, distinct rows        931
+  ...minus debug                       891
+  ...minus reinstalls (= AppsFlyer)    859
+  ...as distinct user_pseudo_id        807</div>
+      </div>
+      <div class="step">
+        <p><strong>Walk each line back to the waterfall.</strong> 974 to 931 is 43 rows: the 26 intraday copies and the 17 duplicates, removed together by keeping daily tables and counting distinct row keys. 931 to 891 is the 40 QA debug first opens. 891 to 859 is the 32 reinstalls, and the AppsFlyer reinstall line above prints the same 32. 859 to 807 is not a removal at all: it is the switch from rows to people, and the 52 first launches with no pseudo id disappear from the distinct count.</p>
+      </div>
+      <div class="step">
+        <p><strong>Write one sentence per step.</strong> Under each number, note the cause and the documentation behind it, in the same order as the output. That list, not the script, is what you hand the finance partner. Then open the bench and run the same month through all six rungs: <a href="b8-the-export-validation-bench.html#bench">the export validation bench</a>.</p>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The reconciliation that hides the gap</span>count every first_open row, intraday table included
+compare it straight to AppsFlyer installs
+call the difference "tracking noise" and move on</div>
+
+    <div class="callout tip">
+      <p><strong>An exact match is a claim, not a finish line.</strong> The constructed month lands on 859 exactly because every fault was planted. On a real property, a reconciliation that hits the other tool's number with no remainder deserves one more look: check each subtraction names a documented cause, not a filter you chose because it closed the gap.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 8</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Run the script</strong> and check your output line by line against the one pasted above. Note your Python and DuckDB versions next to it.</li>
+      <li><strong>Add one query</strong> that splits the 68 purchases with no value by <code>platform</code> and <code>app_version</code>, and confirm they all come from iOS 1.2.0.</li>
+      <li><strong>Write the join</strong>: Firebase <code>user_id</code> to AppsFlyer <code>customer_user_id</code>, and count how many September first installs find a match. Write down why the rest do not.</li>
+      <li><strong>Draft the five-line note</strong> for the finance partner: one line per step of the waterfall, each with its cause.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 7 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · After removing debug, duplicate and intraday rows, Firebase still shows 891 first opens against AppsFlyer's 859 installs. Why?</p>
+      <button class="qopt" type="button">A · Firebase counts downloads and AppsFlyer counts launches</button>
+      <button class="qopt" type="button">B · The web companion's first visits are included</button>
+      <button class="qopt" type="button">C · first_open fires on a reinstall, and the AppsFlyer installs report leaves those 32 out</button>
+      <button class="qopt" type="button">D · The two tools use different time zones for September</button>
+      <p class="qwhy"><code>first_open</code> fires "the first time a user launches an app after installing or re-installing it". AppsFlyer does not count reinstalls inside its 90-day re-attribution window as installs; its Reinstalls report holds the 32 rows.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · Which pair of fields joins a Firebase export row to an AppsFlyer row for the Tea Club app?</p>
+      <button class="qopt" type="button">A · user_id and customer_user_id</button>
+      <button class="qopt" type="button">B · user_pseudo_id and appsflyer_id</button>
+      <button class="qopt" type="button">C · traffic_source.source and media_source</button>
+      <button class="qopt" type="button">D · event_bundle_sequence_id and appsflyer_id</button>
+      <p class="qwhy">Kettle sets <code>user_id</code> to its own customer id (<code>KC-</code> plus six digits, constructed) and sends the same value to AppsFlyer as <code>customer_user_id</code>. Each SDK's own instance id is never shared, and <code>traffic_source</code> is Google Analytics' first-touch view, not the AppsFlyer media source.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · The 859 first-install rows give 807 when counted as distinct user_pseudo_id. Which rows does the distinct count miss?</p>
+      <button class="qopt" type="button">A · The 32 reinstalls</button>
+      <button class="qopt" type="button">B · The 40 QA debug first opens</button>
+      <button class="qopt" type="button">C · The 26 intraday copies</button>
+      <button class="qopt" type="button">D · The 52 first launches that carry no user_pseudo_id</button>
+      <p class="qwhy">A distinct count skips nulls. Reinstalls, debug rows and intraday copies were already removed before the 859; the 52 first launches with no identifier are still rows, but not countable people.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>first_open</code> on install or reinstall; <code>previous_first_open_count</code>; downloads counted in the stores</span><span class="note">Automatically collected events, support.google.com/analytics/answer/9234069, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>event_date</code>, <code>event_timestamp</code>, <code>event_bundle_sequence_id</code>, <code>user_pseudo_id</code>, <code>user_id</code>, <code>traffic_source</code></span><span class="note">BigQuery Export schema, support.google.com/analytics/answer/7029846, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Query the daily table, not the intraday one</span><span class="note">BigQuery Export, support.google.com/analytics/answer/9358801, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Debug events in the daily export by default</span><span class="note">DebugView, firebase.google.com/docs/analytics/debugview, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Events without identifiers when denied; <code>user_id</code> sent normally</span><span class="note">Consent mode on websites and mobile apps, support.google.com/analytics/answer/9976101, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">AppsFlyer side: 859 installs, 32 reinstall rows, 90-day re-attribution window, <code>KC-</code> customer ids</span><span class="note">Constructed Tea Club case, reused unchanged from Learn AppsFlyer with Phoebe</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Debug marker, consent-denied row shape, dedup key</span><span class="note">Our construction, labelled on the page; the schema documents none of the three</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The reconciliation run</span><span class="note">Really run 12 December 2026: Python 3.11.11, DuckDB 1.5.3, constructed rows (seed 20261212)</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 7 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Drop</b><span>Exact duplicates, debug rows, intraday copies of daily rows. Constructed month: 183, 474, 362.</span></div>
+      <div class="cheat-item"><b>Flag, do not drop</b><span>No <code>user_pseudo_id</code> (525); purchases with no value (68, one iOS version).</span></div>
+      <div class="cheat-item"><b>Two clocks</b><span><code>event_date</code> is app time; <code>event_timestamp</code> is UTC microseconds. Count days on <code>event_date</code>.</span></div>
+      <div class="cheat-item"><b>The gap</b><span>859 + 32 reinstalls + 40 debug + 17 duplicates + 26 intraday = 974 <code>first_open</code> rows.</span></div>
+      <div class="cheat-item"><b>Rows versus people</b><span>859 rows, 807 distinct pseudo ids. Say which one you quote.</span></div>
+      <div class="cheat-item"><b>Join key</b><span><code>user_id</code> = <code>customer_user_id</code>. Never the pseudo id; never <code>traffic_source</code> for media source.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The export validation bench. The same constructed month on six rungs, from rows as delivered to intraday de-overlapped, with break buttons and the experiment readout that changes its answer once the debug rows come out.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 7 of 8 · learn-firebase-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b6-the-export-schema.html">← Previous: The export schema</a> &nbsp;·&nbsp; <a href="b8-the-export-validation-bench.html">Next: The export validation bench →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

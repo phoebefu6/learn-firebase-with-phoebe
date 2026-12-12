@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 2 of 8. logEvent, user properties and setUserId from the Tea Club web companion, a purchase with transaction_id, DebugView, consent, and an event plan checked against the documented limits.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Logging events the way the docs say - learn firebase with phoebe">
+<meta property="og:description" content="Builder session 2 of 8. Twelve Tea Club event and property names checked against the documented limits: three need a fix. The check is really run; the output is pasted as printed.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/courses/b2-logging-events-the-way-the-docs-say.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Logging events the way the docs say - learn firebase with phoebe">
+<meta name="twitter:description" content="Builder session 2 of 8. Recommended and custom events, user properties, DebugView and consent, plus an event plan check that is really run.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 2 · Logging events the way the docs say - learn firebase with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-firebase-with-phoebe</a> / Builder session 2 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Firebase with Phoebe · Builder track · Session 2 of 8</div>
+    <h1>Logging events the way the <span class="accent">docs</span> say</h1>
+    <p class="sub">Every row the data team will ever query in the BigQuery export starts as one call in the app. Tonight we write those calls for the Tea Club web companion exactly as the Firebase docs show them: a recommended <code>purchase</code>, two custom events, two user properties and a user ID. Then we look at the two paths an event can take, debug and normal, and why both end in the same daily export. The build-along checks the whole event plan against the documented limits before any of it ships.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Foundations</span>
+      <span class="chip audience">Analysts and engineers</span>
+      <span class="chip audience">Your own Spark project, Python 3</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:3">3-18 · Events, properties, DebugView</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: check the event plan</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">In builder session 1 the Firestore emulator let us write data with no account at all. Analytics is different: the Emulator Suite overview names it among the "products that the Local Emulator Suite does not currently support". Every Analytics call on this page therefore talks to a real Google Analytics property. If you have your own Spark project from session 1 (we call it <code>teaclub-sandbox-&lt;you&gt;</code>), you can paste the SDK blocks into a page and watch them arrive. If not, read them as what they are: shown, from the Firebase docs, not run here. The one script we really ran is the plan checker in the build-along, and it needs only Python.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you run it on your laptop</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A web companion snippet that logs a correct <code>purchase</code> with <code>transaction_id</code>, <code>currency</code>, <code>value</code> and <code>items</code>; the Tea Club custom events and user properties; a clear answer to "where do my test events end up"; and a script that checks twelve event and property names against the documented limits, with the three that fail and how to fix each.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers getAnalytics, logEvent and the purchase event</span>
+      <h2>One recommended event, logged the documented way</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Before any event can flow, the web get-started guide asks you to make sure "Google Analytics is enabled in your Firebase project". After that the web companion needs two lines: <code>import { getAnalytics, logEvent } from "firebase/analytics";</code> and <code>const analytics = getAnalytics(app);</code>. Note that the JavaScript reference opens with a warning worth taping to the monitor: "This SDK does not work in a Node.js environment." It runs in the browser, which is why nothing on this page is run from a terminal.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 336" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A logEvent call for purchase in the web companion, with transaction_id T000005, currency GBP, value 8.5 and one item assam_breakfast_100g, goes through the Analytics SDK to the Google Analytics property, which is not emulated. It lands as one row in events_YYYYMMDD: event_name purchase, event_params holding transaction_id as a string value, currency as a string value and value as a double value, and an items record holding the item id and price. All values are constructed.">
+        <defs>
+          <filter id="b2Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b2Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b2H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b2L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b2S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b2A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b2C { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+          .b2N { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="b2H" x="30" y="26">ONE logEvent CALL BECOMES ONE ROW IN THE DAILY EXPORT</text>
+
+        <g filter="url(#b2Sk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="46" width="280" height="220" rx="14" fill="#FFF7EC"/>
+          <rect x="360" y="106" width="150" height="100" rx="10" fill="#FF9100"/>
+          <rect x="560" y="46" width="290" height="220" rx="14" fill="#FFFFFF"/>
+          <path d="M310 156 L354 156" marker-end="url(#b2Ar)"/>
+          <path d="M510 156 L554 156" marker-end="url(#b2Ar)"/>
+        </g>
+
+        <text class="b2A" x="46" y="70">IN THE WEB COMPANION (SHOWN, DOCS)</text>
+        <text class="b2S" x="46" y="96">logEvent(analytics, 'purchase', {</text>
+        <text class="b2S" x="46" y="114">  transaction_id: 'T000005',</text>
+        <text class="b2S" x="46" y="132">  currency: 'GBP',</text>
+        <text class="b2S" x="46" y="150">  value: 8.5,</text>
+        <text class="b2S" x="46" y="168">  items: [ { item_id:</text>
+        <text class="b2S" x="46" y="186">    'assam_breakfast_100g', ... } ]</text>
+        <text class="b2S" x="46" y="204">});</text>
+        <text class="b2L" x="46" y="244">Kettle &amp; Co values, constructed</text>
+
+        <text class="b2L" x="374" y="134">Analytics SDK</text>
+        <text class="b2S" x="374" y="154" style="fill:#22180E">sends the event to</text>
+        <text class="b2S" x="374" y="170" style="fill:#22180E">your GA property</text>
+        <text class="b2S" x="374" y="188" style="fill:#22180E">(not emulated)</text>
+
+        <text class="b2C" x="576" y="70">events_YYYYMMDD · ONE ROW</text>
+        <text class="b2L" x="576" y="96">event_name = purchase</text>
+        <text class="b2A" x="576" y="120">event_params (repeated key / value)</text>
+        <text class="b2S" x="576" y="140">transaction_id · string_value T000005</text>
+        <text class="b2S" x="576" y="158">currency · string_value GBP</text>
+        <text class="b2S" x="576" y="176">value · double_value 8.5</text>
+        <text class="b2A" x="576" y="200">items (repeated record)</text>
+        <text class="b2S" x="576" y="220">item_id assam_breakfast_100g, price 8.5</text>
+
+        <text class="b2S" x="30" y="296">In the JS signature for purchase, transaction_id is the one param with no question mark: required.</text>
+        <text class="b2S" x="30" y="314">Where each value lands in the row is our reading of the export schema; session 6 opens the real columns.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the call on the left and the row on the right are the same purchase; the values are constructed</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The purchase call, with every required parameter (shown, from the docs)<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The Tea Club event mapping turns AppsFlyer's <code>af_purchase</code> into Firebase's recommended <code>purchase</code>: <code>af_order_id</code> becomes <code>transaction_id</code>, <code>af_revenue</code> and <code>af_currency</code> become <code>value</code> and <code>currency</code>. The Google Analytics recommended-events reference lists <code>transaction_id</code> and <code>items</code> as required, and says "If you set value then currency is required", in "3-letter ISO 4217 format". For <code>value</code> it says: "Don't include shipping or tax". For each item, "One of item_id or item_name is required."</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the Firebase docs (getAnalytics and the logEvent signature; Tea Club values constructed)</span>import { initializeApp } from "firebase/app";
+import { getAnalytics, logEvent } from "firebase/analytics";
+
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+
+logEvent(analytics, 'purchase', {
+  transaction_id: 'T000005',
+  currency: 'GBP',
+  value: 8.5,
+  items: [{ item_id: 'assam_breakfast_100g', item_name: 'Assam Breakfast tin', price: 8.5, quantity: 1 }]
+});</div>
+        <p>Why <code>transaction_id</code> matters to the data team: "The transaction_id parameter helps you avoid getting duplicate events for a purchase." In the JavaScript reference the <code>purchase</code> signature lists <code>value?</code>, <code>currency?</code> and <code>items?</code> with a question mark, and <code>transaction_id</code> without one. Your numbers will differ when you run it on your own project; this block was not run here.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Automatic, recommended, custom: which bucket each Tea Club event sits in<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><code>first_visit</code> and <code>session_start</code> arrive on their own: you write no code. Recommended events such as <code>sign_up</code>, <code>add_to_cart</code>, <code>begin_checkout</code> and <code>purchase</code> are names Google defines and you send. Everything else is custom: "If your application has specific needs not covered by a recommended event type, you can log your own custom events." The Tea Club plan has exactly three custom events: <code>trial_start</code> (there is no recommended trial event in the mapping), <code>reorder_tapped</code> and <code>brew_timer_started</code>.</p>
+        <p>The plan itself came from the marketing side; its origin and the AppsFlyer names are taught in <a href="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/">Learn AppsFlyer with Phoebe</a>. How to design a tracking plan from scratch belongs to <a href="https://phoebefu6.github.io/learn-product-analytics-with-phoebe/">Learn product analytics with Phoebe</a>. Here we only make the calls match the plan.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The receipt page that sold everything twice.</strong> In the constructed Kettle &amp; Co case, the web companion logs <code>purchase</code> on the order confirmation page. A customer refreshes that page, and the call fires again. With the same <code>transaction_id</code> on both, the duplicate can be recognised as one order; with no <code>transaction_id</code>, the finance partner sees revenue that never happened. The fix is one key, and it lives in the call, not in the warehouse.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers custom events, user properties, setUserId and the limits</span>
+      <h2>Custom events and user properties inside the documented limits</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Custom events use the same <code>logEvent</code> call with your own name. User properties describe the user rather than the moment: the Tea Club sets <code>tea_club_tier</code> ("free" or "subscriber") and <code>preferred_blend</code>, and at sign-up sets the user ID to Kettle's own customer id, the same value AppsFlyer carries, such as <code>KC-160014</code> (constructed). Every one of these names meets limits that the docs state plainly and the SDK does not shout about.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 428" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four event names drawn as bars, one character per 12 pixels, against a 40-character limit line. reorder_tapped is 14 characters and brew_timer_started is 18: both ok. ga_reorder_reminder_shown is under the limit but starts with the reserved prefix ga_. brew_buddy_recommendation_returned_to_user is 42 characters and crosses the line. Below, two user property names against a 24-character limit: tea_club_tier is ok, firebase_exp_override starts with the reserved prefix firebase_.">
+        <defs>
+          <filter id="b2bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b2bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b2bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b2bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b2bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b2bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b2bC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+          .b2bR { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #991B1B; }
+        </style>
+
+        <text class="b2bH" x="30" y="26">THE TEA CLUB EVENT PLAN AGAINST THE DOCUMENTED LIMITS (SIX OF TWELVE NAMES SHOWN)</text>
+        <text class="b2bA" x="40" y="52">EVENT NAMES · LIMIT 40 CHARACTERS · NO firebase_, google_ OR ga_ PREFIX</text>
+
+        <g filter="url(#b2bSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="98" width="168" height="14" rx="3" fill="#FFC98A"/>
+          <rect x="40" y="148" width="216" height="14" rx="3" fill="#FFC98A"/>
+          <rect x="40" y="198" width="36" height="14" rx="3" fill="#FCA5A5"/>
+          <rect x="76" y="198" width="264" height="14" rx="3" fill="#FFC98A"/>
+          <rect x="40" y="248" width="480" height="14" rx="3" fill="#FFC98A"/>
+          <rect x="520" y="248" width="24" height="14" rx="3" fill="#FCA5A5"/>
+          <rect x="40" y="334" width="156" height="14" rx="3" fill="#FFC98A"/>
+          <rect x="40" y="374" width="108" height="14" rx="3" fill="#FCA5A5"/>
+          <rect x="148" y="374" width="144" height="14" rx="3" fill="#FFC98A"/>
+        </g>
+        <g fill="none" stroke="#1A4FA8" stroke-width="1.6" stroke-dasharray="5 5">
+          <path d="M520 60 L520 268"/>
+          <path d="M328 300 L328 394"/>
+        </g>
+
+        <text class="b2bC" x="526" y="72">40 characters</text>
+        <text class="b2bL" x="40" y="90">reorder_tapped</text>
+        <text class="b2bS" x="600" y="110">14 characters · ok</text>
+        <text class="b2bL" x="40" y="140">brew_timer_started</text>
+        <text class="b2bS" x="600" y="160">18 characters · ok</text>
+        <text class="b2bL" x="40" y="190">ga_reorder_reminder_shown</text>
+        <text class="b2bR" x="600" y="210">FIX · reserved prefix ga_</text>
+        <text class="b2bL" x="40" y="240">brew_buddy_recommendation_returned_to_user</text>
+        <text class="b2bR" x="600" y="260">FIX · 42 characters, limit 40</text>
+
+        <text class="b2bA" x="40" y="292">USER PROPERTIES · NAMES UP TO 24 CHARACTERS · VALUES UP TO 36 · SAME PREFIXES</text>
+        <text class="b2bC" x="334" y="314">24 characters</text>
+        <text class="b2bL" x="40" y="326">tea_club_tier</text>
+        <text class="b2bS" x="600" y="346">13 characters · ok</text>
+        <text class="b2bL" x="40" y="366">firebase_exp_override</text>
+        <text class="b2bR" x="600" y="386">FIX · reserved prefix firebase_</text>
+
+        <text class="b2bS" x="30" y="416">An over-long name is not processed, so check names before release, not after the export.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - two different failures: a name can be short enough and still use a prefix Google reserves for itself</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The custom events, user properties and user ID (shown, from the docs)<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The calls follow the patterns on the web events page (<code>logEvent(analytics, 'goal_completion', { name: 'lever_puzzle'});</code>), the web user-properties page (<code>setUserProperties(analytics, { favorite_food: 'apples' });</code>) and the reference signature <code>setUserId(analyticsInstance, id, options)</code>.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the Firebase docs (call patterns; Tea Club names and values constructed)</span>import { getAnalytics, logEvent, setUserProperties, setUserId } from "firebase/analytics";
+
+const analytics = getAnalytics(app);
+
+// custom events from the Tea Club plan
+logEvent(analytics, 'reorder_tapped', { copy_variant: 'baseline' });
+logEvent(analytics, 'brew_timer_started', { blend: 'assam_breakfast' });
+
+// user properties and the user ID, set at sign-up
+setUserProperties(analytics, { tea_club_tier: 'subscriber', preferred_blend: 'autumn_blend_100g' });
+setUserId(analytics, 'KC-160014');</div>
+        <p>Two steps the code cannot do for you. Custom parameters such as <code>copy_variant</code> only show in reports after you register them under Analytics &gt; Custom Definitions, although "Custom parameters are also included in data exported to BigQuery" either way. And a user property must also get a custom definition; the user-properties page warns it "can take several hours" before the data reaches reports.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The limits, quoted<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>From the Event collection limits page: event names up to 40 characters, "25 event parameters" per event, user property names up to 24 characters and values up to 36, and 25 user properties per property. The page is blunt about what happens past a limit: "Analytics doesn't process the 26th user property nor does it process an event name with more than 40 characters." For web streams, "There is not limit on the number of distinctly named events for web data streams" (the typo is the page's); app streams are capped at 500 per app user.</p>
+        <p>Reserved prefixes come from the Android reference, the only page read that states them: "The "firebase_", "google_" and "ga_" prefixes are reserved and should not be used." The same rule is repeated there for parameter names and user property names. The JavaScript reference read does not state a prefix rule, so we apply the Android one to web too, as our reading. Case matters as well: "logging two events whose names differ only in case results in two distinct events".</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The Brew Buddy event that never arrived.</strong> In the constructed case, the mobile developer adds <code>brew_buddy_recommendation_returned_to_user</code> so the marketing lead can count AI recommendations. It reads well in code review. Two weeks later the event is nowhere in the reports or the export. Nobody saw an error, because the docs' rule is simply that a name over 40 characters is not processed. A two-second length check before release would have caught it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers DebugView, debug mode on web and setConsent</span>
+      <h2>Debug mode, consent, and where test events end up</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">DebugView lets you "see the raw event data logged by your app on development devices in near real-time". Without debug mode, the DebugView page explains, events logged by an app "are batched together over the period of approximately one hour and uploaded together"; debug mode uploads them "with a minimal delay". The part that matters for a data team is a note on the same page: debug events "are included in your daily BigQuery export by default".</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 304" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two lanes. Top: the developer's laptop browser with the Debugger extension or debug_mode, uploading with minimal delay, shown in DebugView in near real time. Bottom: a customer's browser with no debug setting, a normal upload, shown in reports within hours. Both lanes also flow into the same events_YYYYMMDD daily export, where debug rows land by default unless a developer traffic data filter is set in the Analytics property.">
+        <defs>
+          <filter id="b2cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b2cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b2cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b2cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b2cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b2cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b2cC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+          .b2cW { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+        </style>
+
+        <text class="b2cH" x="30" y="26">TWO WAYS AN EVENT TRAVELS, ONE PLACE IT LANDS</text>
+
+        <g filter="url(#b2cSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="56" width="190" height="64" rx="10" fill="#EAF1FE"/>
+          <rect x="270" y="56" width="180" height="64" rx="10" fill="#FFFFFF"/>
+          <rect x="500" y="56" width="150" height="64" rx="10" fill="#FFC400"/>
+          <rect x="30" y="170" width="190" height="64" rx="10" fill="#FFF7EC"/>
+          <rect x="270" y="170" width="180" height="64" rx="10" fill="#FFFFFF"/>
+          <rect x="500" y="170" width="150" height="64" rx="10" fill="#FF9100"/>
+          <rect x="700" y="96" width="150" height="104" rx="12" fill="#994F00"/>
+          <path d="M220 88 L264 88" marker-end="url(#b2cAr)"/>
+          <path d="M450 88 L494 88" marker-end="url(#b2cAr)"/>
+          <path d="M220 202 L264 202" marker-end="url(#b2cAr)"/>
+          <path d="M450 202 L494 202" marker-end="url(#b2cAr)"/>
+          <path d="M380 120 C 470 148, 620 146, 694 134" marker-end="url(#b2cAr)"/>
+          <path d="M400 170 C 490 160, 620 162, 694 170" marker-end="url(#b2cAr)"/>
+        </g>
+
+        <text class="b2cL" x="44" y="80">Your laptop browser</text>
+        <text class="b2cS" x="44" y="98">Debugger extension on,</text>
+        <text class="b2cS" x="44" y="112">or debug_mode (GA page)</text>
+        <text class="b2cL" x="284" y="80">upload, minimal delay</text>
+        <text class="b2cS" x="284" y="100">for validation only</text>
+        <text class="b2cL" x="514" y="80">DebugView</text>
+        <text class="b2cS" x="514" y="100">near real time</text>
+
+        <text class="b2cL" x="44" y="194">A customer's browser</text>
+        <text class="b2cS" x="44" y="214">no debug setting</text>
+        <text class="b2cL" x="284" y="194">normal upload</text>
+        <text class="b2cS" x="284" y="212">apps: batched over</text>
+        <text class="b2cS" x="284" y="226">about an hour</text>
+        <text class="b2cL" x="514" y="194">Reports</text>
+        <text class="b2cS" x="514" y="214" style="fill:#22180E">within hours</text>
+
+        <text class="b2cW" x="714" y="124">events_YYYYMMDD</text>
+        <text class="b2cW" x="714" y="142">daily export</text>
+        <text class="b2cW" x="714" y="166">debug rows land</text>
+        <text class="b2cW" x="714" y="184">here by default</text>
+
+        <text class="b2cS" x="30" y="264">The DebugView page: events logged in debug mode are included in the daily BigQuery export by default.</text>
+        <text class="b2cS" x="30" y="282">Only a developer traffic data filter, set in the Analytics property, keeps them out of reports and exports.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the debug lane is faster, not separate: both lanes end in the same daily table</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Turning on debug mode for the web companion: two official pages, two methods<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The Firebase DebugView page says, for web: "install the Google Analytics Debugger Chrome extension", then "enable the extension and refresh the page". The Google Analytics help page "Monitor events in DebugView" describes a different route for gtag.js: add a <code>debug_mode</code> parameter to the config command, or to single events. Both are official, and they do not mention each other. We do not pick one for you: try the extension first because it is the Firebase page's method and needs no code change; know the second exists if a colleague's page uses gtag.js directly.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the Google Analytics help page (gtag.js, not the Firebase SDK)</span>gtag('config', 'G-12345ABCDE', { 'debug_mode':true });
+gtag('event', 'xyz', { 'debug_mode':true });</div>
+        <p>One trap on the GA page: to switch it off, leave the parameter out, because setting it to false "doesn't disable debug mode". The same page warns that events are not visible in debug mode when consent mode is in place and the user has not given consent for Analytics cookies, which matters if you test with your own consent banner set to deny.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>setConsent and analytics_storage<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>On web, consent is set with <code>export declare function setConsent(consentSettings: ConsentSettings): void;</code>. Note it takes no analytics instance. The reference says it "Sets the applicable end user consent state for this web app across all gtag references once Firebase Analytics is initialized", and that "By default consent types are set to "granted"." The <code>analytics_storage</code> key "Enables storage, such as cookies, related to analytics (for example, visit duration)"; each value is <code>'granted'</code> or <code>'denied'</code>.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the Firebase docs (setConsent signature; the call and values are ours, the page prints no example)</span>import { setConsent } from "firebase/analytics";
+
+// before the customer answers the Tea Club consent banner
+setConsent({ analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+
+// after the customer accepts analytics cookies
+setConsent({ analytics_storage: 'granted' });</div>
+        <p>When analytics storage is denied, the Google Analytics consent page says tags send cookieless pings instead of storing cookies, and Google fills some reporting gaps with modelling. That modelling lives in reports, not in your export rows. Also on that page: a user ID or custom dimension you set yourself is still sent normally, so decide whether <code>setUserId</code> should wait for consent. How consent-denied rows look in the export is a builder session 7 topic.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Thirty purchases nobody made.</strong> A constructed but familiar scene: during launch week the mobile developer tests checkout in the web companion with the Debugger extension on, again and again. The data team's September revenue query counts every one of those test purchases, because debug events land in the daily export by default and nobody had set a developer traffic data filter. Builder session 7 shows how to find such rows after the fact; the cheaper fix is the filter, set before the first test.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Check the event plan before it ships</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">This is the one script on the page that we really ran, on 12 December 2026 with Python 3.11.11. It needs no Firebase project and no packages: it holds the Tea Club plan (seven events from the mapping plus two proposals from the app team) and three user properties, and checks each name against the limits quoted in Part 2. Twelve names go in; the last line tells you how many need a fix.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 272" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The checker. Nine event names and three user properties go into four checks: length limits of 40 for events and 24 or 36 for user properties, the reserved prefixes firebase_, google_ and ga_, starting with a letter, and the purchase and value rules. Nine names come out ok and three need a fix: ga_reorder_reminder_shown, the 42-character Brew Buddy event and firebase_exp_override.">
+        <defs>
+          <filter id="b2dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b2dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b2dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b2dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b2dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b2dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b2dR { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #991B1B; }
+        </style>
+
+        <text class="b2dH" x="30" y="26">THE CHECKER: 12 NAMES IN, 4 RULES, 3 FIXES OUT</text>
+
+        <g filter="url(#b2dSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="200" height="70" rx="10" fill="#FFF7EC"/>
+          <rect x="30" y="140" width="200" height="80" rx="10" fill="#FFF7EC"/>
+          <rect x="280" y="50" width="300" height="36" rx="8" fill="#FF9100"/>
+          <rect x="280" y="96" width="300" height="36" rx="8" fill="#FF9100"/>
+          <rect x="280" y="142" width="300" height="36" rx="8" fill="#FF9100"/>
+          <rect x="280" y="188" width="300" height="36" rx="8" fill="#FF9100"/>
+          <rect x="630" y="50" width="220" height="80" rx="10" fill="#FFFFFF"/>
+          <rect x="630" y="140" width="220" height="80" rx="10" fill="#FEF2F2"/>
+          <path d="M230 85 L274 85" marker-end="url(#b2dAr)"/>
+          <path d="M230 180 L274 180" marker-end="url(#b2dAr)"/>
+          <path d="M580 120 L624 92" marker-end="url(#b2dAr)"/>
+          <path d="M580 150 L624 178" marker-end="url(#b2dAr)"/>
+        </g>
+
+        <text class="b2dL" x="44" y="74">PLAN · 9 events</text>
+        <text class="b2dS" x="44" y="94">7 from the Tea Club mapping</text>
+        <text class="b2dS" x="44" y="110">2 new proposals</text>
+        <text class="b2dL" x="44" y="162">USER_PROPS · 3</text>
+        <text class="b2dS" x="44" y="180">tea_club_tier</text>
+        <text class="b2dS" x="44" y="194">preferred_blend</text>
+        <text class="b2dS" x="44" y="208">firebase_exp_override</text>
+
+        <text class="b2dL" x="294" y="73">1 · length: 40 events, 24 / 36 props</text>
+        <text class="b2dL" x="294" y="119">2 · prefix firebase_, google_, ga_</text>
+        <text class="b2dL" x="294" y="165">3 · starts with a letter, A-Z 0-9 _</text>
+        <text class="b2dL" x="294" y="211">4 · purchase and value rules</text>
+
+        <text class="b2dL" x="644" y="74">ok · 9 names</text>
+        <text class="b2dS" x="644" y="94">all 7 mapped events</text>
+        <text class="b2dS" x="644" y="110">and 2 user properties</text>
+        <text class="b2dR" x="644" y="162">FIX · 3 names</text>
+        <text class="b2dS" x="644" y="180">ga_reorder_reminder_shown</text>
+        <text class="b2dS" x="644" y="196">the 42-character Brew Buddy event</text>
+        <text class="b2dS" x="644" y="212">firebase_exp_override</text>
+
+        <text class="b2dS" x="30" y="250">Last printed line: 3 of 12 names need a fix. Really run 12 December 2026, Python 3.11.11.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the checks are the documented limits, written as four if-statements</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Save the script.</strong> Copy it into a scratch folder as <code>b2_event_plan_check.py</code>. The plan dictionary is the Tea Club mapping; the last two events are proposals from the app team that nobody has checked yet.</p>
+        <div class="prompt-box good"><span class="label">★ b2_event_plan_check.py (really run)</span>"""b2 build-along: check the Tea Club Firebase event plan against the documented Analytics limits
+(digest-analytics: event names up to 40 characters, 25 parameters per event, reserved prefixes firebase_, google_, ga_,
+25 user properties, user property names up to 24 characters and values up to 36; purchase needs transaction_id,
+and currency whenever value is set). Run from a scratch directory: python3 &lt;repo&gt;/materials/buildalong/b2_event_plan_check.py"""
+import re
+PLAN = {
+    "sign_up": ["method"],
+    "trial_start": ["plan"],
+    "add_to_cart": ["currency", "value", "items"],
+    "begin_checkout": ["currency", "value", "items"],
+    "purchase": ["transaction_id", "currency", "value", "items"],
+    "reorder_tapped": ["copy_variant"],
+    "brew_timer_started": ["blend"],
+    # two proposals from the app team, to be checked like everything else
+    "ga_reorder_reminder_shown": ["copy_variant"],
+    "brew_buddy_recommendation_returned_to_user": ["blend", "latency_ms"],
+}
+USER_PROPS = {"tea_club_tier": "subscriber", "preferred_blend": "autumn_blend_100g", "firebase_exp_override": "1"}
+RESERVED = ("firebase_", "google_", "ga_")
+bad = 0
+for name, params in PLAN.items():
+    issues = []
+    if len(name) &gt; 40: issues.append("name is %d characters (limit 40)" % len(name))
+    if name.startswith(RESERVED): issues.append("reserved prefix")
+    if not re.match(r"^[A-Za-z][A-Za-z0-9_]*$", name): issues.append("must start with a letter; letters, digits, underscores")
+    if len(params) &gt; 25: issues.append("more than 25 parameters")
+    if name == "purchase" and "transaction_id" not in params: issues.append("purchase without transaction_id")
+    if "value" in params and "currency" not in params: issues.append("value without currency")
+    bad += bool(issues)
+    print("%-45s %s" % (name, "ok" if not issues else "FIX: " + "; ".join(issues)))
+for k, v in USER_PROPS.items():
+    issues = []
+    if len(k) &gt; 24: issues.append("name over 24 characters")
+    if len(v) &gt; 36: issues.append("value over 36 characters")
+    if k.startswith(RESERVED): issues.append("reserved prefix")
+    bad += bool(issues)
+    print("user property %-31s %s" % (k, "ok" if not issues else "FIX: " + "; ".join(issues)))
+print("%d of %d names need a fix" % (bad, len(PLAN) + len(USER_PROPS)))</div>
+      </div>
+      <div class="step">
+        <p><strong>Run it.</strong> No install step: <code>re</code> is in the standard library.</p>
+        <div class="prompt-box good"><span class="label">★ Terminal</span>python3 b2_event_plan_check.py</div>
+      </div>
+      <div class="step">
+        <p><strong>Read the output.</strong> This is what it printed on 12 December 2026 with Python 3.11.11 (trimmed: the run header line removed).</p>
+        <div class="prompt-box good"><span class="label">★ Output, as printed (trimmed)</span>sign_up                                       ok
+trial_start                                   ok
+add_to_cart                                   ok
+begin_checkout                                ok
+purchase                                      ok
+reorder_tapped                                ok
+brew_timer_started                            ok
+ga_reorder_reminder_shown                     FIX: reserved prefix
+brew_buddy_recommendation_returned_to_user    FIX: name is 42 characters (limit 40)
+user property tea_club_tier                   ok
+user property preferred_blend                 ok
+user property firebase_exp_override           FIX: reserved prefix
+3 of 12 names need a fix</div>
+      </div>
+      <div class="step">
+        <p><strong>Fix the three, one at a time.</strong></p>
+        <ul>
+          <li><code>ga_reorder_reminder_shown</code> starts with <code>ga_</code>, a prefix the docs reserve. Drop the prefix: <code>reorder_reminder_shown</code> (22 characters) says the same thing.</li>
+          <li><code>brew_buddy_recommendation_returned_to_user</code> is 42 characters, two over the limit, so it would not be processed at all. Shorten the name and move the detail into parameters: <code>brew_buddy_result_shown</code> (23 characters) with <code>blend</code> and <code>latency_ms</code> as before.</li>
+          <li><code>firebase_exp_override</code> uses <code>firebase_</code>, the prefix A/B Testing itself uses for experiment membership such as <code>firebase_exp_3</code>. Do not set it at all: experiment membership is written for you, and builder session 4 shows where it comes from.</li>
+        </ul>
+        <div class="prompt-box good"><span class="label">★ Your edit, then run again</span>"reorder_reminder_shown": ["copy_variant"],
+"brew_buddy_result_shown": ["blend", "latency_ms"],
+# and delete "firebase_exp_override" from USER_PROPS</div>
+        <p>Run it again and the last line should report zero fixes out of eleven names, because one property is gone. We did not run the edited version here, so check your own output.</p>
+      </div>
+      <div class="step">
+        <p><strong>Wire it into the release habit.</strong> Paste your own app's event names into <code>PLAN</code> and run it whenever the mobile developer proposes a new event. It takes seconds and it is the cheapest data-quality check you will ever own.</p>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The plan that passes code review and fails in the export</span>logEvent(analytics, 'ga_reorder_reminder_shown', ...)       // reserved prefix
+logEvent(analytics, 'brew_buddy_recommendation_returned_to_user', ...)   // 42 characters, not processed
+logEvent(analytics, 'purchase', { value: 8.5, items: [...] })   // no transaction_id, no currency
+setUserProperties(analytics, { firebase_exp_override: '1' })     // reserved prefix</div>
+
+    <div class="callout tip">
+      <p><strong>The checker only knows the rules you gave it.</strong> It does not know the full list of reserved event names: the Android reference says "Some event names are reserved" and points to a list we did not read, so add those names yourself from the Firebase reference before relying on the script for anything new.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 3</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Log one purchase for real</strong> on your own Spark project from a local web page, with the Debugger extension on, and find it in DebugView. Note how long it took to appear.</li>
+      <li><strong>Set a developer traffic data filter</strong> in your Analytics property before you test anything else, and write one line in your project README saying it exists.</li>
+      <li><strong>Extend the checker</strong> with a rule for parameter names (the same 40-character limit and reserved prefixes apply) and run it on the fixed plan.</li>
+      <li><strong>Decide the consent order</strong> for the web companion: which calls run before the banner is answered, and whether <code>setUserId</code> waits. Write it as three lines.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 2 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · The web companion logs purchase with value 8.5 and one item. What else does it need to be a documented purchase?</p>
+      <button class="qopt" type="button">A · Nothing; value and items are enough</button>
+      <button class="qopt" type="button">B · A user property called purchase_count</button>
+      <button class="qopt" type="button">C · transaction_id, and currency because value is set</button>
+      <button class="qopt" type="button">D · A debug_mode parameter</button>
+      <p class="qwhy">The recommended-events reference lists <code>transaction_id</code> as required, and "If you set value then currency is required". The <code>transaction_id</code> is what lets a refreshed receipt page not count as a second sale.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · Which proposed name breaks a documented rule even though it is short?</p>
+      <button class="qopt" type="button">A · ga_reorder_reminder_shown</button>
+      <button class="qopt" type="button">B · reorder_tapped</button>
+      <button class="qopt" type="button">C · brew_timer_started</button>
+      <button class="qopt" type="button">D · trial_start</button>
+      <p class="qwhy">"The "firebase_", "google_" and "ga_" prefixes are reserved and should not be used." At 25 characters it is well under the 40-character limit, which is why length alone is not enough.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · You tested checkout twenty times with debug mode on. Where do those events end up?</p>
+      <button class="qopt" type="button">A · Only in DebugView; they are discarded afterwards</button>
+      <button class="qopt" type="button">B · In the Local Emulator Suite</button>
+      <button class="qopt" type="button">C · Nowhere, because debug events are never stored</button>
+      <button class="qopt" type="button">D · In DebugView and in the daily BigQuery export, unless a developer traffic data filter is set</button>
+      <p class="qwhy">The DebugView page says debug events "are included in your daily BigQuery export by default", and points to a developer traffic data filter to keep them out. Analytics is not emulated at all.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Enable Analytics, <code>getAnalytics</code>, <code>logEvent</code> on web</span><span class="note">Get started with Google Analytics (web), firebase.google.com/docs/analytics/web/get-started, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Custom events, custom definitions, case sensitivity</span><span class="note">Log events (web), firebase.google.com/docs/analytics/web/events, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>setUserProperties</code>, 25 user properties, reporting delay</span><span class="note">Set user properties (web), firebase.google.com/docs/analytics/web/user-properties, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>purchase</code> signature, <code>setUserId</code>, <code>setConsent</code>, not for Node.js</span><span class="note">firebase/analytics JavaScript reference, firebase.google.com/docs/reference/js/analytics, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>analytics_storage</code> and the other consent keys</span><span class="note">ConsentSettings interface, firebase.google.com/docs/reference/js/analytics.consentsettings, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Required <code>purchase</code> parameters, currency format, value rule</span><span class="note">Recommended events, developers.google.com/analytics/devguides/collection/ga4/reference/events, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Name, parameter and user property limits</span><span class="note">Event collection limits, support.google.com/analytics/answer/9267744, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Reserved prefixes <code>firebase_</code>, <code>google_</code>, <code>ga_</code></span><span class="note">FirebaseAnalytics (Android reference), firebase.google.com/docs/reference/android/com/google/firebase/analytics/FirebaseAnalytics, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Debug mode, web Debugger extension, debug events in the export</span><span class="note">Debug events (DebugView), firebase.google.com/docs/analytics/debugview, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Web debug method: extension vs <code>debug_mode</code> (docs disagree, both taught)</span><span class="note">Monitor events in DebugView, support.google.com/analytics/answer/7201382, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Analytics not emulated</span><span class="note">Introduction to Firebase Local Emulator Suite, firebase.google.com/docs/emulator-suite, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The event plan check</span><span class="note">Really run 12 December 2026: Python 3.11.11; SDK blocks shown from the docs, not run</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 2 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Start</b><span><code>getAnalytics(app)</code>, then <code>logEvent(analytics, name, params)</code>. Browser only; not emulated.</span></div>
+      <div class="cheat-item"><b>purchase</b><span><code>transaction_id</code> and <code>items</code> required; <code>currency</code> (ISO 4217) whenever <code>value</code> is set; no shipping or tax in value.</span></div>
+      <div class="cheat-item"><b>Limits</b><span>Event names 40 characters, 25 params per event, 25 user properties, property names 24 and values 36.</span></div>
+      <div class="cheat-item"><b>Reserved</b><span><code>firebase_</code>, <code>google_</code>, <code>ga_</code> for events, params and user properties.</span></div>
+      <div class="cheat-item"><b>DebugView</b><span>Web: Debugger extension (Firebase page) or <code>debug_mode</code> (GA page). Debug events reach the daily export by default.</span></div>
+      <div class="cheat-item"><b>Consent</b><span><code>setConsent({ analytics_storage: 'denied' })</code>, no instance argument; default is granted.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Firestore as app data. Tea Club orders and subscriptions written into the Firestore emulator on <code>demo-teaclub</code>, and the security rules from session 1 tested properly: a customer reads only their own orders, and nobody edits someone else's.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 2 of 8 · learn-firebase-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b1-project-apps-and-the-emulator-suite.html">← Previous: Project, apps and the Emulator Suite</a> &nbsp;·&nbsp; <a href="b3-firestore-as-app-data.html">Next: Firestore as app data →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

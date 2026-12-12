@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Leader session 2 of 6. Automatic, recommended and custom events, user properties, what consent mode removes from a row and what it keeps, data thresholds in reports, and why Firebase and AppsFlyer install counts never match.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="What Analytics counts - learn firebase with phoebe">
+<meta property="og:description" content="Leader session 2 of 6. Three kinds of event, one consent switch, and the documented reasons 859 installs and 974 first_open rows are both honest.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/courses/a2-what-analytics-counts.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What Analytics counts - learn firebase with phoebe">
+<meta name="twitter:description" content="Leader session 2 of 6. Events, consent mode, thresholds, and why Firebase and AppsFlyer counts differ.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Leader session 2 · What Analytics counts - learn firebase with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-firebase-with-phoebe</a> / Leader session 2 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Firebase with Phoebe · Leader track · Session 2 of 6</div>
+    <h1>What <span class="accent">Analytics</span> counts</h1>
+    <p class="sub">Every number a board sees from Firebase starts as an event row. Some rows the SDK writes on its own, some the app sends under a name Google chose, some under a name the team made up. Consent decides which identifiers a row carries, reports hide small groups behind thresholds, and the attribution tool counts installs by a different rule. Tonight we learn what each number is made of, so nobody puts two of them in one column again.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Foundations</span>
+      <span class="chip audience">Data, product and marketing leaders</span>
+      <span class="chip audience">No code, no account</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-20 · Events, consent, the gap</span>
+      <span class="a3" style="flex:5">20-40 · Build-along: the counting contract</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co, the constructed tea brand from session 1, sends its September numbers to the board. The marketing lead's slide says 859 installs. The product slide, built from Firebase, says 974 first opens. The finance partner asks which one is right, and the room goes quiet. Both are right. They count different things, and nobody wrote down what. This session is about writing it down.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A one-page counting contract for your app: for each headline number (installs, active users, purchases, revenue), the Firebase event or field that defines it, the AppsFlyer field that defines its twin, and the known reasons the two differ. Kettle &amp; Co's constructed September is the worked example. Plus one question to ask first whenever two install counts disagree: what does each one count?</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers automatic, recommended and custom events</span>
+      <h2>Three kinds of event</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">Analytics records events, and every event is one of three kinds. Automatic events need no code: the automatically collected events page says "you don't need to write any additional code to collect these events." Recommended events carry names Google defined, but the app must send them, "Because these events require additional context to be meaningful, they're not sent automatically." Custom events are names the team invents. Kettle's tracking plan started life in AppsFlyer, so the drawing maps each AppsFlyer event to its Firebase twin and colours it by kind.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Eleven rows map the Tea Club AppsFlyer plan to Firebase events. Install and first launch maps to first_open, automatic. Web companion first visit maps to first_visit, automatic. App or site engaged maps to session_start, automatic. af_complete_registration maps to sign_up, recommended. af_start_trial maps to trial_start, custom, because no recommended event exists. af_add_to_cart maps to add_to_cart, af_initiated_checkout to begin_checkout, af_purchase to purchase, and af_subscribe to purchase with a subscription item, all recommended. reorder_tapped and brew_timer_started keep their names as custom events. af_revenue and af_currency become value and currency; af_order_id becomes transaction_id.">
+        <defs>
+          <filter id="a2Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a2Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a2L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a2S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a2K { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a2A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a2C { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+          .a2N { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="a2H" x="30" y="26">THE TEA CLUB EVENT PLAN, APPSFLYER ON THE LEFT, FIREBASE ON THE RIGHT</text>
+
+        <g filter="url(#a2Sk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="38" width="18" height="14" rx="3" fill="#FFC400"/>
+          <rect x="230" y="38" width="18" height="14" rx="3" fill="#FF9100"/>
+          <rect x="470" y="38" width="18" height="14" rx="3" fill="#FFF7EC"/>
+
+          <rect x="30" y="84" width="270" height="24" rx="6" fill="#EAF1FE"/>
+          <rect x="30" y="114" width="270" height="24" rx="6" fill="#EAF1FE"/>
+          <rect x="30" y="144" width="270" height="24" rx="6" fill="#EAF1FE"/>
+          <rect x="30" y="174" width="270" height="24" rx="6" fill="#EAF1FE"/>
+          <rect x="30" y="204" width="270" height="24" rx="6" fill="#EAF1FE"/>
+          <rect x="30" y="234" width="270" height="24" rx="6" fill="#EAF1FE"/>
+          <rect x="30" y="264" width="270" height="24" rx="6" fill="#EAF1FE"/>
+          <rect x="30" y="294" width="270" height="24" rx="6" fill="#EAF1FE"/>
+          <rect x="30" y="324" width="270" height="24" rx="6" fill="#EAF1FE"/>
+          <rect x="30" y="354" width="270" height="24" rx="6" fill="#EAF1FE"/>
+          <rect x="30" y="384" width="270" height="24" rx="6" fill="#EAF1FE"/>
+
+          <rect x="520" y="84" width="330" height="24" rx="6" fill="#FFC400"/>
+          <rect x="520" y="114" width="330" height="24" rx="6" fill="#FFC400"/>
+          <rect x="520" y="144" width="330" height="24" rx="6" fill="#FFC400"/>
+          <rect x="520" y="174" width="330" height="24" rx="6" fill="#FF9100"/>
+          <rect x="520" y="204" width="330" height="24" rx="6" fill="#FFF7EC"/>
+          <rect x="520" y="234" width="330" height="24" rx="6" fill="#FF9100"/>
+          <rect x="520" y="264" width="330" height="24" rx="6" fill="#FF9100"/>
+          <rect x="520" y="294" width="330" height="24" rx="6" fill="#FF9100"/>
+          <rect x="520" y="324" width="330" height="24" rx="6" fill="#FF9100"/>
+          <rect x="520" y="354" width="330" height="24" rx="6" fill="#FFF7EC"/>
+          <rect x="520" y="384" width="330" height="24" rx="6" fill="#FFF7EC"/>
+
+          <path d="M302 96 L514 96" marker-end="url(#a2Ar)"/>
+          <path d="M302 126 L514 126" marker-end="url(#a2Ar)"/>
+          <path d="M302 156 L514 156" marker-end="url(#a2Ar)"/>
+          <path d="M302 186 L514 186" marker-end="url(#a2Ar)"/>
+          <path d="M302 216 L514 216" marker-end="url(#a2Ar)"/>
+          <path d="M302 246 L514 246" marker-end="url(#a2Ar)"/>
+          <path d="M302 276 L514 276" marker-end="url(#a2Ar)"/>
+          <path d="M302 306 L514 306" marker-end="url(#a2Ar)"/>
+          <path d="M302 336 L514 336" marker-end="url(#a2Ar)"/>
+          <path d="M302 366 L514 366" marker-end="url(#a2Ar)"/>
+          <path d="M302 396 L514 396" marker-end="url(#a2Ar)"/>
+        </g>
+
+        <text class="a2S" x="56" y="49">automatic: no code</text>
+        <text class="a2S" x="256" y="49">recommended: Google names it</text>
+        <text class="a2S" x="496" y="49">custom: you name it</text>
+
+        <text class="a2C" x="30" y="74">APPSFLYER EVENT (TEA CLUB PLAN)</text>
+        <text class="a2A" x="520" y="74">FIREBASE EVENT AND ITS KIND</text>
+
+        <text class="a2L" x="46" y="100">(install, first launch)</text>
+        <text class="a2L" x="46" y="130">(web companion first visit)</text>
+        <text class="a2L" x="46" y="160">(app or site engaged)</text>
+        <text class="a2L" x="46" y="190">af_complete_registration</text>
+        <text class="a2L" x="46" y="220">af_start_trial</text>
+        <text class="a2L" x="46" y="250">af_add_to_cart</text>
+        <text class="a2L" x="46" y="280">af_initiated_checkout</text>
+        <text class="a2L" x="46" y="310">af_purchase</text>
+        <text class="a2L" x="46" y="340">af_subscribe</text>
+        <text class="a2L" x="46" y="370">reorder_tapped</text>
+        <text class="a2L" x="46" y="400">brew_timer_started</text>
+
+        <text class="a2L" x="536" y="100">first_open</text>
+        <text class="a2L" x="536" y="130">first_visit</text>
+        <text class="a2L" x="536" y="160">session_start</text>
+        <text class="a2L" x="536" y="190">sign_up</text>
+        <text class="a2L" x="536" y="220">trial_start</text>
+        <text class="a2L" x="536" y="250">add_to_cart</text>
+        <text class="a2L" x="536" y="280">begin_checkout</text>
+        <text class="a2L" x="536" y="310">purchase</text>
+        <text class="a2L" x="536" y="340">purchase (subscription item)</text>
+        <text class="a2L" x="536" y="370">reorder_tapped</text>
+        <text class="a2L" x="536" y="400">brew_timer_started</text>
+
+        <text class="a2K" x="740" y="100">automatic, app</text>
+        <text class="a2K" x="740" y="130">automatic, web</text>
+        <text class="a2K" x="740" y="160">automatic</text>
+        <text class="a2K" x="740" y="190">recommended</text>
+        <text class="a2K" x="740" y="220">custom</text>
+        <text class="a2K" x="740" y="250">recommended</text>
+        <text class="a2K" x="740" y="280">recommended</text>
+        <text class="a2K" x="740" y="310">recommended</text>
+        <text class="a2K" x="740" y="340">recommended</text>
+        <text class="a2K" x="740" y="370">custom</text>
+        <text class="a2K" x="740" y="400">custom</text>
+
+        <text class="a2N" x="30" y="430">af_revenue + af_currency become value + currency; af_order_id becomes transaction_id. Plan constructed.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - three automatic events, five recommended, three custom: the kind decides who writes the event and who defined its name</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>What first_open means, word for word<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The automatically collected events page defines <code>first_open</code> as "the first time a user launches an app after installing or re-installing it". Two consequences follow, and both show up on the board slide. First, a reinstall is a new first open. Second, a download is not: "This event is not triggered when a user downloads the app onto a device, but instead when he or she first uses it." The same page sends anyone who wants downloads elsewhere: "To see raw download numbers, look in Google Play Developer Console or in iTunesConnect."</p>
+        <p>The web companion has no install, so it gets <code>first_visit</code> instead, "the first time a user visits a website or launches an Android instant app with Analytics enabled". And <code>session_start</code> fires "when a user engages the app or website". A leader's rule of thumb: <code>first_open</code> is a first launch, never a download and never a web visitor.</p>
+        <p>Recommended events earn their name by carrying prescribed parameters. Kettle's <code>purchase</code> rows carry <code>transaction_id</code>, <code>currency</code>, <code>value</code> and <code>items</code>; Google's own example comments the first one as "Transaction ID. Required for purchases and refunds." That one field is what lets the data team spot a purchase sent twice.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The limits that drop data without an error<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The event collection limits page sets the ceilings, and the sentence to remember is the one about what happens past them: "Analytics doesn't process the 26th user property nor does it process an event name with more than 40 characters." Nothing fails in the app. The data simply never arrives.</p>
+        <ul>
+          <li><strong>Distinct event names:</strong> "500 per app user" on app data streams; automatically collected and enhanced measurement events "don't count toward the limits". Web data streams have no cap on distinct names.</li>
+          <li><strong>Event name length:</strong> 40 characters.</li>
+          <li><strong>Parameters per event:</strong> "25 event parameters".</li>
+          <li><strong>User properties:</strong> the Firebase user properties page says "you can set up to 25 different user properties per project"; the limits page caps names at 24 characters and values at 36.</li>
+        </ul>
+        <p>Custom events are the ones that hit these walls, because the team chooses their names and their count. The Firebase page frames the choice plainly: "If your application has specific needs not covered by a recommended event type, you can log your own custom events." Kettle needed exactly one for a reason, not for taste: there is no recommended event for starting a trial, so <code>trial_start</code> is custom.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The event name that was one character too long.</strong> A constructed but familiar scene: a product manager asks for a custom event called something like <code>reorder_reminder_banner_tapped_after_push_open</code>. It is 46 characters. The developer ships it, DebugView shows nothing useful, and two weeks of reorder data are missing from every report before anyone counts the letters. A tracking plan with a length column would have caught it in a meeting.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers user properties and consent mode</span>
+      <h2>What a denied row still carries</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">Consent mode decides what identifiers an event carries, not whether the event exists. The consent mode page says it directly for apps: when <code>analytics_storage</code> is denied, "Events without device or user identifiers will be sent to Google Analytics for future measurement." So a denied row is not a missing row. It is a row without the device identifier the data team uses to stitch one person's events together. The drawing puts one purchase side by side, granted and denied.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two panels show the same constructed purchase row. With analytics_storage granted: event_name purchase, event_date 20260914, a user_pseudo_id, user_id KC-160014, value 14.0 and currency GBP, privacy_info.analytics_storage Yes. With analytics_storage denied: the same event name, date, user_id, value and currency, privacy_info.analytics_storage No, and no user_pseudo_id. In the constructed September, 525 rows have no user_pseudo_id and 256 of them carry a user_id.">
+        <defs>
+          <filter id="a2bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a2bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a2bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a2bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a2bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a2bC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+          .a2bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="a2bH" x="30" y="26">ONE PURCHASE, TWO CONSENT STATES: WHICH FIELDS SURVIVE A DENIAL</text>
+
+        <g filter="url(#a2bSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="400" height="214" rx="12" fill="#FFF7EC"/>
+          <rect x="450" y="44" width="400" height="214" rx="12" fill="#FFFFFF"/>
+          <rect x="462" y="150" width="376" height="24" rx="6" fill="#FFEBD1"/>
+          <rect x="462" y="174" width="376" height="24" rx="6" fill="#EAF1FE"/>
+          <rect x="462" y="222" width="376" height="24" rx="6" fill="#FFEBD1"/>
+        </g>
+
+        <text class="a2bA" x="46" y="70">ANALYTICS_STORAGE GRANTED</text>
+        <text class="a2bS" x="46" y="88">the row as the app sends it (constructed)</text>
+        <text class="a2bA" x="466" y="70">ANALYTICS_STORAGE DENIED</text>
+        <text class="a2bS" x="466" y="88">the same purchase, consent denied (constructed)</text>
+
+        <text class="a2bS" x="46" y="118">event_name</text>
+        <text class="a2bS" x="46" y="142">event_date</text>
+        <text class="a2bS" x="46" y="166">user_pseudo_id</text>
+        <text class="a2bS" x="46" y="190">user_id</text>
+        <text class="a2bS" x="46" y="214">event_params: value, currency</text>
+        <text class="a2bS" x="46" y="238">privacy_info.analytics_storage</text>
+        <text class="a2bL" x="262" y="118">purchase</text>
+        <text class="a2bL" x="262" y="142">20260914</text>
+        <text class="a2bL" x="262" y="166">a device id</text>
+        <text class="a2bL" x="262" y="190">KC-160014</text>
+        <text class="a2bL" x="262" y="214">14.0 and GBP</text>
+        <text class="a2bL" x="262" y="238">Yes</text>
+
+        <text class="a2bS" x="466" y="118">event_name</text>
+        <text class="a2bS" x="466" y="142">event_date</text>
+        <text class="a2bS" x="466" y="166">user_pseudo_id</text>
+        <text class="a2bS" x="466" y="190">user_id</text>
+        <text class="a2bS" x="466" y="214">event_params: value, currency</text>
+        <text class="a2bS" x="466" y="238">privacy_info.analytics_storage</text>
+        <text class="a2bL" x="682" y="118">purchase</text>
+        <text class="a2bL" x="682" y="142">20260914</text>
+        <text class="a2bA" x="682" y="166">(none)</text>
+        <text class="a2bC" x="682" y="190">KC-160014 (kept)</text>
+        <text class="a2bL" x="682" y="214">14.0 and GBP</text>
+        <text class="a2bA" x="682" y="238">No</text>
+
+        <text class="a2bN" x="30" y="282">Denied removes the device identifier. The event, its parameters and any user_id you set still arrive.</text>
+        <text class="a2bS" x="30" y="302">Our construction, built from the consent mode page and the export schema's privacy_info field.</text>
+        <text class="a2bS" x="30" y="318">Constructed September: 525 rows with no user_pseudo_id, 256 of them with a user_id.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - consent removes the identifier, not the purchase; a user_id set by the app still travels</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>What denied analytics_storage removes, and what it keeps<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Read the consent mode page in three sentences. What happens instead of cookies: "When visitors deny consent, instead of storing cookies, tags send pings to Google." What an app sends: "Events without device or user identifiers will be sent to Google Analytics for future measurement." And the line that surprises most leaders: "If an advertiser sets other fields, such as user_id and custom dimensions, they will be sent normally." Kettle sets <code>user_id</code> to its own customer id at sign-up, so a signed-in customer who denied analytics storage still arrives with <code>KC-160014</code> on the row. The device identifier is what goes.</p>
+        <p>In the export that identifier is <code>user_pseudo_id</code>, which the BigQuery export schema describes as "The pseudonymous id (e.g., app instance ID) for the user." The schema also carries <code>privacy_info.analytics_storage</code>, "Whether Analytics storage is enabled for the user.", with "Possible values: Yes, No, Unset". How a denied row looks in Kettle's export is our construction from those two pages; whether a given real export carries such rows is something to re-verify on your own property.</p>
+        <p>The constructed September has 525 rows with no <code>user_pseudo_id</code>, and 256 of them carry a <code>user_id</code>. That split is why a per-user number moves when consent rises, even though no purchase disappeared. The consent page adds that Google "fills the data collection gaps with" conversion and behavioural modelling; that modelling fills the reports, while the exported rows stay as they were sent.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>User properties, defaults and a withdrawal<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>User properties describe the person rather than the moment. Kettle sets two custom ones, <code>tea_club_tier</code> ("free" or "subscriber") and <code>preferred_blend</code>, and Analytics attaches them to the user's events. The ceiling is the one from Part 1: "you can set up to 25 different user properties per project", and the 26th is not processed.</p>
+        <p>The starting state differs by platform, and the two pages say so in plain words. The Firebase JavaScript reference: "By default consent types are set to "granted"." The Android consent guide: "By default, no consent mode values are set." On Android, a later choice "persists across app executions", and the update "only updates the parameters you specify". One behaviour a data team should expect in its tables: "If a user withdraws their previously given consent for Analytics or Ad storage, Google Analytics deletes all user properties, including consent for ad_personalization."</p>
+        <p>Consent mode is plumbing, not a banner: "Consent mode does not provide a consent banner or widget." Which banner the app shows, and which regions start denied, is a legal and product decision, and the data team should get a copy of it in writing.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The revenue per user that fell while revenue stood still.</strong> A constructed but familiar scene: the app adds a consent banner in a new market. Total purchases hold steady, yet revenue per user drops the next week, and the marketing lead asks what broke. Nothing broke. More rows arrived without a device identifier, so their revenue could no longer be attached to a user. Builder session 8 shows the same effect on Kettle's constructed rows: the consent-aware rung keeps every row and still moves the per-user figure.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers why Firebase and AppsFlyer counts differ, and data thresholds</span>
+      <h2>Two honest install counts</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">AppsFlyer and Firebase see the same first launch and still disagree, for reasons that are all documented: different definitions, reinstalls, test devices, rows delivered twice, and clocks in different time zones. Reports add one more: data thresholds. Attribution itself, which media source gets the credit, is taught in <a href="https://phoebefu6.github.io/learn-appsflyer-with-phoebe/">Learn AppsFlyer with Phoebe ↗</a>. Here we only take apart Firebase's side of the gap.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 318" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two bars for constructed September 2026. AppsFlyer: 859 unique installs from the deduplicated installs report in the app time zone. Firebase: 974 first_open rows as delivered, Android 481 and iOS 493. The Firebase bar splits into 859 first opens that are those installs, plus 32 reinstalls, 40 first opens from QA debug devices, 17 duplicate rows and 26 copies read again from the intraday table. 807 matched installs carry a user_pseudo_id and 52 first launches carry none. 126 rows also sit on a different UTC date than their event_date.">
+        <defs>
+          <filter id="a2cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a2cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a2cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a2cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a2cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a2cC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+          .a2cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="a2cH" x="30" y="26">THE SAME SEPTEMBER, TWO INSTALL-SHAPED NUMBERS (CONSTRUCTED)</text>
+
+        <g filter="url(#a2cSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="66" width="723.2" height="34" rx="6" fill="#8AB4F8"/>
+          <rect x="30" y="142" width="723.2" height="34" rx="6" fill="#FF9100"/>
+          <rect x="753.2" y="142" width="26.9" height="34" fill="#FFC400"/>
+          <rect x="780.1" y="142" width="33.7" height="34" fill="#FFEBD1"/>
+          <rect x="813.8" y="142" width="14.3" height="34" fill="#FFC98A"/>
+          <rect x="828.1" y="142" width="21.9" height="34" fill="#E07800"/>
+          <rect x="440" y="199" width="16" height="12" rx="2" fill="#FFC400"/>
+          <rect x="440" y="221" width="16" height="12" rx="2" fill="#FFEBD1"/>
+          <rect x="440" y="243" width="16" height="12" rx="2" fill="#FFC98A"/>
+          <rect x="440" y="265" width="16" height="12" rx="2" fill="#E07800"/>
+        </g>
+        <g fill="none" stroke="#5C5045" stroke-width="1.4" stroke-dasharray="4 4">
+          <path d="M753.2 104 L753.2 138"/>
+        </g>
+
+        <text class="a2cC" x="30" y="56">APPSFLYER · 859 UNIQUE INSTALLS (DEDUPLICATED REPORT, APP TIME ZONE)</text>
+        <text class="a2cL" x="46" y="88">859 installs; reinstalls inside the 90-day re-attribution window not counted</text>
+        <text class="a2cA" x="30" y="132">FIREBASE · 974 FIRST_OPEN ROWS AS DELIVERED (ANDROID 481, IOS 493)</text>
+        <text class="a2cA" x="768" y="132">+115 rows</text>
+        <text class="a2cL" x="46" y="164">859 first opens that are those installs</text>
+
+        <text class="a2cH" x="30" y="210">859 + 32 + 40 + 17 + 26 = 974</text>
+        <text class="a2cS" x="30" y="232">807 matched installs carry a user_pseudo_id;</text>
+        <text class="a2cS" x="30" y="248">52 first launches carry no identifier.</text>
+        <text class="a2cS" x="30" y="270">126 rows also sit on a different UTC date</text>
+        <text class="a2cS" x="30" y="286">than their event_date (time zones).</text>
+
+        <text class="a2cL" x="464" y="210">32 reinstalls: previous_first_open_count above 0</text>
+        <text class="a2cL" x="464" y="232">40 first opens from QA debug devices</text>
+        <text class="a2cL" x="464" y="254">17 duplicate rows inside one daily table</text>
+        <text class="a2cL" x="464" y="276">26 copies read again from the intraday table</text>
+
+        <text class="a2cN" x="30" y="308">Nothing here is a lost install or a bug: each term is a definition or a pipeline fact.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - 974 is 859 plus four documented reasons; the numbers are constructed for Kettle &amp; Co</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Splitting 974 into 859 and four reasons<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Start with the definitions. AppsFlyer's deduplicated installs report holds 859 unique installs for the constructed September and does not count a reinstall inside its 90-day re-attribution window. Firebase's <code>first_open</code> fires on the first launch "after installing or re-installing it", so the 32 reinstalls are first opens too; each one carries <code>previous_first_open_count</code> above 0, a parameter the automatically collected events page lists for <code>first_open</code>, and AppsFlyer's own Reinstalls report shows the same 32.</p>
+        <p>Then the pipeline. The QA team's 40 test phones each produced a first open: debug events "are included in your daily BigQuery export by default", the DebugView page warns, unless a developer traffic filter is set. 17 rows arrived twice inside one daily table. 26 more were counted again because someone read the intraday table alongside the finished daily one. 859 + 32 + 40 + 17 + 26 = 974.</p>
+        <p>Then the clock. The export schema gives <code>event_date</code> "in the registered timezone of your app" and <code>event_timestamp</code> "in microseconds, UTC". In the constructed September, 126 rows sit on a different UTC date than their <code>event_date</code>, so a day-by-day comparison drifts even when the monthly totals agree.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Data thresholds: what the page says, and what it does not<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A report can show fewer users than the data behind it. The data thresholds page explains why: thresholds "are applied to prevent anyone viewing a report or exploration from inferring the identity or sensitive information of individual users". They are not a setting: "Data thresholds are system defined. You can't adjust them." The page's practical tip is about small groups: "Expanding the date range may increase the number of users who triggered an event, enabling you to see the previously thresholded data."</p>
+        <p>The page talks about reports and explorations. Its only line on BigQuery is about a different thing: "Analytics doesn't export data from Google signals to BigQuery. You may see different event counts per user between Analytics and BigQuery." The documentation read does not say that thresholds are applied to exported rows. So when a report number and a BigQuery number for the same day differ, thresholds and Google signals are two suspects to name before anyone calls it a bug.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The board slide with two install numbers.</strong> Kettle &amp; Co, constructed: the September deck shows AppsFlyer's 859 on the marketing page and Firebase's 974 on the product page, with no footnote. The finance partner divides spend by the bigger number and reports a lower cost per install than marketing's. Two weeks of argument follow. The fix was one line under each number saying which event or report it came from, which is exactly what the build-along produces.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The counting contract</h2>
+      <span class="tag demo">★ 20 min · everyone builds</span>
+    </div>
+    <p class="lede">One page, one row per headline number. For each: the Firebase event or field that defines it, the AppsFlyer field that defines its twin, and the known reasons they differ. You fill it for Kettle &amp; Co with the constructed September first, then for your own app, writing "ask" wherever you do not know. The definitions below are ours; the point is that yours get written down.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A four row table, the counting contract for Kettle and Co. Installs: Firebase counts first_open rows on app streams, which fire on install or reinstall; AppsFlyer counts unique installs, deduplicated, in the app time zone; they differ by reinstalls, QA devices, duplicate and intraday rows. Active users: Firebase counts distinct user_pseudo_id with any event in the window; AppsFlyer has no agreed twin yet; consent rows carry no id and web users exist only in Firebase. Purchases: Firebase counts purchase rows, one per transaction_id; AppsFlyer counts af_purchase events keyed on af_order_id; renewals go server side, plus debug and repeated rows. Revenue: Firebase sums value per currency with no shipping or tax; AppsFlyer uses af_revenue and af_currency on the same purchases; GBP and JPY are never summed, and 68 iOS rows lack a value.">
+        <defs>
+          <filter id="a2dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a2dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a2dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a2dT { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a2dW { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .a2dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="a2dH" x="30" y="26">THE COUNTING CONTRACT: ONE ROW PER HEADLINE NUMBER</text>
+
+        <g filter="url(#a2dSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="40" width="820" height="238" rx="10" fill="#FFFFFF"/>
+          <rect x="30" y="40" width="820" height="30" rx="8" fill="#5C3000"/>
+          <rect x="420" y="70" width="220" height="208" fill="#EAF1FE"/>
+          <path d="M30 122 L850 122"/>
+          <path d="M30 174 L850 174"/>
+          <path d="M30 226 L850 226"/>
+          <path d="M170 40 L170 278"/>
+          <path d="M640 40 L640 278"/>
+        </g>
+
+        <text class="a2dW" x="46" y="60">NUMBER</text>
+        <text class="a2dW" x="186" y="60">FIREBASE DEFINES IT</text>
+        <text class="a2dW" x="436" y="60">APPSFLYER TWIN</text>
+        <text class="a2dW" x="656" y="60">WHY THEY DIFFER</text>
+
+        <text class="a2dL" x="46" y="100">Installs</text>
+        <text class="a2dT" x="186" y="92">first_open rows, app streams</text>
+        <text class="a2dT" x="186" y="108">fires on install or reinstall</text>
+        <text class="a2dT" x="436" y="92">unique installs report</text>
+        <text class="a2dT" x="436" y="108">deduplicated, app time zone</text>
+        <text class="a2dT" x="656" y="92">reinstalls, QA devices,</text>
+        <text class="a2dT" x="656" y="108">duplicate and intraday rows</text>
+
+        <text class="a2dL" x="46" y="152">Active users</text>
+        <text class="a2dT" x="186" y="144">distinct user_pseudo_id</text>
+        <text class="a2dT" x="186" y="160">with any event in the window</text>
+        <text class="a2dT" x="436" y="144">no twin agreed yet</text>
+        <text class="a2dT" x="436" y="160">ask before you compare</text>
+        <text class="a2dT" x="656" y="144">consent rows carry no id;</text>
+        <text class="a2dT" x="656" y="160">web users exist only here</text>
+
+        <text class="a2dL" x="46" y="204">Purchases</text>
+        <text class="a2dT" x="186" y="196">purchase rows, one per</text>
+        <text class="a2dT" x="186" y="212">transaction_id</text>
+        <text class="a2dT" x="436" y="196">af_purchase events</text>
+        <text class="a2dT" x="436" y="212">keyed on af_order_id</text>
+        <text class="a2dT" x="656" y="196">renewals go server-side;</text>
+        <text class="a2dT" x="656" y="212">debug and repeated rows</text>
+
+        <text class="a2dL" x="46" y="256">Revenue</text>
+        <text class="a2dT" x="186" y="248">sum of value, per currency</text>
+        <text class="a2dT" x="186" y="264">no shipping, no tax</text>
+        <text class="a2dT" x="436" y="248">af_revenue + af_currency</text>
+        <text class="a2dT" x="436" y="264">on the same purchases</text>
+        <text class="a2dT" x="656" y="248">GBP and JPY never summed;</text>
+        <text class="a2dT" x="656" y="264">68 iOS rows lack a value</text>
+
+        <text class="a2dN" x="30" y="300">Constructed for Kettle &amp; Co; the definitions are ours. One row per number the board reads.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the contract fits on one page: four numbers, two definitions each, and the reasons written before anyone asks</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>List the headline numbers your board actually reads.</strong> Not every metric: the four or five that appear on a slide every month. Kettle's are installs, active users, purchases and revenue.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co headline numbers (constructed)</span>Installs        monthly, by platform
+Active users    monthly
+Purchases       monthly, including subscription starts
+Revenue         monthly, reported in GBP</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the Firebase definition of each.</strong> Name the event or field, the stream, and any filter. Use the event mapping from Part 1, never a re-derived one.</p>
+        <div class="prompt-box good"><span class="label">★ Firebase column (our definitions)</span>Installs        first_open rows, Android + iOS streams (fires on install or reinstall)
+Active users    distinct user_pseudo_id with any event in the month
+Purchases       purchase rows, one per transaction_id
+Revenue         sum of value, per currency (value excludes shipping and tax)</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the AppsFlyer twin.</strong> Which report or field the marketing lead's number comes from. If there is no agreed twin, write "no twin: ask" rather than guessing.</p>
+        <div class="prompt-box good"><span class="label">★ AppsFlyer column (Tea Club plan, constructed)</span>Installs        unique installs, deduplicated installs report, app time zone
+Active users    no twin agreed: ask the marketing lead
+Purchases       af_purchase + af_subscribe events, af_order_id as the key
+Revenue         af_revenue + af_currency on those events</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the known reasons they differ.</strong> Definitions first, then pipeline, then clock. Each reason should name a field or a report, so someone can check it.</p>
+        <div class="prompt-box good"><span class="label">★ Why they differ (constructed September)</span>Installs        859 AppsFlyer vs 974 first_open rows:
+                + 32 reinstalls (previous_first_open_count above 0)
+                + 40 QA debug first opens + 17 duplicate rows + 26 intraday copies
+Active users    525 rows have no user_pseudo_id (256 carry a user_id); web users have no AppsFlyer twin
+Purchases       subscription renewals reach AppsFlyer server-to-server, never Analytics from the app
+Revenue         GBP and JPY never added together; 68 iOS purchase rows carry no currency and no value
+Every day       126 rows sit on a different UTC date than their event_date</div>
+      </div>
+      <div class="step">
+        <p><strong>Put both numbers side by side, with the line under each.</strong> As delivered and after validation. Builder session 8 produces the validated column on Kettle's constructed rows; for your own app, leave it blank until the data team has run the checks.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co September, as delivered and validated (constructed)</span>Active users    1,025 as delivered    985 validated
+Purchases       615 as delivered      476 validated
+Revenue         £8,505.11 delivered   £6,214.11 validated
+first_open      974 as delivered      891 validated (AppsFlyer: 859 installs + 32 reinstalls)</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The contract that helps nobody</span>Installs: 974 (source: Firebase)
+Installs: 859 (source: AppsFlyer)
+(no event, no field, no time zone, no reason)</div>
+
+    <div class="callout tip">
+      <p><strong>Ask "what does each one count?" before "which one is right?".</strong> Two honest tools with two definitions will never match. A number with its definition written underneath can be compared; a number without one can only be argued about.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 3</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Fill the counting contract for your own app.</strong> One row per headline number. Write "ask" where you do not know, and who you will ask.</li>
+      <li><strong>Sort your tracking plan into the three kinds.</strong> Mark each event automatic, recommended or custom. Any custom event that has a recommended twin is a candidate to rename.</li>
+      <li><strong>Find out your consent defaults.</strong> Ask the mobile developer which consent types start denied, on which platforms and in which regions, and whether the app sets <code>user_id</code>.</li>
+      <li><strong>Bring one stability question.</strong> A release your team argued about, or a crash complaint from a customer. Session 3 turns crash data into a metric.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and leader session 2 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · A customer deletes the Tea Club app, installs it again a week later and opens it. What does Firebase record?</p>
+      <button class="qopt" type="button">A · Nothing new; first_open fires only once per person, ever</button>
+      <button class="qopt" type="button">B · A first_open at the moment the app is downloaded from the store</button>
+      <button class="qopt" type="button">C · A new first_open on that first launch, because it fires after installing or re-installing</button>
+      <button class="qopt" type="button">D · A first_visit, because the user has been seen before</button>
+      <p class="qwhy"><code>first_open</code> fires "the first time a user launches an app after installing or re-installing it", and it "is not triggered when a user downloads the app onto a device". In the constructed September, 32 such reinstall first opens carry <code>previous_first_open_count</code> above 0.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · A signed-in Tea Club customer has denied analytics_storage and buys a tin. What does the purchase row lose?</p>
+      <button class="qopt" type="button">A · The device identifier; the event, its parameters and the app's user_id still arrive</button>
+      <button class="qopt" type="button">B · The whole event; denied consent means nothing is sent</button>
+      <button class="qopt" type="button">C · The value and currency, so the revenue disappears</button>
+      <button class="qopt" type="button">D · Only the user_id, while the device identifier stays</button>
+      <p class="qwhy">For apps the consent page says "Events without device or user identifiers will be sent", and that fields such as <code>user_id</code> "will be sent normally". In the constructed export, 525 rows have no <code>user_pseudo_id</code> and 256 of them still carry a <code>user_id</code>.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · AppsFlyer says 859 installs for September; Firebase shows 974 first_open rows. What should the data team ask first?</p>
+      <button class="qopt" type="button">A · Which tool has the bug, so it can be removed</button>
+      <button class="qopt" type="button">B · Whether to report the average of the two</button>
+      <button class="qopt" type="button">C · Whether data thresholds hid 115 installs from AppsFlyer</button>
+      <button class="qopt" type="button">D · What each number counts: which event or report, which devices, which time zone</button>
+      <p class="qwhy">Both are honest. The constructed gap is definitions and pipeline: 859 + 32 reinstalls + 40 QA debug first opens + 17 duplicate rows + 26 intraday copies = 974. Thresholds are a Google Analytics report rule, not an AppsFlyer one.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>first_open</code>, <code>first_visit</code>, <code>session_start</code>; no code needed; downloads counted elsewhere</span><span class="note">Automatically collected events, support.google.com/analytics/answer/9234069, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Recommended events are not sent automatically</span><span class="note">Recommended events, support.google.com/analytics/answer/9267735, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>transaction_id</code> required for purchases and refunds</span><span class="note">Recommended events (Google Analytics for developers), developers.google.com/analytics/devguides/collection/ga4/reference/events, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Custom events when no recommended event fits</span><span class="note">Log events (web), firebase.google.com/docs/analytics/web/events, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">500 events per app user, 40-character names, 25 parameters, the 26th user property</span><span class="note">Event collection limits, support.google.com/analytics/answer/9267744, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Up to 25 user properties per project</span><span class="note">Set user properties (web), firebase.google.com/docs/analytics/web/user-properties, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Denied consent: pings, events without identifiers, user_id sent normally, no banner</span><span class="note">Consent mode on websites and mobile apps, support.google.com/analytics/answer/9976101, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Android consent defaults, persistence, withdrawal deletes user properties</span><span class="note">Set up consent mode for apps, developers.google.com/tag-platform/security/guides/app-consent?platform=android, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Web consent types default to granted</span><span class="note">Firebase JavaScript API reference: analytics, firebase.google.com/docs/reference/js/analytics, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>user_pseudo_id</code>, <code>privacy_info.analytics_storage</code>, <code>event_date</code> time zone, <code>event_timestamp</code> in UTC</span><span class="note">BigQuery Export schema, support.google.com/analytics/answer/7029846, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Debug events included in the daily export by default</span><span class="note">DebugView, firebase.google.com/docs/analytics/debugview, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Data thresholds in reports; Google signals not exported to BigQuery</span><span class="note">About data thresholds, support.google.com/analytics/answer/9383630, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">How a consent-denied row looks in the export</span><span class="note">Our construction from the consent mode page and the export schema; re-verify on a real property</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co, Tea Club, its event plan, the counting contract and every count</span><span class="note">Constructed: a fictional tea brand shared with the AppsFlyer course; counts printed by the bench in builder session 8</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Leader session 2 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Three kinds</b><span>Automatic (no code), recommended (Google's name, you send it), custom (your name, your limits).</span></div>
+      <div class="cheat-item"><b>first_open</b><span>First launch after install or reinstall. Never a download, never a web visitor.</span></div>
+      <div class="cheat-item"><b>Silent limits</b><span>500 event names per app user, 40-character names, 25 parameters, 25 user properties. Past them, data is not processed.</span></div>
+      <div class="cheat-item"><b>Consent denied</b><span>The device identifier goes; the event, its parameters and any user_id stay.</span></div>
+      <div class="cheat-item"><b>Thresholds</b><span>System defined, applied to reports and explorations. Widen the date range before calling it missing data.</span></div>
+      <div class="cheat-item"><b>The first question</b><span>What does each number count? 859 + 32 + 40 + 17 + 26 = 974 (constructed).</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Stability as a metric. Crashlytics, how crash-free users and crash-free sessions are calculated, what a velocity alert fires on, and who at Kettle &amp; Co owns the alert when a release goes wrong.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Leader session 2 of 6 · learn-firebase-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a1-what-firebase-is-to-a-data-team.html">← Previous: What Firebase is to a data team</a> &nbsp;·&nbsp; <a href="a3-stability-as-a-metric.html">Next: Stability as a metric →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

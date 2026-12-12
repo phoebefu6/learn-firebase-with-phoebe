@@ -1,0 +1,41 @@
+SOURCE: https://firebase.google.com/docs/samples
+FETCHED AS: https://firebase.google.com/docs/samples.md.txt (the docs' own markdown export)
+READ: 2026-12-12
+
+> Documentation index: https://firebase.google.com/docs/llms.txt
+
+Filter by All products A/⁠B Testing AdMob Analytics Authentication Cloud Firestore Cloud Functions Cloud Messaging Cloud Storage Crashlytics Hosting Performance Monitoring Realtime Database Remote Config Test Lab Firebase AI Logic All platforms iOS+ Android Web Flutter Unity C++ Java NodeJS Python
+
+## Samples
+
+| Product | Description | _platforms | Links |
+|---|---|---|---|
+| A/⁠B Testing | Quickstart for A/⁠B Testing | iOS+ | [](https://github.com/firebase/quickstart-ios) |
+| AdMob | Quickstart for AdMob | iOS+, Android, Flutter, Unity, C++ | [](https://github.com/firebase/quickstart-ios) [](https://github.com/firebase/quickstart-android) [](https://github.com/firebase/quickstart-flutter) [](https://github.com/googleads/googleads-mobile-unity/) [](https://github.com/firebase/quickstart-cpp) |
+| Firebase AI Logic ^1^ | Quickstart for Firebase AI Logic | iOS+, Android, Web, Flutter, Unity | [](https://github.com/firebase/quickstart-ios) [](https://github.com/firebase/quickstart-android) [](https://github.com/firebase/quickstart-js) [](https://github.com/firebase/quickstart-flutter) [](https://github.com/firebase/quickstart-unity) |
+| Analytics | Quickstart for Analytics | iOS+, Android, Flutter, Unity, C++ | [](https://github.com/firebase/quickstart-ios) [](https://github.com/firebase/quickstart-android) [](https://github.com/firebase/quickstart-flutter) [](https://github.com/googleads/googleads-mobile-unity/) [](https://github.com/firebase/quickstart-cpp) |
+| Authentication | Quickstart for Authentication | iOS+, Android, Web, Flutter, Unity, C++ | [](https://github.com/firebase/quickstart-ios) [](https://github.com/firebase/quickstart-android) [](https://github.com/firebase/quickstart-js) [](https://github.com/firebase/quickstart-flutter) [](https://github.com/firebase/quickstart-unity) [](https://github.com/firebase/quickstart-cpp) |
+| Cloud Firestore | Quickstart for Cloud Firestore | iOS+, Android, Web, Flutter, Unity | [](https://github.com/firebase/quickstart-ios) [](https://github.com/firebase/quickstart-android) [](https://github.com/firebase/quickstart-js) [](https://github.com/firebase/quickstart-flutter) [](https://github.com/firebase/quickstart-unity) |
+| Cloud Functions | Quickstarts for Cloud Functions | Web, Flutter | [](https://github.com/firebase/functions-samples/tree/main) [](https://github.com/firebase/quickstart-flutter) |
+| Cloud Messaging | Quickstart for Cloud Messaging | iOS+, Android, Web, Flutter, Unity, C++ | [](https://github.com/firebase/quickstart-ios) [](https://github.com/firebase/quickstart-android) [](https://github.com/firebase/quickstart-js) [](https://github.com/firebase/quickstart-flutter) [](https://github.com/firebase/quickstart-unity) [](https://github.com/firebase/quickstart-cpp) [](https://github.com/firebase/quickstart-python) |
+| Cloud Storage | Quickstart for Cloud Storage | iOS+, Android, Web, Flutter, Unity, C++ | [](https://github.com/firebase/quickstart-ios) [](https://github.com/firebase/quickstart-android) [](https://github.com/firebase/quickstart-js) [](https://github.com/firebase/quickstart-flutter) [](https://github.com/firebase/quickstart-unity) [](https://github.com/firebase/quickstart-cpp) |
+| Crashlytics | Quickstart for Crashlytics | iOS+, Android, Flutter, Unity | [](https://github.com/firebase/quickstart-ios) [](https://github.com/firebase/quickstart-android) [](https://github.com/firebase/quickstart-flutter) [](https://github.com/firebase/quickstart-unity) |
+| Performance Monitoring | Quickstart for Performance Monitoring | iOS+, Android, Flutter | [](https://github.com/firebase/quickstart-ios) [](https://github.com/firebase/quickstart-android) [](https://github.com/firebase/quickstart-flutter) |
+| Realtime Database | Quickstart for Realtime Database | iOS+, Android, Web, Unity, C++, Java, NodeJS | [](https://github.com/firebase/quickstart-ios) [](https://github.com/firebase/quickstart-android) [](https://github.com/firebase/quickstart-js) [](https://github.com/firebase/quickstart-unity) [](https://github.com/firebase/quickstart-cpp) [](https://github.com/firebase/quickstart-java) [](https://github.com/firebase/quickstart-nodejs) |
+| Remote Config | Quickstart for Remote Config | iOS+, Android, Web, Flutter, Unity, C++, Java, NodeJS, Python | [](https://github.com/firebase/quickstart-ios) [](https://github.com/firebase/quickstart-android) [](https://github.com/firebase/quickstart-js) [](https://github.com/firebase/quickstart-flutter) [](https://github.com/firebase/quickstart-unity) [](https://github.com/firebase/quickstart-cpp) [](https://github.com/firebase/quickstart-java) [](https://github.com/firebase/quickstart-nodejs) [](https://github.com/firebase/quickstart-python) |
+
+^**1** *Firebase AI Logic was formerly called
+"Vertex AI in Firebase".*^
+
+## Multi-product samples
+
+| Title | _features | Description | _platforms | Links |
+|---|---|---|---|---|
+| **MechaHamster: Level Up with Firebase Edition** Analytics, Remote Config, Crashlytics | Analytics, Remote Config, Crashlytics | This version of MechaHamster doesn't yet have Firebase integrated so that you can learn how to add Firebase features to it yourself. | Unity | [](https://github.com/firebase/level-up-with-firebase) |
+
+## Codelabs
+
+| Title | _features | Description | _platforms | Links |
+|---|---|---|---|---|
+| **FriendlyChat** Analytics, Realtime Database, Authentication, Hosting, Cloud Storage, AdMob, Crashlytics, Cloud Messaging, Cloud Functions, Performance Monitoring | Analytics, Realtime Database, Authentication, Hosting, Cloud Storage, AdMob, Crashlytics, Cloud Messaging, Cloud Functions, Performance Monitoring | Learn how to use Firebase through building a chat app. Browse the source on [GitHub](https://github.com/firebase/friendlychat). | iOS+, Android, Web | [](https://codelabs.developers.google.com/codelabs/firebase-ios-swift/) [](https://codelabs.developers.google.com/codelabs/firebase-android/) [](https://codelabs.developers.google.com/codelabs/firebase-web/) [](https://codelabs.developers.google.com/codelabs/firebase-cloud-functions/) |
+| **FriendlyEats** Cloud Firestore | Cloud Firestore | Learn how to use Cloud Firestore through building a restaurant recommendations app. Browse the source on [GitHub](https://github.com/firebase/?q=friendlyeats). | iOS+, Android, Web | [](https://codelabs.developers.google.com/codelabs/firestore-ios/) [](https://codelabs.developers.google.com/codelabs/firestore-android/) [](https://codelabs.developers.google.com/codelabs/firestore-web/) |

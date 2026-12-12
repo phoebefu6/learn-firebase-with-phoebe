@@ -1,0 +1,96 @@
+SOURCE: https://firebase.google.com/docs/crashlytics
+FETCHED AS: https://firebase.google.com/docs/crashlytics.md.txt (the docs' own markdown export)
+READ: 2026-12-12
+
+> Documentation index: https://firebase.google.com/docs/crashlytics/llms.txt
+
+# Firebase Crashlytics
+
+Get clear, actionable insight into app issues with this powerful crash reporting solution for Apple, Android, Web, Flutter, and Unity.
+[Video](https://www.youtube.com/watch?v=k_mdNRZzd30)
+
+Firebase Crashlytics is a lightweight, realtime crash reporter that helps
+you track, prioritize, and fix stability issues that erode your app quality.
+Crashlytics saves you troubleshooting time by intelligently grouping crashes
+and highlighting the circumstances that lead up to them.
+
+Find out if a particular crash is impacting a lot of users. Get alerts when an
+issue suddenly increases in severity. Figure out which lines of code are causing
+crashes.
+
+<br />
+
+<br />
+
+Ready to get started? Choose your platform:
+
+[iOS+](https://firebase.google.com/docs/crashlytics/ios/get-started.md.txt)
+[Android](https://firebase.google.com/docs/crashlytics/android/get-started.md.txt)
+[Android NDK](https://firebase.google.com/docs/crashlytics/android/get-started-ndk.md.txt)
+[Web](https://firebase.google.com/docs/crashlytics/web/get-started.md.txt)
+[Flutter](https://firebase.google.com/docs/crashlytics/flutter/get-started.md.txt)
+[Unity](https://firebase.google.com/docs/crashlytics/unity/get-started.md.txt)
+
+## Key capabilities
+
+|---|---|
+| Curated crash reports | Crashlytics synthesizes an avalanche of crashes into a manageable list of issues, provides contextual information, and highlights the severity and prevalence of crashes so you can pinpoint the root cause faster. |
+| Cures for the common crash | Crashlytics offers Crash Insights, helpful tips that highlight common stability problems and provide resources that make them easier to troubleshoot, triage, and resolve. |
+| Integrated with Google Analytics | Crashlytics can capture your app's errors as `app_exception` events in Analytics. The events simplify debugging by giving you access a list of other events leading up to each crash, and provide audience insights by letting you pull Analytics reports for users with crashes. |
+| Realtime and custom alerts | Get realtime alerts for new issues, regressed issues, and growing issues that might require immediate attention. You can also [set up custom alerts to custom notification channels](https://firebase.google.com/docs/crashlytics/alerts-advanced.md.txt). |
+
+## Implementation path
+
+|---|---|---|
+|   | Connect your app | Start by adding Firebase to your app using the [Firebase console](https://console.firebase.google.com/). |
+|   | Integrate the SDK | Add the Crashlytics SDK using Swift Package Manager, Gradle, npm, or Pub. Crashlytics automatically starts collecting reports. |
+|   | Check reports in the [Firebase console](https://console.firebase.google.com/project/_/crashlytics) | Visit the [Firebase console](https://console.firebase.google.com/project/_/crashlytics) to track, prioritize, and fix issues in your app. |
+|   | Export your data for advanced analysis and features | [Export your data to BigQuery or Cloud Logging](https://firebase.google.com/docs/crashlytics/export-data-to-cloud.md.txt) to query your data, build custom dashboards, and set up custom alerts. |
+
+## How does Crashlytics analyze your crashes for easier debugging?
+
+To provide metrics and reports about your app, Crashlytics collects and
+analyzes crashes, non-fatal exceptions, and other event types from your app. We
+use the mapping information for your app's build to create human-readable crash
+reports to help you understand the events (for example, we use the
+[debug symbol (dSYM) files](https://developer.apple.com/documentation/xcode/building-your-app-to-include-debugging-information)
+for Apple platform apps).
+
+When Crashlytics receives events, it uses an analysis engine to group
+related events into ***issues*** . The analysis engine looks at the frames in
+the stack trace, exception message, error code, and other platform or
+error type characteristics to group events into issues. In an issue, all events
+have a common point of failure. As more incoming events match to an issue, the
+issue rises towards the top of your app's **Issues** table in the
+Crashlytics dashboard. This grouping and ranking helps you identify
+and fix the most impactful problems faster.
+
+Yet even within this group of events, the stack traces leading to the
+point-of-failure might be different. And a different stack trace could mean a
+different root cause. To represent this possible difference within an issue,
+Crashlytics creates ***variants*** within issues --- each variant is a
+sub-group of events in an issue that have the same failure point *and* a
+similar stack trace. With variants, you can debug the most common stack traces
+within an issue and determine if different root causes are leading to the
+failure.
+
+## Next steps
+
+- [Get started with Firebase Crashlytics](https://firebase.google.com/docs/crashlytics/get-started.md.txt)
+  --- Learn how to add Firebase Crashlytics to an Apple, Android,
+  Web, Flutter, or Unity project.
+
+-
+  [Customize your crash report setup](https://firebase.google.com/docs/crashlytics/customize-crash-reports.md.txt)
+  by adding opt-in reporting, logs, keys, and tracking of non-fatal errors.
+
+- *(Android or Android-targeted apps only)*
+
+  [Integrate with Google Play](https://firebase.google.com/docs/crashlytics/integrate-with-google-play.md.txt) so that
+  you can filter your Android app's crash reports by Google Play track directly in the
+  Crashlytics dashboard. This allows you to better focus your dashboard on specific builds.
+
+-
+  [Export your data to BigQuery or Cloud Logging](https://firebase.google.com/docs/crashlytics/export-data-to-cloud.md.txt)
+  for advanced analysis and features, like
+  querying your data, building custom dashboards, and setting up custom alerts.

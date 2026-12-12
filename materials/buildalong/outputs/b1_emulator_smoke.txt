@@ -1,0 +1,18 @@
+# Run 2026-12-12 on macOS: firebase-tools 15.39.0, firebase JS SDK 13.5.0, @firebase/rules-unit-testing 6.0.0, Node v22.6.0, OpenJDK 21.0.13.1; project demo-teaclub (no real project)
+# A: firebase.json WITH firestore.rules (materials/buildalong/firebase.json) -> the catalogue write is denied (no rule matches)
+✔  firestore: Firestore Emulator was started in standard edition.
+i  Running script: node b1_smoke.mjs
+[2026-12-12T10:14:25.477Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x86178ae5 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+[FirebaseError: 7 PERMISSION_DENIED: No matching allow statements] {
+⚠  Script exited unsuccessfully (code 1)
+Error: Script "node b1_smoke.mjs" exited with code 1
+
+# B: firebase.json with NO rules file (materials/buildalong/firebase.norules.json)
+⬢  emulators: firebase-tools will drop support for Java version < 25 soon in firebase-tools@16. Please install a JDK at version 25 or above to get a compatible runtime.
+⚠  firestore: Did not find a Cloud Firestore rules file specified in a firebase.json config file.
+⚠  firestore: The emulator will default to allowing all reads and writes. Learn more about this option: https://firebase.google.com/docs/emulator-suite/install_and_configure#security_rules_configuration.
+✔  firestore: Firestore Emulator was started in standard edition.
+i  Running script: node b1_smoke.mjs
+read back from the emulator: {"name":"Assam Breakfast tin","priceGBP":8.5,"priceJPY":1800}
+✔  Script exited successfully (code 0)
+⚠  emulators: firebase-tools will drop support for Java version < 25 soon in firebase-tools@16. Please install a JDK at version 25 or above to get a compatible runtime.

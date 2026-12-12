@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Leader session 5 of 6. What Firebase AI Logic is, the two Gemini API providers and which plan each needs, the guards in front of the model (App Check, per-user rate limit, Remote Config model name, kill switch, safety settings), how the bill and AI monitoring work, and ten questions a leader asks before an AI feature launches.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Putting AI in the app - learn firebase with phoebe">
+<meta property="og:description" content="Leader session 5 of 6. One AI feature, one proxy, two providers, five gates and a bill. The questions a leader asks before Gemini goes live in an app.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/courses/a5-putting-ai-in-the-app.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Putting AI in the app - learn firebase with phoebe">
+<meta name="twitter:description" content="Leader session 5 of 6. Firebase AI Logic, App Check, per-user limits, cost, monitoring and the AI launch checklist.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Leader session 5 · Putting AI in the app - learn firebase with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-firebase-with-phoebe</a> / Leader session 5 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Firebase with Phoebe · Leader track · Session 5 of 6</div>
+    <h1>Putting <span class="accent">AI</span> in the app</h1>
+    <p class="sub">An AI feature in a mobile or web app is a direct line from a stranger's phone to a model you pay for. Firebase AI Logic is the piece that sits on that line. Tonight we draw the route a request takes, the five gates it should pass before it reaches Gemini, who pays for what on each plan, and what the monitoring quietly keeps. You leave with the ten questions a leader asks before the feature ships.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Hands-on</span>
+      <span class="chip audience">Data, product and engineering leaders</span>
+      <span class="chip audience">No code, no account</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-20 · The route, the gates, the bill</span>
+      <span class="a3" style="flex:5">20-40 · Build-along: the AI launch checklist</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co, the constructed tea brand from the earlier sessions, wants a small AI feature in the Tea Club web companion. They call it Brew Buddy. A customer types a taste note, say "smoky, not bitter, for mornings", and gets back one blend from Kettle's catalogue, a brew time and a one-line reason. The mobile developer has a working prototype after a day. The marketing lead wants it live for the autumn range. The finance partner asks one question: "What stops this costing us a fortune?" Tonight is about answering that question, and the four next to it, before anyone presses publish.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> An AI launch checklist: ten questions a leader asks before an AI feature reaches real users, each answered for Kettle's constructed Brew Buddy with the documentation line behind the answer and one named owner. Plus one sentence for the launch meeting: the model is the easy part; the route, the gates and the bill are what we sign off.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers what Firebase AI Logic is and its two API providers</span>
+      <h2>One proxy, two providers</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">The overview page describes the product in one line: Firebase AI Logic "provides client SDKs, a proxy service, and other features" so an app can call Google's generative models directly. The app talks to the proxy; the proxy talks to one of two Gemini API providers; the provider runs the model. Which provider you pick decides which pricing plan the whole project needs.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The Tea Club web companion sends the Brew Buddy taste note, with an App Check token attached, to the Firebase AI Logic proxy. The proxy checks the token and the per-user limit and keeps the Gemini key out of the app. It forwards to one of two providers: the Gemini Developer API, available on Spark and Blaze, which Kettle uses, or the Agent Platform Gemini API, formerly Vertex AI, which always needs Blaze. The provider runs the Gemini model whose name comes from Remote Config.">
+        <defs>
+          <filter id="a5Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a5Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a5H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a5L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a5S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a5A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a5N { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a5C { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+        </style>
+
+        <text class="a5H" x="30" y="26">THE ROUTE A BREW BUDDY REQUEST TAKES</text>
+
+        <g filter="url(#a5Sk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="70" width="170" height="150" rx="12" fill="#FFEBD1"/>
+          <rect x="260" y="70" width="200" height="150" rx="12" fill="#FF9100"/>
+          <rect x="520" y="50" width="210" height="84" rx="12" fill="#FFF7EC"/>
+          <rect x="520" y="158" width="210" height="84" rx="12" fill="#EAF1FE"/>
+          <rect x="770" y="96" width="90" height="116" rx="12" fill="#FFC400"/>
+          <path d="M200 150 L254 150" marker-end="url(#a5Ar)"/>
+          <path d="M460 120 L514 96" marker-end="url(#a5Ar)"/>
+          <path d="M730 96 L764 130" marker-end="url(#a5Ar)"/>
+          <path d="M730 204 L764 180" marker-end="url(#a5Ar)"/>
+        </g>
+        <g fill="none" stroke="#5C5045" stroke-width="1.6" stroke-dasharray="5 5" stroke-linecap="round">
+          <path d="M460 170 L514 196"/>
+        </g>
+
+        <text class="a5A" x="46" y="96">TEA CLUB WEB</text>
+        <text class="a5L" x="46" y="118">Brew Buddy box</text>
+        <text class="a5S" x="46" y="140">taste note typed</text>
+        <text class="a5S" x="46" y="156">by the customer</text>
+        <text class="a5S" x="46" y="180">App Check token</text>
+        <text class="a5S" x="46" y="196">rides on the request</text>
+
+        <text class="a5A" x="276" y="96">AI LOGIC PROXY</text>
+        <text class="a5L" x="276" y="118">the Firebase gateway</text>
+        <text class="a5L" x="276" y="142">checks App Check token</text>
+        <text class="a5L" x="276" y="164">applies per-user limit</text>
+        <text class="a5L" x="276" y="186">no Gemini key in the app</text>
+
+        <text class="a5A" x="536" y="76">GEMINI DEVELOPER API</text>
+        <text class="a5L" x="536" y="98">Spark and Blaze</text>
+        <text class="a5S" x="536" y="118">Kettle's route (constructed)</text>
+
+        <text class="a5C" x="536" y="184">AGENT PLATFORM GEMINI API</text>
+        <text class="a5L" x="536" y="206">always Blaze</text>
+        <text class="a5S" x="536" y="226">formerly Vertex AI</text>
+
+        <text class="a5A" x="782" y="122">GEMINI</text>
+        <text class="a5L" x="782" y="142">model</text>
+        <text class="a5S" x="782" y="164">name read</text>
+        <text class="a5S" x="782" y="180">from Remote</text>
+        <text class="a5S" x="782" y="196">Config</text>
+
+        <text class="a5N" x="30" y="286">Kettle uses the Gemini Developer API, the provider the FAQ lists as available on Spark as well as Blaze.</text>
+        <text class="a5N" x="30" y="308">The dashed path is the Agent Platform route: same proxy, but the project must be on Blaze.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the app never talks to Gemini directly; the proxy sits in between, and the provider decides the plan</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Two providers, and the one line that decides the plan<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The overview says it plainly: "We support both the Gemini Developer API and Agent Platform Gemini API (formerly Vertex AI)". The FAQ's comparison table then puts the plan difference in one row. The Gemini Developer API is "Available on both the no-cost Spark pricing plan and the pay-as-you-go Blaze pricing plan". The Agent Platform Gemini API "Always requires the pay-as-you-go Blaze pricing plan" when used with Firebase AI Logic.</p>
+        <p>Kettle's constructed choice is the Gemini Developer API, so a prototype runs on a free Spark project and the builder track can rebuild it in builder session 5. The proxy matters to a leader for one reason: the overview says it "acts as a gateway between the client and your chosen Gemini API provider", and the FAQ says you should not add a Gemini API key into your app's codebase. If someone shows you a prototype with a model key pasted into the web page, that prototype is not the Firebase route.</p>
+        <p>Names here move fast. The product was "Vertex AI in Firebase" until it was renamed Firebase AI Logic, and in mid-2026 the Vertex AI provider became the Agent Platform Gemini API. Treat every name on this page as read on 12 December 2026, and re-verify before you quote it in a deck.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The Blaze side effect nobody mentions<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The plan is a property of the whole project, as session 1 showed. The FAQ adds the consequence for AI: if your project is on Blaze, "be aware that all calls to the Gemini Developer API are pay-as-you-go." So the same Brew Buddy code costs nothing on a Spark sandbox and starts billing the day someone links a billing account for an unrelated reason. The free tier is not a feature of the provider alone; it is a feature of the provider plus a project with no billing account.</p>
+        <p>The models page also marks each model. As read on 12 December 2026, <code>gemini-3.5-flash-lite</code>, <code>gemini-3.8-flash</code> and <code>gemini-4-hydrogen</code> are marked billing not required; <code>gemini-4-neon</code> and <code>gemini-4-carbon</code> are marked billing required. Re-verify: model names and flags are the fastest-moving part of the product.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The prototype with a key in it.</strong> A constructed but familiar scene: a hackathon team ships an AI helper by calling a model API straight from the browser with a key in the JavaScript. It works, the demo goes well, and the key is readable by anyone who opens developer tools. The fix is not a cleverer hiding place. It is a route where the key never reaches the client at all, which is what the proxy is for.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers App Check, the per-user rate limit, Remote Config and safety settings</span>
+      <h2>Five gates before Gemini</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">A request from Brew Buddy should pass five gates before the model answers. Two live in the app and are controlled from Remote Config. Two sit at Firebase AI Logic. One is applied by the provider. Each gate has a different owner and fails in a different way, which is why a leader asks about each one by name.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One Brew Buddy request passes five gates from left to right. Gate 1, the kill switch brew_buddy_enabled in Remote Config, hides the box when false. Gate 2, the model name ai_model_name, default gemini-3.5-flash-lite as read 12 December 2026; a retired name returns a 404. Gate 3, App Check: debug provider locally, reCAPTCHA Enterprise in production; a request without a valid token is rejected. Gate 4, the per-user rate limit, default 100 requests per minute per user; over it, a 429 error. Gate 5, safety settings on prompt and response; harm categories not set are OFF; a blocked response ends with SAFETY. If all five pass, Gemini answers with a blend, a brew time and a one-line why.">
+        <defs>
+          <filter id="a5bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a5bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a5bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a5bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a5bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a5bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a5bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a5bC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+        </style>
+
+        <text class="a5bH" x="30" y="26">ONE REQUEST, FIVE GATES, FIVE DIFFERENT WAYS TO SAY NO</text>
+        <text class="a5bS" x="30" y="48">request: "smoky, not bitter, for mornings"</text>
+
+        <g filter="url(#a5bSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M300 56 L852 56" marker-end="url(#a5bAr)"/>
+          <rect x="30" y="72" width="156" height="150" rx="12" fill="#FFEBD1"/>
+          <rect x="199" y="72" width="156" height="150" rx="12" fill="#FFEBD1"/>
+          <rect x="368" y="72" width="156" height="150" rx="12" fill="#FF9100"/>
+          <rect x="537" y="72" width="156" height="150" rx="12" fill="#FF9100"/>
+          <rect x="706" y="72" width="156" height="150" rx="12" fill="#EAF1FE"/>
+          <rect x="30" y="252" width="156" height="44" rx="10" fill="#FFFFFF"/>
+          <rect x="199" y="252" width="156" height="44" rx="10" fill="#FFFFFF"/>
+          <rect x="368" y="252" width="156" height="44" rx="10" fill="#FFFFFF"/>
+          <rect x="537" y="252" width="156" height="44" rx="10" fill="#FFFFFF"/>
+          <rect x="706" y="252" width="156" height="44" rx="10" fill="#FFFFFF"/>
+          <rect x="30" y="316" width="820" height="40" rx="10" fill="#FFC400"/>
+          <path d="M862 150 L872 150 L872 336 L858 336" marker-end="url(#a5bAr)"/>
+        </g>
+        <g fill="none" stroke="#5C5045" stroke-width="1.6" stroke-dasharray="4 4" stroke-linecap="round">
+          <path d="M108 222 L108 250"/>
+          <path d="M277 222 L277 250"/>
+          <path d="M446 222 L446 250"/>
+          <path d="M615 222 L615 250"/>
+          <path d="M784 222 L784 250"/>
+        </g>
+
+        <text class="a5bA" x="42" y="96">1 · KILL SWITCH</text>
+        <text class="a5bC" x="42" y="114">in the app</text>
+        <text class="a5bL" x="42" y="140">brew_buddy_</text>
+        <text class="a5bL" x="42" y="156">enabled</text>
+        <text class="a5bS" x="42" y="180">Remote Config flag</text>
+        <text class="a5bS" x="42" y="196">default false</text>
+
+        <text class="a5bA" x="211" y="96">2 · MODEL NAME</text>
+        <text class="a5bC" x="211" y="114">in the app</text>
+        <text class="a5bL" x="211" y="140">ai_model_name</text>
+        <text class="a5bS" x="211" y="164">gemini-3.5-flash-lite</text>
+        <text class="a5bS" x="211" y="180">as read 12 Dec 2026,</text>
+        <text class="a5bS" x="211" y="196">re-verify</text>
+
+        <text class="a5bA" x="380" y="96">3 · APP CHECK</text>
+        <text class="a5bA" x="380" y="114">at AI Logic</text>
+        <text class="a5bL" x="380" y="140">token verified</text>
+        <text class="a5bS" x="380" y="164" style="fill:#22180E">debug provider: local</text>
+        <text class="a5bS" x="380" y="180" style="fill:#22180E">reCAPTCHA Enterprise</text>
+        <text class="a5bS" x="380" y="196" style="fill:#22180E">in production</text>
+
+        <text class="a5bA" x="549" y="96">4 · RATE LIMIT</text>
+        <text class="a5bA" x="549" y="114">at AI Logic</text>
+        <text class="a5bL" x="549" y="140">per user, RPM</text>
+        <text class="a5bS" x="549" y="164" style="fill:#22180E">default 100 RPM</text>
+        <text class="a5bS" x="549" y="180" style="fill:#22180E">one value for all</text>
+        <text class="a5bS" x="549" y="196" style="fill:#22180E">users; lower it</text>
+
+        <text class="a5bA" x="718" y="96">5 · SAFETY</text>
+        <text class="a5bC" x="718" y="114">at the provider</text>
+        <text class="a5bL" x="718" y="140">harm filters</text>
+        <text class="a5bS" x="718" y="164">prompt and response</text>
+        <text class="a5bS" x="718" y="180">categories not set</text>
+        <text class="a5bS" x="718" y="196">are OFF</text>
+
+        <text class="a5bS" x="42" y="278">box not shown</text>
+        <text class="a5bS" x="211" y="278">retired name: 404</text>
+        <text class="a5bS" x="380" y="278">no token: rejected</text>
+        <text class="a5bS" x="549" y="278">over the limit: 429</text>
+        <text class="a5bS" x="718" y="278">finishReason SAFETY</text>
+
+        <text class="a5bL" x="46" y="341">ALL FIVE PASS: Gemini answers with a blend name, a brew time and a one-line why</text>
+
+        <text class="a5bN" x="30" y="382">Gate order is our reading. Defaults are as read on 12 December 2026; the two parameter names are constructed.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - each gate has its own owner and its own failure; a launch review asks about all five</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>App Check: is this really our app calling?<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The App Check page states the job: "App Check helps protect your app backends from abuse by preventing unauthorized clients from accessing your backend resources." Devices attest that requests come from your authentic app, an authentic untampered device, or both. It does not decide whether a real customer is asking too often; that is gate 4.</p>
+        <p>For AI Logic this stopped being optional. The production checklist says: "On November 2, 2026, Firebase automatically enforced Firebase App Check for Firebase AI Logic in all projects". A project may temporarily unenforce it for old app versions, but the App Check page warns that on "January 21, 2027, Firebase will automatically re-enforce App Check and it can't be unenforced." Locally the mobile developer uses the debug provider and keeps the debug token private; on the web in production the provider is reCAPTCHA Enterprise. A stronger option, replay protection, only allows a request that carries a "newly-minted limited-use token", at some cost in latency.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The per-user rate limit, and who can change it<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The quotas page gives the number: "The default rate limit is 100 RPM per user." It also calls that "set quite high by default (100 RPM)" and recommends adjusting it to your app's real needs. Two details matter for a leader. It is one value for everyone: "there isn't a way to set the rate limit for a specific user or specific group of users". And it applies to the whole project, every app and IP address that uses it.</p>
+        <p>Changing it happens in the Google Cloud console, not the Firebase console: open the Firebase AI Logic API page, click <strong>Manage</strong>, open the <strong>Quotas &amp; System Limits</strong> tab, filter to the generate content requests quota, and choose <strong>Edit quota</strong>. The person doing it needs the <code>serviceusage.quotas.update</code> permission, which the page says is "included by default in the Owner and Editor role". So the question is not "is there a limit?" but "who has Editor, and has anyone lowered it?"</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Model name and kill switch live in Remote Config<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The Remote Config solution page is direct: "We strongly recommend implementing Remote Config for remotely changing the model name in your app." The production checklist adds the reason: use stable models only, and "Do not use a preview or experimental version or a -latest alias." Models retire, and a request using a retired model name returns a 404 error. As read on 12 December 2026, the models page shows requests to <code>gemini-2.5-flash</code> on the Gemini Developer API being routed to <code>gemini-3.5-flash-lite</code> from 1 December 2026. An app with the name hard-coded needs a release to follow; an app reading <code>ai_model_name</code> needs a console change.</p>
+        <p>Kettle's constructed setup uses two Remote Config parameters for Brew Buddy: <code>ai_model_name</code> (default <code>gemini-3.5-flash-lite</code>, re-verify) and <code>brew_buddy_enabled</code> (default false), the kill switch. The solution page lists feature flags "to quickly expose or hide generative AI features" among its use cases. Remote Config itself is session 4's subject.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Safety settings: what is on unless you say otherwise<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The safety page describes two layers. Built-in core protections are always active and "can't be modified or disabled". On top sit configurable filters across harm categories (harassment, hate speech, sexually explicit content, dangerous content), each with a threshold from most restrictive to off. The default surprises people: "configurable safety filters for harm categories that aren't specified in your app are OFF". The same page also says the defaults and built-in protections cover most use cases, and recommends explicit settings mainly for sensitive audiences or strict compliance needs.</p>
+        <p>For Brew Buddy, the leader's question is simple: did we decide, or did we inherit the default? Either answer can be right. Only one is a decision.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The model that disappeared on a Tuesday.</strong> A constructed but familiar scene: an AI feature ships with the model name typed into the code. Months later the provider retires that model. Every request starts failing, the mobile store review for the fix takes days, and the feature is dark for a week. The team that kept the name in remote configuration changes one value and is back in minutes. The difference was decided at launch, not at the outage.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers pricing per provider, AI monitoring, the production checklist and data governance</span>
+      <h2>Who pays, and who is watching</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The pricing page opens with a sentence finance partners like: "Using Firebase AI Logic is free-of-charge." The next sentence is the one that matters: the cost of Gemini usage, and whether the project needs Blaze, depend on the provider you choose and the features you use. The bill comes from the provider. The record of what customers typed comes from monitoring.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two panels. Spark, the Gemini Developer API free tier: no billing account linked, only models marked billing not required, AI monitoring free of charge. Blaze, the paid tiers: billing account linked, all Gemini Developer API calls pay-as-you-go, monitoring billed through Google Cloud Observability products, budget alerts and spend caps recommended, welcome credits do not cover Gemini Developer API costs. Below, AI monitoring keeps request counts, latency, token usage and error rates, and the actual prompts and responses, including any personal information, in Cloud Logging for 30 days by default.">
+        <defs>
+          <filter id="a5cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a5cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a5cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a5cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a5cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a5cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a5cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="a5cH" x="30" y="26">THE SAME FEATURE ON TWO PLANS, AND WHAT THE MONITORING KEEPS</text>
+
+        <g filter="url(#a5cSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="46" width="400" height="176" rx="12" fill="#FFEBD1"/>
+          <rect x="450" y="46" width="400" height="176" rx="12" fill="#FFFFFF"/>
+          <rect x="30" y="246" width="820" height="76" rx="12" fill="#FFF7EC"/>
+          <path d="M430 134 L444 134" marker-end="url(#a5cAr)"/>
+          <path d="M240 222 L240 240" marker-end="url(#a5cAr)"/>
+          <path d="M660 222 L660 240" marker-end="url(#a5cAr)"/>
+        </g>
+
+        <text class="a5cA" x="48" y="72">SPARK · GEMINI DEVELOPER API FREE TIER</text>
+        <text class="a5cL" x="48" y="96">no Cloud Billing account linked</text>
+        <text class="a5cL" x="48" y="118">only models marked billing not required</text>
+        <text class="a5cL" x="48" y="140">AI monitoring: free of charge</text>
+        <text class="a5cS" x="48" y="166">free-tier rate numbers: not stated on the page read</text>
+        <text class="a5cS" x="48" y="184">(it links out to the Gemini API pricing docs)</text>
+        <text class="a5cS" x="48" y="206">where Kettle's Brew Buddy prototype runs (constructed)</text>
+
+        <text class="a5cA" x="468" y="72">BLAZE · DEVELOPER API PAID TIERS</text>
+        <text class="a5cL" x="468" y="96">Cloud Billing account linked</text>
+        <text class="a5cL" x="468" y="118">all Developer API calls pay-as-you-go</text>
+        <text class="a5cL" x="468" y="140">monitoring billed via Observability</text>
+        <text class="a5cL" x="468" y="162">set budget alerts and spend caps</text>
+        <text class="a5cS" x="468" y="184">prepayment usually required</text>
+        <text class="a5cS" x="468" y="206">welcome credits do not cover Developer API costs</text>
+
+        <text class="a5cA" x="48" y="270">WHAT AI MONITORING KEEPS</text>
+        <text class="a5cL" x="48" y="292">request counts, latency, token usage, error rates</text>
+        <text class="a5cS" x="48" y="310">and the actual prompts and responses, personal information included, in Cloud Logging (30 days by default)</text>
+
+        <text class="a5cN" x="30" y="346">AI Logic itself is free of charge. The bill follows the provider, the plan and the model you pick.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the plan sets who pays; monitoring decides what customer text the company keeps</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>How the bill is built, per provider<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>On the Gemini Developer API, the free tier is literally a project without billing: "To use this "free tier", you do not link your project to a Cloud Billing account." The paid tiers start when you link one, at which point the project is on Blaze, most projects must provide a prepayment, and all usage is pay-as-you-go. The pricing page warns that "Using some models (especially preview models and media-generating models) might require billing." It also notes the welcome credits "cannot be used towards Gemini Developer API costs". The Agent Platform Gemini API always needs Blaze.</p>
+        <p>What the page does not give: per-token prices or free-tier request numbers. It links out to the Gemini API pricing documentation, so the documentation read here does not say, and neither does this page. Ask the mobile developer for the current figures from that page, dated.</p>
+        <p>One more catch from the monitoring page: the costs on its dashboard "are not necessarily specific to calls using the Firebase AI Logic client SDKs". A server script or Genkit calling Gemini from the same Google Cloud project lands on the same bill and inside the same budget.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>What AI monitoring keeps, and for how long<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The production checklist asks you to set up AI monitoring for request counts, latency, token usage and error rates. On Spark (Gemini Developer API only), "Usage of the underlying services for AI monitoring is free of charge"; on Blaze you pay for the underlying Google Cloud Observability products, which have no-cost tiers.</p>
+        <p>The line for the data team: "AI monitoring stores the actual prompts and generated output from each sampled request in Cloud Logging". By default that includes any sensitive information, such as personally identifiable information, that customers typed. The Firebase console shows the last 14 days, but the data sits in Cloud Logging for "30 days by default" unless someone changes the retention. Storage of prompts and responses can be switched off with an exclusion filter on the Cloud Logging sink. Brew Buddy's taste notes look harmless until a customer types an allergy, a pregnancy or a health condition into the box.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The production checklist, as the docs title it<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The AI Logic production checklist groups its items in four blocks. <strong>General:</strong> review the general launch checklist; follow best practices for Firebase projects ("Use separate Firebase projects for development, testing, and production."). <strong>Access and security:</strong> review security checklists; enforce App Check, with limited-use tokens as the stronger option; set up restrictions for your Firebase API keys (the page notes these keys are used "only to identify the Firebase project or app, not for authorization"); restrict requests to authenticated users, where an unauthenticated request gets a <code>401: unauthenticated</code> error. <strong>Monitoring, limits and billing:</strong> set up AI monitoring; set rate limits and manage quotas; avoid surprise bills with alerts and spend caps. <strong>Management of configurations:</strong> use a stable model version; use Remote Config or server prompt templates; set the location for accessing the model (Agent Platform Gemini API only).</p>
+        <p>The checklist's own key point says the two critical items are enforcing App Check and using Remote Config or server prompt templates. The build-along turns these into questions with owners.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Data governance, and Genkit<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The data governance page says use of Firebase AI Logic is "governed by the Google Cloud Platform Terms of Service", plus the Generative AI terms, and that usage of the Gemini Developer API is governed by its own terms. For a Spark project with no billing account, it points to the Gemini API terms for unpaid services. Whether prompts and responses are used to improve models is not stated on the page read; it sends you to those terms. Read them before launch, with whoever owns privacy, rather than assuming either way.</p>
+        <p><strong>Genkit</strong> is Google's open-source framework for building full-stack AI and agentic applications, with SDKs for JavaScript and TypeScript, Go, Python and Dart. It runs on a server, not in the client the way AI Logic does. Its position on Spark or Blaze is not stated in the pages read, so this page does not state one. The only adjacent facts: Gemini budgets apply to Genkit calls in the same Google Cloud project, and the monitoring cost dashboard counts them.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The log nobody knew was a dataset.</strong> A constructed but familiar scene: a support chatbot logs every conversation for debugging. A year later a privacy request asks what the company holds about one customer, and the honest answer includes thousands of free-text messages in a logging bucket nobody listed as personal data. The logging was a good engineering decision. Not telling the data team was the gap.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The AI launch checklist</h2>
+      <span class="tag demo">★ 20 min · everyone builds</span>
+    </div>
+    <p class="lede">Ten questions, in four groups: the route, the guards, the cost and the data. Each row gets Kettle's answer, the documentation line behind it, and one owner. Then you copy the empty sheet and fill it for an AI feature of your own, writing "ask" wherever you do not know. Kettle's answers are constructed; the documentation lines are as read on 12 December 2026.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The launch checklist as a sheet with four columns: the question group, Kettle's answer, the documentation line behind it, and the owner. Route, questions 1 and 2: Gemini Developer API on Spark for the prototype, from the FAQ, owned by the mobile developer. Guards, questions 3 to 7: five gates on, from App Check, quotas, Remote Config and safety pages, owned by the mobile developer. Cost, questions 8 and 9: budget alert and spend cap before Blaze, from pricing and the checklist, owned by the finance partner. Data, question 10: prompt storage decided, from monitoring and governance, owned by the data team.">
+        <defs>
+          <filter id="a5dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a5dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a5dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a5dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a5dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a5dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a5dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a5dW { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+        </style>
+
+        <text class="a5dH" x="30" y="26">ONE ROW PER QUESTION: ANSWER, DOC LINE, OWNER</text>
+
+        <g filter="url(#a5dSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="820" height="36" rx="8" fill="#5C3000"/>
+          <rect x="30" y="90" width="190" height="44" rx="8" fill="#FF9100"/>
+          <rect x="30" y="142" width="190" height="44" rx="8" fill="#FF9100"/>
+          <rect x="30" y="194" width="190" height="44" rx="8" fill="#FF9100"/>
+          <rect x="30" y="246" width="190" height="44" rx="8" fill="#FF9100"/>
+          <rect x="230" y="90" width="220" height="200" rx="8" fill="#FFFFFF"/>
+          <rect x="460" y="90" width="230" height="200" rx="8" fill="#FFF7EC"/>
+          <rect x="700" y="90" width="150" height="200" rx="8" fill="#EAF1FE"/>
+        </g>
+        <g fill="none" stroke="#CDBFAE" stroke-width="1.4" stroke-linecap="round">
+          <path d="M236 138 L844 138"/>
+          <path d="M236 190 L844 190"/>
+          <path d="M236 242 L844 242"/>
+        </g>
+
+        <text class="a5dW" x="44" y="67">QUESTION GROUP</text>
+        <text class="a5dW" x="244" y="67">KETTLE'S ANSWER</text>
+        <text class="a5dW" x="474" y="67">DOC LINE BEHIND IT</text>
+        <text class="a5dW" x="714" y="67">OWNER</text>
+
+        <text class="a5dL" x="44" y="110">ROUTE · Q1-2</text>
+        <text class="a5dS" x="44" y="126" style="fill:#22180E">provider, plan</text>
+        <text class="a5dL" x="44" y="162">GUARDS · Q3-7</text>
+        <text class="a5dS" x="44" y="178" style="fill:#22180E">the five gates</text>
+        <text class="a5dL" x="44" y="214">COST · Q8-9</text>
+        <text class="a5dS" x="44" y="230" style="fill:#22180E">who pays, what caps it</text>
+        <text class="a5dL" x="44" y="266">DATA · Q10</text>
+        <text class="a5dS" x="44" y="282" style="fill:#22180E">what customer text we keep</text>
+
+        <text class="a5dL" x="244" y="118">Developer API, Spark first</text>
+        <text class="a5dL" x="244" y="170">all five gates on</text>
+        <text class="a5dL" x="244" y="222">alert + cap before Blaze</text>
+        <text class="a5dL" x="244" y="274">prompt storage decided</text>
+
+        <text class="a5dS" x="474" y="118">FAQ: provider comparison table</text>
+        <text class="a5dS" x="474" y="164">App Check, quotas pages</text>
+        <text class="a5dS" x="474" y="180">Remote Config, safety pages</text>
+        <text class="a5dS" x="474" y="222">pricing, production checklist</text>
+        <text class="a5dS" x="474" y="274">monitoring, data governance</text>
+
+        <text class="a5dS" x="714" y="118">the mobile developer</text>
+        <text class="a5dS" x="714" y="170">the mobile developer</text>
+        <text class="a5dS" x="714" y="222">the finance partner</text>
+        <text class="a5dS" x="714" y="274">the data team</text>
+
+        <text class="a5dN" x="30" y="312">An empty doc-line cell means the answer is a guess. Owners and answers are constructed for Kettle &amp; Co.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the checklist is a sheet, not a feeling: every answer cites a page and names a role</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Route: questions 1 and 2.</strong> Which provider, and which plan does that force on the whole project? Write the answer and the line from the FAQ.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co, route (constructed answers)</span>Q1  Which Gemini API provider does Brew Buddy use?
+    Gemini Developer API.
+    Doc: FAQ comparison table, "Available on both the no-cost Spark
+    pricing plan and the pay-as-you-go Blaze pricing plan".
+    Owner: the mobile developer.
+
+Q2  Which plan is the project on, and what changes if it moves?
+    Prototype on a Spark sandbox; production kettle-teaclub-prod is Blaze,
+    so every Developer API call there is pay-as-you-go.
+    Doc: FAQ, "all calls to the Gemini Developer API are pay-as-you-go".
+    Owner: the mobile developer, finance partner told.</div>
+      </div>
+      <div class="step">
+        <p><strong>Guards: questions 3 to 5.</strong> App Check, the per-user limit and the model name. These are the three a launch most often skips.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co, guards part one (constructed answers)</span>Q3  Is App Check enforced, with which provider?
+    Yes. Debug provider locally (token kept private),
+    reCAPTCHA Enterprise for the web companion in production.
+    Doc: App Check for AI Logic, enforced for all projects 2 November 2026;
+    re-enforced for good 21 January 2027.
+    Owner: the mobile developer.
+
+Q4  What is our per-user limit, and who lowered it from the default?
+    Default 100 RPM per user; Kettle sets its own lower value (ours to choose).
+    Doc: quotas page, "The default rate limit is 100 RPM per user."
+    Owner: the mobile developer (needs Editor or Owner in Google Cloud).
+
+Q5  Where does the model name live?
+    Remote Config parameter ai_model_name, default gemini-3.5-flash-lite
+    (as read 12 December 2026, re-verify). Stable model, no -latest alias.
+    Doc: Remote Config solution page; production checklist.
+    Owner: the mobile developer.</div>
+      </div>
+      <div class="step">
+        <p><strong>Guards: questions 6 and 7.</strong> The off switch and the content filters. Both are decisions; the default is also a decision if you write it down.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co, guards part two (constructed answers)</span>Q6  How do we turn Brew Buddy off without a release?
+    Remote Config parameter brew_buddy_enabled; default false, set true at launch.
+    Doc: Remote Config solution page, feature flags "to quickly expose
+    or hide generative AI features".
+    Owner: the marketing lead decides, the mobile developer flips it.
+
+Q7  Which safety settings did we choose, and why?
+    Recorded decision: core protections always on; configurable
+    filters reviewed with the marketing lead before launch.
+    Doc: safety page, unset categories "are OFF".
+    Owner: the mobile developer, with the marketing lead.</div>
+      </div>
+      <div class="step">
+        <p><strong>Cost: questions 8 and 9.</strong> What one month costs at expected use, and what stops a bad month. Write "not stated" where the documentation read does not give a number.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co, cost (constructed answers)</span>Q8  What does one month cost at the expected number of requests?
+    Per-token prices are not stated on the AI Logic pricing page;
+    the mobile developer pulls them from the Gemini API pricing docs, dated.
+    Doc: pricing page, "Using Firebase AI Logic is free-of-charge."
+    plus provider and model costs.
+    Owner: the finance partner.
+
+Q9  What warns us, and what stops us, if usage spikes?
+    Budget alert and spend cap set before Blaze traffic starts;
+    AI monitoring dashboard checked weekly.
+    Doc: production checklist, "Avoid surprise bills with alerts and spend caps".
+    Owner: the finance partner, with the mobile developer.</div>
+      </div>
+      <div class="step">
+        <p><strong>Data: question 10.</strong> The one the data team owns. Customers will type things you did not plan for.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co, data (constructed answer)</span>Q10 Do we keep customers' prompts and responses, where, and for how long?
+    Decision recorded: AI monitoring on for metrics; prompt and response
+    storage reviewed with whoever owns privacy (keep 30 days, or exclude).
+    Terms for the provider read before launch.
+    Doc: monitoring page, prompts stored in Cloud Logging, "30 days by default";
+    data governance page.
+    Owner: the data team.</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The launch checklist that helps nobody</span>AI feature: tested, works, uses Gemini, should be cheap.
+(no provider, no plan, no gates, no cap, no owner, no doc line)</div>
+
+    <div class="callout tip">
+      <p><strong>The checklist reviews the plumbing, not the prompt.</strong> Whether Brew Buddy's instructions produce good recommendations is a separate craft; <a href="https://phoebefu6.github.io/learn-prompt-engineering-with-phoebe/">Learn prompt engineering with Phoebe ↗</a> covers it. A brilliant prompt behind an open gate is still an open gate.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 6</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Fill the ten questions for one AI feature you run or plan.</strong> Write "ask" and a name of a role wherever you do not know. Count the "ask" cells; that number is your launch risk.</li>
+      <li><strong>Find the per-user limit.</strong> Ask whoever has Editor in the Google Cloud project whether the AI Logic limit is still the default, and who last changed it.</li>
+      <li><strong>Ask where the model name lives.</strong> If the answer is "in the code", ask what happens on the day that model retires.</li>
+      <li><strong>Ask what the logs keep.</strong> Find out whether prompts and responses are stored, where, and for how long. Session 6 looks at what lands in BigQuery and how long it stays.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and leader session 5 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Kettle wants to prototype Brew Buddy on a free Spark project with no billing account. Which Firebase AI Logic provider works?</p>
+      <button class="qopt" type="button">A · The Agent Platform Gemini API, because it is the enterprise route</button>
+      <button class="qopt" type="button">B · Neither; any call to Gemini needs a billing account</button>
+      <button class="qopt" type="button">C · The Gemini Developer API, with a model marked billing not required</button>
+      <button class="qopt" type="button">D · Both, as long as App Check is enforced</button>
+      <p class="qwhy">The FAQ's comparison table says the Gemini Developer API is "Available on both the no-cost Spark pricing plan and the pay-as-you-go Blaze pricing plan", while the Agent Platform Gemini API "Always requires the pay-as-you-go Blaze pricing plan". On Spark, only models marked billing not required are usable.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · What does App Check protect Brew Buddy against?</p>
+      <button class="qopt" type="button">A · Requests from clients that are not your authentic app or an untampered device</button>
+      <button class="qopt" type="button">B · One real customer sending hundreds of requests a minute</button>
+      <button class="qopt" type="button">C · The model returning harmful content</button>
+      <button class="qopt" type="button">D · Customer prompts being stored in Cloud Logging</button>
+      <p class="qwhy">App Check "helps protect your app backends from abuse by preventing unauthorized clients from accessing your backend resources". A real customer asking too often is the per-user rate limit's job, harmful content is the safety settings' job, and prompt storage is a monitoring decision.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · Where should Brew Buddy's model name live?</p>
+      <button class="qopt" type="button">A · Hard-coded in the web companion, so it never changes by accident</button>
+      <button class="qopt" type="button">B · Inside the prompt text the customer sends</button>
+      <button class="qopt" type="button">C · A -latest alias, so it upgrades itself</button>
+      <button class="qopt" type="button">D · A Remote Config parameter such as ai_model_name, changeable without a release</button>
+      <p class="qwhy">"We strongly recommend implementing Remote Config for remotely changing the model name in your app." The production checklist also says to use stable models and not a -latest alias, and a request using a retired model name returns a 404 error.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">What AI Logic is: client SDKs, proxy service, two providers</span><span class="note">Gemini API using Firebase AI Logic, firebase.google.com/docs/ai-logic, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Provider comparison (Spark and Blaze), Blaze side effect, no Gemini key in the app, renames</span><span class="note">Firebase AI Logic FAQ, firebase.google.com/docs/ai-logic/faq-and-troubleshooting, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Model names, billing flags, retirement and routing</span><span class="note">Learn about supported models, firebase.google.com/docs/ai-logic/models, read 12 December 2026 (re-verify)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Free tier and paid tiers, credits, models that need billing</span><span class="note">Firebase AI Logic pricing, firebase.google.com/docs/ai-logic/pricing, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Per-user rate limit, default 100 RPM, how to change it</span><span class="note">Rate limits and quotas, firebase.google.com/docs/ai-logic/quotas, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">App Check for AI Logic: enforcement dates, debug provider, replay protection</span><span class="note">Implement Firebase App Check for Firebase AI Logic, firebase.google.com/docs/ai-logic/app-check, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">What App Check protects against</span><span class="note">Firebase App Check, firebase.google.com/docs/app-check, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Safety settings: core protections, configurable filters, default OFF</span><span class="note">Understand and use safety settings, firebase.google.com/docs/ai-logic/safety-settings, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Model name and feature flags in Remote Config</span><span class="note">Dynamically update your Firebase AI Logic app with Remote Config, firebase.google.com/docs/ai-logic/solutions/remote-config, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">AI monitoring: metrics, stored prompts, retention, pricing</span><span class="note">Monitor costs, usage, and other metrics, firebase.google.com/docs/ai-logic/monitoring, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The production checklist</span><span class="note">Production checklist for using Firebase AI Logic, firebase.google.com/docs/ai-logic/production-checklist, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Terms that govern AI Logic and the provider</span><span class="note">Data governance, firebase.google.com/docs/ai-logic/data-governance, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Genkit: what it is; plan position not stated</span><span class="note">Genkit overview, genkit.dev/docs/overview, read 12 December 2026 (says nothing about Spark or Blaze)</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co, Brew Buddy, its parameters, answers and owners</span><span class="note">Constructed: a fictional tea brand shared with the AppsFlyer course; builder session 5 builds the Spark-safe version</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Leader session 5 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>The route</b><span>App to AI Logic proxy to provider to model. No Gemini key in the app.</span></div>
+      <div class="cheat-item"><b>Two providers</b><span>Gemini Developer API: Spark and Blaze. Agent Platform Gemini API (formerly Vertex AI): always Blaze.</span></div>
+      <div class="cheat-item"><b>Five gates</b><span>Kill switch, model name from Remote Config, App Check, per-user limit (default 100 RPM), safety settings.</span></div>
+      <div class="cheat-item"><b>The bill</b><span>AI Logic is free of charge; the provider and model are not. On Blaze every Developer API call is paid. Set alerts and a cap.</span></div>
+      <div class="cheat-item"><b>The log</b><span>AI monitoring stores actual prompts and responses in Cloud Logging, 30 days by default. Decide, do not inherit.</span></div>
+      <div class="cheat-item"><b>The habit</b><span>Ten questions, each with Kettle-style answer, doc line and one owner, before launch.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The BigQuery hand-off. Which export options exist, daily against streaming, what each costs, how long data is kept, what a user-data deletion request reaches, and a scorecard for Kettle's whole Tea Club setup before the data team signs for it.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Leader session 5 of 6 · learn-firebase-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a4-deciding-with-experiments.html">← Previous: Deciding with experiments</a> &nbsp;·&nbsp; <a href="a6-the-bigquery-hand-off.html">Next: The BigQuery hand-off →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

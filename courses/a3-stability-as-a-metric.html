@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Leader session 3 of 6. What Crashlytics records, how crash-free users and crash-free sessions are calculated, what fires a velocity alert, and who owns the alert when a release goes wrong.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Stability as a metric - learn firebase with phoebe">
+<meta property="og:description" content="Leader session 3 of 6. Crash-free users against crash-free sessions, the velocity alert's real trigger, and a one-page stability rule with a named owner.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/courses/a3-stability-as-a-metric.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Stability as a metric - learn firebase with phoebe">
+<meta name="twitter:description" content="Leader session 3 of 6. Crashlytics, crash-free users and sessions, velocity alerts, and who owns the alert.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Leader session 3 · Stability as a metric - learn firebase with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-firebase-with-phoebe</a> / Leader session 3 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Firebase with Phoebe · Leader track · Session 3 of 6</div>
+    <h1><span class="accent">Stability</span> as a metric</h1>
+    <p class="sub">"Is the new release stable?" sounds like a yes-or-no question. It is really three questions: what Crashlytics counts as a crash, which of two percentages you are quoting, and who hears about it first when a release goes bad. Tonight we follow a crash from a phone to the console, compute crash-free users and crash-free sessions by hand on a tiny grid, read exactly what fires a velocity alert, and write a one-page stability rule with a named owner.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Intermediate</span>
+      <span class="chip audience">Data, product and engineering leaders</span>
+      <span class="chip audience">No code, no account</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-20 · Records, percentages, alerts</span>
+      <span class="a3" style="flex:5">20-40 · Build-along: the stability one-pager</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co, the constructed tea brand from sessions 1 and 2, ships a new Tea Club build every few weeks. The mobile developer installed Crashlytics on day one, so crash data has been arriving all along. Then a review in the leadership deck says "stability 99%", the marketing lead's dashboard says "98.1%" (both constructed), and the next release goes out on a Friday afternoon. Nobody is lying. Each number was computed honestly, over a different window, on a different denominator. Tonight a leader learns to ask which one, and to decide who gets woken up.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A stability one-pager for your own app: which crash-free metric you report and over which window, which alert threshold you use (the documented default or your own, marked as yours), who is paged and on which channel, and what stops a rollout. Kettle &amp; Co's constructed version is the worked example. Plus one habit: never write a stability percentage without the word "users" or "sessions" beside it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers what Crashlytics records and where it goes</span>
+      <h2>From a crash on a phone to a row in the console</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">Crashlytics does not hand you a pile of stack traces. It groups them. The overview page says it "collects and analyzes crashes, non-fatal exceptions, and other event types from your app", then groups related events into issues. What a leader reads in the console is a ranked list of issues, plus two percentages on mobile. The drawing follows one crash all the way, including the export a data team might query later.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="On the Tea Club Android and iOS app, a fatal crash, a non-fatal exception or an ANR is sent by the SDK to Crashlytics. Crashlytics' analysis engine reads stack frames, exception message and error code, and groups events with a common point of failure into one issue, with variants inside it. From there the issue appears in the console Issues table, with crash-free users and sessions for mobile apps; it can go to a BigQuery export if linked, as a daily batch table per mobile app, with a realtime table only when streaming is on, which is not available on Spark; and errors can be captured as app_exception events in Analytics. The web companion is a Preview on Blaze only: error reports, no crash-free metrics, no velocity alerts, and logs go to Cloud Logging rather than straight to BigQuery.">
+        <defs>
+          <filter id="a3Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a3Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a3H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a3L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a3S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a3K { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a3A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a3C { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+          .a3N { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="a3H" x="30" y="26">ONE CRASH, FROM THE DEVICE TO EVERYWHERE IT CAN BE READ</text>
+
+        <g filter="url(#a3Sk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="56" width="180" height="160" rx="12" fill="#FFEBD1"/>
+          <rect x="268" y="56" width="220" height="160" rx="12" fill="#FF9100"/>
+          <rect x="540" y="40" width="310" height="86" rx="12" fill="#FFFFFF"/>
+          <rect x="540" y="140" width="310" height="96" rx="12" fill="#FFC400"/>
+          <rect x="540" y="250" width="310" height="60" rx="12" fill="#EAF1FE"/>
+          <rect x="30" y="240" width="458" height="70" rx="12" fill="#FFF7EC"/>
+          <path d="M210 136 L262 136" marker-end="url(#a3Ar)"/>
+          <path d="M488 110 L534 84" marker-end="url(#a3Ar)"/>
+          <path d="M488 136 L534 186" marker-end="url(#a3Ar)"/>
+          <path d="M488 176 L534 276" marker-end="url(#a3Ar)"/>
+        </g>
+
+        <text class="a3A" x="46" y="80">TEA CLUB PHONE APP</text>
+        <text class="a3L" x="46" y="104">a crash (fatal)</text>
+        <text class="a3L" x="46" y="126">a non-fatal exception</text>
+        <text class="a3L" x="46" y="148">an ANR</text>
+        <text class="a3S" x="46" y="166">app not responding</text>
+        <text class="a3S" x="46" y="192">the SDK sends each event</text>
+        <text class="a3S" x="46" y="206">to Crashlytics</text>
+
+        <text class="a3H" x="284" y="80">CRASHLYTICS</text>
+        <text class="a3L" x="284" y="104">analysis engine reads</text>
+        <text class="a3L" x="284" y="124">stack frames, message,</text>
+        <text class="a3L" x="284" y="144">error code</text>
+        <text class="a3K" x="284" y="168">events with a common point</text>
+        <text class="a3K" x="284" y="184">of failure = one issue;</text>
+        <text class="a3K" x="284" y="200">variants inside an issue</text>
+
+        <text class="a3A" x="556" y="64">CONSOLE: ISSUES TABLE</text>
+        <text class="a3L" x="556" y="86">most-hit issues rise to the top</text>
+        <text class="a3S" x="556" y="106">crash-free users + sessions (mobile)</text>
+
+        <text class="a3H" x="556" y="164">BIGQUERY EXPORT (IF LINKED)</text>
+        <text class="a3L" x="556" y="186">batch table per mobile app, daily</text>
+        <text class="a3K" x="556" y="206">realtime table only with streaming,</text>
+        <text class="a3K" x="556" y="222">and streaming is not on Spark</text>
+
+        <text class="a3C" x="556" y="274">ANALYTICS</text>
+        <text class="a3L" x="556" y="296">errors as app_exception events</text>
+
+        <text class="a3A" x="46" y="264">WEB COMPANION · PREVIEW, BLAZE ONLY</text>
+        <text class="a3S" x="46" y="284">error reports; no crash-free metrics, no velocity alerts;</text>
+        <text class="a3S" x="46" y="300">logs go to Cloud Logging, not straight to BigQuery</text>
+
+        <text class="a3N" x="30" y="340">Crash-free charts count fatal events only. Filter to non-fatals or ANRs and they go blank.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a crash becomes an issue, then a console row, an optional export row and an Analytics event; the web companion takes a different road</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Crashes, non-fatals and ANRs, and how they become issues<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Three kinds of event reach Crashlytics from Tea Club. A <strong>crash</strong> is fatal: the app stops. A <strong>non-fatal exception</strong> is an error the app caught and reported on purpose. An <strong>ANR</strong> is an "application not responding" event, mostly an Android concern. The alerts page puts them together in one sentence: "For Crashlytics, an issue is a grouping of similar crashes or application not responding (ANR) events."</p>
+        <p>The grouping is done by an analysis engine that "looks at the frames in the stack trace, exception message, error code, and other platform or error type characteristics". The rule a leader can repeat: "In an issue, all events have a common point of failure." Inside an issue, Crashlytics creates <strong>variants</strong>, sub-groups with the same failure point and a similar stack trace, because a different stack trace could mean a different root cause. So "we have 40 issues" is a count of failure points, not of crashes and not of people.</p>
+        <p>One line matters for Part 2 already: crash-free metrics "are only calculated for <em>fatal</em> events". Non-fatals and ANRs appear in the Issues table but do not move the crash-free percentage. The crash-free metrics page warns that if you filter the console to only non-fatals or ANRs, "the charts for crash-free metrics will be blank".</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What the web companion gets, and what it does not<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Crashlytics now has a web setup, and it comes with conditions. "Crashlytics for web apps is a preview release", it requires the project to be "on the pay-as-you-go Blaze pricing plan", the person setting it up needs <strong>Owner</strong> permissions, and the CLI step needs Firebase CLI v15.35.0 or later (as read on 12 December 2026, re-verify). What you get is narrower than mobile: "With Crashlytics for web apps, you get reports for errors."</p>
+        <p>What web does not get, each in the docs' own words: "Crash-free users and crash-free sessions aren't supported for web apps" (the dashboard shows <em>Errors per session</em> and <em>Error trends</em> instead); "Velocity alerts aren't supported for web apps"; trending alerts are "not supported for web apps"; "The <em>Release Monitoring</em> dashboard isn't supported for web apps"; and "Direct Crashlytics export to BigQuery isn't supported for web apps", because web logs go to Cloud Logging.</p>
+        <p>The docs disagree on whether web is supported at all. The Crashlytics web get-started page documents the Preview setup. The A/B Testing experiment setup page, in its goal metrics table beside "Crash-free users", still says "Firebase Crashlytics is not supported for web applications." Both pages are listed below. For Kettle &amp; Co's web companion the practical reading is the same either way: no crash-free number to report.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Into BigQuery: batch, streaming, and one open question<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Once someone links Crashlytics to BigQuery, "this export includes a batch table containing the data from the daily sync" for each linked mobile app, and streaming adds "its own realtime table". Streaming has a plan line: "Streaming export isn't available if your project is on the Spark pricing plan or using BigQuery sandbox".</p>
+        <p>Whether the daily batch export works on a Spark project through the sandbox is where two pages disagree. The Crashlytics export page says: "If your Firebase project is on the no-cost Spark pricing plan, you can use the BigQuery sandbox". The BigQuery sandbox page lists "BigQuery Data Transfer Service" among the features the sandbox does not support. We do not settle it here; test it on a real Spark project before promising it. Session 6 covers the export hand-off as a whole.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The crash table that was never going to arrive.</strong> A constructed but familiar scene: the data team is asked to report web companion errors next to mobile crashes in one BigQuery view. They wait a week for a Crashlytics web table to appear in the export. It never does, because web errors go to Cloud Logging, and the web companion has no crash-free metric to put in the view anyway. A five-minute read of the web limits would have changed the request on day one.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers crash-free users against crash-free sessions</span>
+      <h2>Two percentages, same crashes</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">Crashlytics shows two stability numbers for every mobile app. A <strong>user</strong> "is an individual installation of your mobile app on a device", so one person with a phone and a tablet is two users. A <strong>session</strong> "is a continuous period of time when a user is engaged with a mobile application", and a new one starts "when the app is cold-started or the app is foregrounded after at least 30 minutes of backgrounding". Same crashes, two denominators. The grid below is constructed and small enough to check with a pencil.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 392" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Constructed: 10 installs labelled A to J, each with 4 sessions, 40 sessions in all, and 4 sessions that ended in a crash in both cases. Case A: all four crashes are in install D. Crashed installs 1 of 10, crash-free users 90 percent; crashed sessions 4 of 40, crash-free sessions 90 percent. Case B: one crash each in installs A, D, G and J. Crashed installs 4 of 10, crash-free users 60 percent; crashed sessions 4 of 40, crash-free sessions 90 percent. Crash-free sessions cannot tell the two cases apart; crash-free users can.">
+        <defs>
+          <filter id="a3bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a3bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a3bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a3bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a3bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a3bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a3bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="a3bH" x="30" y="26">SAME FOUR CRASHES, TWO STORIES (CONSTRUCTED: 10 INSTALLS, 4 SESSIONS EACH)</text>
+
+        <g filter="url(#a3bSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="400" height="310" rx="12" fill="#FFF7EC"/>
+          <rect x="450" y="44" width="400" height="310" rx="12" fill="#FFF7EC"/>
+          <rect x="80" y="100" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="112" y="100" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="144" y="100" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="176" y="100" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="80" y="122" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="112" y="122" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="144" y="122" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="176" y="122" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="80" y="144" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="112" y="144" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="144" y="144" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="176" y="144" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="80" y="166" width="26" height="16" rx="3" fill="#E07800"/>
+          <rect x="112" y="166" width="26" height="16" rx="3" fill="#E07800"/>
+          <rect x="144" y="166" width="26" height="16" rx="3" fill="#E07800"/>
+          <rect x="176" y="166" width="26" height="16" rx="3" fill="#E07800"/>
+          <rect x="80" y="188" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="112" y="188" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="144" y="188" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="176" y="188" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="80" y="210" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="112" y="210" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="144" y="210" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="176" y="210" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="80" y="232" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="112" y="232" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="144" y="232" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="176" y="232" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="80" y="254" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="112" y="254" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="144" y="254" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="176" y="254" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="80" y="276" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="112" y="276" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="144" y="276" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="176" y="276" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="80" y="298" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="112" y="298" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="144" y="298" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="176" y="298" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="500" y="100" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="532" y="100" width="26" height="16" rx="3" fill="#E07800"/>
+          <rect x="564" y="100" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="596" y="100" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="500" y="122" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="532" y="122" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="564" y="122" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="596" y="122" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="500" y="144" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="532" y="144" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="564" y="144" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="596" y="144" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="500" y="166" width="26" height="16" rx="3" fill="#E07800"/>
+          <rect x="532" y="166" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="564" y="166" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="596" y="166" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="500" y="188" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="532" y="188" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="564" y="188" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="596" y="188" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="500" y="210" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="532" y="210" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="564" y="210" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="596" y="210" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="500" y="232" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="532" y="232" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="564" y="232" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="596" y="232" width="26" height="16" rx="3" fill="#E07800"/>
+          <rect x="500" y="254" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="532" y="254" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="564" y="254" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="596" y="254" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="500" y="276" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="532" y="276" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="564" y="276" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="596" y="276" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="500" y="298" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="532" y="298" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="564" y="298" width="26" height="16" rx="3" fill="#E07800"/>
+          <rect x="596" y="298" width="26" height="16" rx="3" fill="#FFFFFF"/>
+          <rect x="50" y="328" width="16" height="12" rx="3" fill="#E07800"/>
+          <rect x="470" y="328" width="16" height="12" rx="3" fill="#E07800"/>
+        </g>
+
+        <text class="a3bA" x="46" y="68">CASE A · ONE INSTALL CRASHES FOUR TIMES</text>
+        <text class="a3bA" x="466" y="68">CASE B · FOUR INSTALLS CRASH ONCE EACH</text>
+
+        <text class="a3bS" x="87" y="92">s1</text>
+        <text class="a3bS" x="119" y="92">s2</text>
+        <text class="a3bS" x="151" y="92">s3</text>
+        <text class="a3bS" x="183" y="92">s4</text>
+        <text class="a3bS" x="507" y="92">s1</text>
+        <text class="a3bS" x="539" y="92">s2</text>
+        <text class="a3bS" x="571" y="92">s3</text>
+        <text class="a3bS" x="603" y="92">s4</text>
+
+        <text class="a3bS" x="52" y="112">A</text>
+        <text class="a3bS" x="52" y="134">B</text>
+        <text class="a3bS" x="52" y="156">C</text>
+        <text class="a3bS" x="52" y="178">D</text>
+        <text class="a3bS" x="52" y="200">E</text>
+        <text class="a3bS" x="52" y="222">F</text>
+        <text class="a3bS" x="52" y="244">G</text>
+        <text class="a3bS" x="52" y="266">H</text>
+        <text class="a3bS" x="52" y="288">I</text>
+        <text class="a3bS" x="52" y="310">J</text>
+        <text class="a3bS" x="472" y="112">A</text>
+        <text class="a3bS" x="472" y="134">B</text>
+        <text class="a3bS" x="472" y="156">C</text>
+        <text class="a3bS" x="472" y="178">D</text>
+        <text class="a3bS" x="472" y="200">E</text>
+        <text class="a3bS" x="472" y="222">F</text>
+        <text class="a3bS" x="472" y="244">G</text>
+        <text class="a3bS" x="472" y="266">H</text>
+        <text class="a3bS" x="472" y="288">I</text>
+        <text class="a3bS" x="472" y="310">J</text>
+
+        <text class="a3bL" x="230" y="112">crashed installs: 1 of 10</text>
+        <text class="a3bH" x="230" y="134">crash-free users 90%</text>
+        <text class="a3bS" x="230" y="152">1 - (1 / 10) = 0.90</text>
+        <text class="a3bL" x="230" y="188">crashed sessions: 4 of 40</text>
+        <text class="a3bH" x="230" y="210">crash-free sessions 90%</text>
+        <text class="a3bS" x="230" y="228">1 - (4 / 40) = 0.90</text>
+        <text class="a3bA" x="230" y="262">one unlucky install</text>
+        <text class="a3bS" x="230" y="278">users and sessions agree</text>
+
+        <text class="a3bL" x="650" y="112">crashed installs: 4 of 10</text>
+        <text class="a3bH" x="650" y="134">crash-free users 60%</text>
+        <text class="a3bS" x="650" y="152">1 - (4 / 10) = 0.60</text>
+        <text class="a3bL" x="650" y="188">crashed sessions: 4 of 40</text>
+        <text class="a3bH" x="650" y="210">crash-free sessions 90%</text>
+        <text class="a3bS" x="650" y="228">1 - (4 / 40) = 0.90</text>
+        <text class="a3bA" x="650" y="262">spread across installs</text>
+        <text class="a3bS" x="650" y="278">users drop, sessions do not</text>
+
+        <text class="a3bS" x="74" y="339">a session that ended in a crash</text>
+        <text class="a3bS" x="494" y="339">a session that ended in a crash</text>
+
+        <text class="a3bN" x="30" y="378">Crash-free sessions cannot tell the two cases apart. Crash-free users can. Write which one you mean.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - four crashes in one install or four crashes in four installs: the same crash-free sessions, very different crash-free users (constructed)</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The two formulas, exactly as printed<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The crash-free metrics page prints both formulas. <code>CRASH_FREE_USERS_PERCENTAGE = 1 - (CRASHED_USERS / ALL_USERS)</code>, where crash-free users is "the percentage of users who engaged with your mobile app during a selected time period but did not have a crash". And <code>CRASH_FREE_SESSIONS_PERCENTAGE = 1 - (CRASHED_SESSIONS / ALL_SESSIONS)</code>, "the percentage of sessions that happened during a selected time period and did not end in a crash".</p>
+        <p>Both carry the same warning: the percentage "is an aggregation over time, not an average". The page's own example has three users, A, B and C, over Monday to Wednesday. Wednesday alone is 50% crash-free users; the past two days are 33.3%; the past three days are 0%, because by then every user has crashed at least once. Hence the line every leader should pin up: "The crash-free users value shouldn't be compared over different time periods." The longer the window, the more chances each user has to crash, so the number drifts down even when nothing got worse.</p>
+        <p>Run the grid above through the formulas and you get the constructed numbers in the drawing. Your numbers will differ; the arithmetic will not.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why a leader picks one, and writes which one beside the number<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The docs give each metric a job. Crash-free users "reflects the experience that your app delivers to a single user" and is "frequently tracked as the key health metric for the entire app", suited to apps with long, casual, multi-session use. Crash-free sessions is "frequently the preferred metric" for apps with short, intense use or significant consequences, and "Tracking crash-free sessions is especially important in the early stages of a new release".</p>
+        <p>For Kettle &amp; Co (constructed) that suggests a split: crash-free sessions per build while a release rolls out, crash-free users over a fixed seven-day window for the monthly leadership deck. That split is our reading, not a documented rule. What is not a matter of taste is the label. "98.1%" is not a stability figure. "98.1% crash-free users, iOS, 1 to 7 September" is.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Two settings that quietly break both numbers<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The crash-free metrics page names two. First, opt-in reporting: if the app only sends crash data from users who opted in, "crash-free metrics may be less reliable and less reflective of the overall stability of your app". Second, an app with automatic collection off that uses <code>sendUnsentReports</code> sends crash data but not sessions data, so the console charts can show low or zero values.</p>
+        <p>There is also an SDK floor. Crash-free sessions, velocity alerts and the Release Monitoring dashboard all need at least Apple platforms v10.8.0, Android v18.6.0 (BoM v32.6.0), Flutter v3.4.5 or Unity 11.7.0, as read on 12 December 2026, re-verify. A leader does not check versions; a leader asks the mobile developer whether the build in production is above the line.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Two dashboards, one release, a five-minute argument.</strong> A constructed but familiar scene: the leadership deck says "stability 99.2%" and the marketing lead's dashboard says "97.8%" for the same release. The room spends the meeting deciding which tool is broken. Neither is. One is crash-free sessions over the last day; the other is crash-free users over the last 30 days, which the docs say should not be compared with a shorter window. Adding two words and a date range to each tile ends the argument for good.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers velocity alerts, release monitoring and who owns the alert</span>
+      <h2>Who hears about it first</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A percentage tells you about last week. An alert tells you about the last half hour. Crashlytics' velocity alerts exist to "notify your team when any individual issue is causing an urgent problem in your app". The catch is in the defaults: some alerts arrive without anyone doing anything, and the velocity alert is not one of them. The drawing traces the alert from the check to a named person.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 368" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Velocity check: in one 30-minute period all three must be true: one issue on one app version is over the percentage threshold and the minimum users, by default 1 percent of sessions and 25 users; the app has at least 10 users in that period; and no alert was raised earlier for that issue on that version. The alert goes to a channel: email or the Firebase console, or Slack, Jira and PagerDuty through basic integrations. Velocity alerts are not sent by default, so someone must pick a channel. The mobile developer owns the alert, triages it and can halt the rollout; the data team is informed and logs the release and the metric it moved. Receiving alerts on mobile needs the firebase.projects.update permission, held by Owner, Editor and Firebase Admin; changing thresholds needs firebasecrashlytics.config.update and thresholds are set per app.">
+        <defs>
+          <filter id="a3cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a3cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a3cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a3cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a3cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a3cK { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a3cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a3cC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+          .a3cW { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .a3cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="a3cH" x="30" y="26">ONE VELOCITY ALERT, FROM THE CHECK TO A NAMED OWNER</text>
+
+        <g filter="url(#a3cSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="48" width="260" height="180" rx="12" fill="#FF9100"/>
+          <rect x="340" y="48" width="230" height="180" rx="12" fill="#FFFFFF"/>
+          <rect x="620" y="48" width="230" height="84" rx="12" fill="#5C3000"/>
+          <rect x="620" y="152" width="230" height="76" rx="12" fill="#EAF1FE"/>
+          <rect x="30" y="250" width="820" height="76" rx="12" fill="#FFF7EC"/>
+          <path d="M290 138 L334 138" marker-end="url(#a3cAr)"/>
+          <path d="M570 110 L614 92" marker-end="url(#a3cAr)"/>
+          <path d="M570 170 L614 188" stroke-dasharray="6 6" marker-end="url(#a3cAr)"/>
+        </g>
+
+        <text class="a3cH" x="46" y="72">VELOCITY CHECK</text>
+        <text class="a3cK" x="46" y="94">in one 30-minute period, all true:</text>
+        <text class="a3cK" x="46" y="112">1. one issue, one app version, over</text>
+        <text class="a3cK" x="46" y="128">the % threshold and the min users</text>
+        <text class="a3cK" x="46" y="144">(default: 1% of sessions, 25 users)</text>
+        <text class="a3cK" x="46" y="162">2. the app has 10+ users then</text>
+        <text class="a3cK" x="46" y="180">3. no earlier alert for that issue</text>
+        <text class="a3cK" x="46" y="196">on that version</text>
+
+        <text class="a3cA" x="356" y="72">THE CHANNEL</text>
+        <text class="a3cL" x="356" y="96">email or Firebase console</text>
+        <text class="a3cL" x="356" y="118">Slack, Jira, PagerDuty</text>
+        <text class="a3cS" x="356" y="136">(basic integrations)</text>
+        <text class="a3cA" x="356" y="168">VELOCITY: NOT SENT BY</text>
+        <text class="a3cA" x="356" y="184">DEFAULT</text>
+        <text class="a3cS" x="356" y="206">someone must pick a channel</text>
+
+        <text class="a3cW" x="636" y="74">THE MOBILE DEVELOPER</text>
+        <text class="a3cW" x="636" y="96">OWNER: triages, can halt</text>
+        <text class="a3cW" x="636" y="114">the rollout</text>
+
+        <text class="a3cC" x="636" y="176">THE DATA TEAM · INFORMED</text>
+        <text class="a3cL" x="636" y="198">logs the release and</text>
+        <text class="a3cL" x="636" y="216">the metric it moved</text>
+
+        <text class="a3cA" x="46" y="274">WHO CAN RECEIVE IT, WHO CAN CHANGE IT</text>
+        <text class="a3cL" x="46" y="296">receive on mobile: firebase.projects.update (Owner, Editor, Firebase Admin)</text>
+        <text class="a3cL" x="46" y="316">change thresholds: firebasecrashlytics.config.update, set per app</text>
+
+        <text class="a3cN" x="30" y="352">Regressed and trending alerts arrive by default on mobile. Velocity alerts need a channel chosen first.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the check is Firebase's; the channel and the owner are yours to set, and until you set them the velocity alert reaches nobody</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>What fires a velocity alert, in the docs' words<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The default alerts page sets the thresholds: "You can set the percentage threshold value between 0% and 100% of sessions. The minimum users threshold can be set to any number greater than or equal to 10. By default, the velocity alert threshold is set at 1% of sessions and 25 users." An alert fires if, during a 30-minute period, all of these are true: an issue "exceeds the defined percentage threshold and exceeds the minimum users set for that app"; "The app has at least 10 users in that time period"; and "There was no alert previously raised for the issue in the app on that version." Thresholds are per app: "Each app can have a different alert threshold."</p>
+        <p>The docs disagree on the unit. The alerts overview says a velocity alert fires "when a single crash or ANR type impacts a percentage of users in a 30-minute period for a given app version". The default alerts page says the percentage is set "between 0% and 100% of sessions", while also describing the threshold as a percentage of users. Both pages are listed below. When you write the threshold on your one-pager, copy the default exactly as printed, "1% of sessions and 25 users", and do not restate the unit in your own words.</p>
+        <p>Now the default that bites. For mobile apps, regressed and trending alerts "are sent by default when you set up Crashlytics". Alerts for new fatals, non-fatals, ANRs and increasing-velocity issues "are not sent by default. To receive these alerts, you must (at minimum) select your preferred alerting channel." Out of the box, the most urgent alert type reaches nobody.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The other alerts, and the permissions behind them<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The alerts overview lists five types: new fatal issues ("a crash or ANR that Crashlytics hasn't seen before"), new non-fatal issues, regressed issues ("a crash that you'd previously marked closed"), trending issues ("emerging or trending"), and increasing-velocity issues. How "trending" is computed is not stated in the pages read. The troubleshooting page adds a useful habit: a closed issue regresses only when a report comes from a version Crashlytics did not know about when you closed it, and if you expect more of the same, mute the issue instead of closing it.</p>
+        <p>Alerts can go by email, in the console, to Slack, Jira and PagerDuty through basic integrations, or through Cloud Monitoring custom alerts, which the docs mark as recommended for advanced setups. "Basic alerting integrations with Slack, Jira, and PagerDuty aren't supported for web apps." Receiving mobile alerts needs the <code>firebase.projects.update</code> permission, which Owner, Editor and Firebase Admin roles include; changing an alert's settings needs <code>firebasecrashlytics.config.update</code>. How Google Cloud roles and IAM work in general is taught in <a href="https://phoebefu6.github.io/learn-gcp-with-phoebe/">Learn Google Cloud with Phoebe ↗</a>.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Release Monitoring: the dashboard for a rollout<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The Release Monitoring dashboard is "a single dashboard to monitor your mobile app's most recent production release", powered by Crashlytics and updating in near real time. It shows crash-free metrics, version uptake and new issues, and it lets you "compare the live metrics from your latest release and up to two of your previously released builds". Its <em>Top new issues</em> table exists so you can "quickly make a decision on whether to halt or rollback the release".</p>
+        <p>A build appears only once it has enough users within the last 3 days: at least 500 unique users, or at least 1% of the total users and at least 2 unique users. Comparisons need at least two builds that meet that bar. It is mobile only. For Kettle &amp; Co this is the screen the mobile developer opens the moment a velocity alert lands.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The Friday release with no owner.</strong> A constructed but familiar scene: Tea Club build 2.4.0 starts rolling out on Friday at 4 pm. A checkout crash climbs fast on Android. The project has Crashlytics, the issue tops the Issues table, and the regressed and trending emails arrive in a few inboxes. The velocity alert never fires to anyone, because nobody ever selected a channel for it, and the one person who set Crashlytics up is on holiday. By Monday the app store reviews have done the alerting. The fix was never technical: one name, one channel, one stop rule, written down before the release.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The stability one-pager</h2>
+      <span class="tag demo">★ 20 min · everyone builds</span>
+    </div>
+    <p class="lede">One page, five blocks: the metric and its window, the alert threshold, who is paged on which channel, what stops a rollout, and how the number is written in a report. Fill it once for Kettle &amp; Co, where every crash figure is constructed because no real Tea Club crash data exists, then once for your own app, writing "ask" wherever you do not know. Anything the docs set is quoted; anything the team chose is marked "ours".</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 382" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Constructed decision path. Build 2.4.0 rolls out on Android and iOS, watched for its first 72 hours, our window. Two signals: signal 1, the velocity alert at the documented default of 1 percent of sessions and 25 users, which Kettle keeps, checked per 30-minute period; signal 2, crash-free sessions for build 2.4.0 over the first 72 hours against our floor of 99.5 percent, never compared across windows. The rule, ours: if either signal fires, the mobile developer halts the rollout and posts in the release channel within the hour, and the data team logs it. Worked numbers, constructed: 6,000 sessions, 42 ended in a crash, 1 minus 42 over 6,000 is 99.3 percent crash-free sessions, below the 99.5 percent floor, so the rollout halts.">
+        <defs>
+          <filter id="a3dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a3dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a3dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a3dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a3dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a3dK { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a3dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a3dW { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .a3dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="a3dH" x="30" y="26">KETTLE'S STABILITY ONE-PAGER AS A DECISION PATH (CONSTRUCTED)</text>
+
+        <g filter="url(#a3dSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="56" width="200" height="110" rx="12" fill="#FFEBD1"/>
+          <rect x="290" y="48" width="260" height="86" rx="12" fill="#FF9100"/>
+          <rect x="290" y="150" width="260" height="86" rx="12" fill="#FFC400"/>
+          <rect x="610" y="48" width="240" height="188" rx="12" fill="#5C3000"/>
+          <rect x="30" y="260" width="820" height="80" rx="12" fill="#FFFFFF"/>
+          <path d="M230 100 L284 90" marker-end="url(#a3dAr)"/>
+          <path d="M230 124 L284 188" marker-end="url(#a3dAr)"/>
+          <path d="M550 90 L604 120" marker-end="url(#a3dAr)"/>
+          <path d="M550 194 L604 164" marker-end="url(#a3dAr)"/>
+        </g>
+
+        <text class="a3dA" x="46" y="80">BUILD 2.4.0 ROLLS OUT</text>
+        <text class="a3dL" x="46" y="102">Android + iOS</text>
+        <text class="a3dS" x="46" y="124">first 72 hours watched</text>
+        <text class="a3dS" x="46" y="140">(our window, constructed)</text>
+
+        <text class="a3dH" x="306" y="72">SIGNAL 1 · VELOCITY ALERT</text>
+        <text class="a3dK" x="306" y="92">docs default: 1% of sessions and</text>
+        <text class="a3dK" x="306" y="108">25 users; we keep it (ours)</text>
+        <text class="a3dK" x="306" y="124">checked per 30-minute period</text>
+
+        <text class="a3dH" x="306" y="174">SIGNAL 2 · SESSIONS FLOOR</text>
+        <text class="a3dK" x="306" y="194">build 2.4.0, first 72 hours</text>
+        <text class="a3dK" x="306" y="210">our floor: 99.5% (ours, constructed)</text>
+        <text class="a3dK" x="306" y="226">never compared across windows</text>
+
+        <text class="a3dW" x="626" y="74">THE RULE (OURS)</text>
+        <text class="a3dW" x="626" y="98">either signal fires:</text>
+        <text class="a3dW" x="626" y="120">the mobile developer</text>
+        <text class="a3dW" x="626" y="140">halts the rollout and</text>
+        <text class="a3dW" x="626" y="160">posts in the release</text>
+        <text class="a3dW" x="626" y="180">channel within the hour;</text>
+        <text class="a3dW" x="626" y="204">the data team logs it</text>
+
+        <text class="a3dA" x="46" y="284">WORKED NUMBERS (CONSTRUCTED)</text>
+        <text class="a3dL" x="46" y="306">2.4.0, first 72 hours: 6,000 sessions, 42 ended in a crash: 1 - (42 / 6,000) = 99.3% crash-free sessions</text>
+        <text class="a3dL" x="46" y="326">below our 99.5% floor, so the rollout halts; reported as "crash-free sessions, 2.4.0, 72 h"</text>
+
+        <text class="a3dN" x="30" y="366">The docs give the alert mechanics. The floor, the window and the halt rule are Kettle's own choices.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - two signals, one rule, one owner; every Kettle number here is constructed and every threshold not from the docs is marked ours</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Pick the metric and fix its window.</strong> Write "users" or "sessions" and a window you will never change, because the docs say crash-free users "shouldn't be compared over different time periods". Mobile apps only; if you have a web app, write what it gets instead.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co: the metric (constructed)</span>During a rollout   crash-free sessions, per build, first 72 hours (ours)
+Monthly deck       crash-free users, Android and iOS separately, fixed 7-day window (ours)
+Web companion      no crash-free metric exists; Crashlytics for web is Preview and Blaze only
+Event type         fatal events only, as the docs calculate it</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the alert threshold, and say whose it is.</strong> Either the documented default, quoted exactly, or your own, marked "ours". Each app can have its own threshold, so write one line per app.</p>
+        <div class="prompt-box good"><span class="label">★ The threshold block</span>Velocity alert, Android   docs default: "1% of sessions and 25 users" (kept)
+Velocity alert, iOS       docs default: "1% of sessions and 25 users" (kept)
+Minimum users allowed     10 or more, per the docs
+Rollout floor             crash-free sessions 99.5% for the new build (ours, constructed)</div>
+      </div>
+      <div class="step">
+        <p><strong>Name who is paged, on which channel, and who is told.</strong> One role owns the alert. Velocity alerts are not sent by default, so the channel line is the one that makes the alert real.</p>
+        <div class="prompt-box good"><span class="label">★ Owner and channel (constructed)</span>Owner              the mobile developer, plus a named stand-in for holidays
+Channel            velocity alerts turned on in Settings &gt; Alerts, to email and Slack
+Can receive        needs firebase.projects.update (Owner, Editor or Firebase Admin)
+Can change it      needs firebasecrashlytics.config.update
+Informed           the data team (logs it), the marketing lead (pauses release promotion)</div>
+      </div>
+      <div class="step">
+        <p><strong>Write what stops a rollout.</strong> One sentence a tired person can follow at 4 pm on a Friday. This is a team rule, not a Firebase feature, so mark it "ours".</p>
+        <div class="prompt-box good"><span class="label">★ The stop rule (ours)</span>If a velocity alert fires on the new build, OR crash-free sessions for the
+new build fall below 99.5% in its first 72 hours, the mobile developer
+halts the rollout and posts in the release channel within the hour.
+Release Monitoring is the first screen opened.
+Worked example (constructed): 6,000 sessions, 42 crashed
+  1 - (42 / 6,000) = 99.3%  -&gt;  below 99.5%  -&gt;  halt</div>
+      </div>
+      <div class="step">
+        <p><strong>Write how the number appears in reports.</strong> The habit that ends the two-dashboard argument from Part 2.</p>
+        <div class="prompt-box good"><span class="label">★ The reporting line</span>Always:  &lt;value&gt;% crash-free &lt;users | sessions&gt;, &lt;platform&gt;, &lt;build or date range&gt;
+Example: 99.3% crash-free sessions, Android, build 2.4.0, first 72 hours (constructed)
+Never:   "stability 99%"</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The one-pager that pages nobody</span>Stability: 99%
+Alerts: on
+Owner: engineering
+(no users or sessions, no window, no channel, no person, no stop rule)</div>
+
+    <div class="callout tip">
+      <p><strong>Test the channel before the release, not during it.</strong> Ask the mobile developer to show you the velocity alert settings for each app in Settings &gt; Alerts, and who receives them. If the answer is "it's on by default", it is not: the docs say velocity alerts are not sent by default.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 4</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Fill the one-pager for your own app.</strong> All five blocks. Write "ask" where you do not know, and the role you will ask.</li>
+      <li><strong>Relabel one stability number.</strong> Find a crash or stability figure in a deck or dashboard and rewrite its label with users or sessions, platform and window.</li>
+      <li><strong>Ask who receives velocity alerts today.</strong> For each mobile app, which people, on which channel. If nobody, write that down; it is the most useful answer you can get.</li>
+      <li><strong>Find your web gap.</strong> If your product has a web app, write what stability signal you have for it, given that crash-free metrics and velocity alerts are mobile only.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and leader session 3 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · A constructed week: 10 installs, 4 sessions each, 40 sessions in all. Four sessions end in a crash, all four on the same install. What are crash-free users and crash-free sessions?</p>
+      <button class="qopt" type="button">A · 60% crash-free users, 90% crash-free sessions</button>
+      <button class="qopt" type="button">B · 90% crash-free users, 60% crash-free sessions</button>
+      <button class="qopt" type="button">C · 90% crash-free users, 90% crash-free sessions</button>
+      <button class="qopt" type="button">D · 96% crash-free users, 90% crash-free sessions</button>
+      <p class="qwhy">Users: <code>1 - (CRASHED_USERS / ALL_USERS)</code> = 1 - (1 / 10) = 90%, because a user is an installation and only one install crashed. Sessions: 1 - (4 / 40) = 90%. Spread the same four crashes over four installs and users drop to 60% while sessions stay at 90%.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · Kettle &amp; Co's project is on Blaze and the mobile developer sets up Crashlytics for the web companion. What does the web companion get?</p>
+      <button class="qopt" type="button">A · Error reports, as a Preview, with email alerts for new and regressed issues once turned on; no crash-free metrics and no velocity alerts</button>
+      <button class="qopt" type="button">B · The same as mobile: crash-free users, crash-free sessions and velocity alerts</button>
+      <button class="qopt" type="button">C · Crash-free sessions only, because a browser has no installations</button>
+      <button class="qopt" type="button">D · Nothing until the project moves back to Spark</button>
+      <p class="qwhy">Crashlytics for web is a Preview that needs Blaze, and "you get reports for errors". "Crash-free users and crash-free sessions aren't supported for web apps", "Velocity alerts aren't supported for web apps", and web email alerts for new and regressed issues "are not sent by default and must be turned on in the Firebase console".</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · A Friday release starts crashing at the documented default velocity threshold. Who should own that alert, and what has to be true for it to reach them?</p>
+      <button class="qopt" type="button">A · Nobody needs to own it; velocity alerts go to every project member by default</button>
+      <button class="qopt" type="button">B · The data team, because crash-free percentages are a metric</button>
+      <button class="qopt" type="button">C · The marketing lead, because the release was promoted</button>
+      <button class="qopt" type="button">D · The mobile developer, with a channel selected for velocity alerts and the receive permission; the data team informed</button>
+      <p class="qwhy">For mobile apps, velocity alerts "are not sent by default. To receive these alerts, you must (at minimum) select your preferred alerting channel", and receiving needs <code>firebase.projects.update</code>. The mobile developer can triage the issue and halt the rollout; the data team logs what it did to the metric.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Crashes, non-fatals, grouping into issues and variants, <code>app_exception</code> in Analytics</span><span class="note">Firebase Crashlytics, firebase.google.com/docs/crashlytics, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">User and session definitions, both formulas, aggregation over time, fatal events only, data collection traps, web not supported</span><span class="note">Understand crash-free metrics, firebase.google.com/docs/crashlytics/crash-free-metrics, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Five alert types, channels, Slack, Jira and PagerDuty not on web, velocity "percentage of users" wording</span><span class="note">Crashlytics alerts, firebase.google.com/docs/crashlytics/alerts, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Defaults on and off, velocity thresholds "1% of sessions and 25 users", trigger conditions, permissions, per-app thresholds</span><span class="note">Default Crashlytics alerts, firebase.google.com/docs/crashlytics/alerts-default, read 12 December 2026 (unit worded two ways against the alerts page; both shown)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Regressed issues and muting</span><span class="note">Crashlytics troubleshooting and FAQ, firebase.google.com/docs/crashlytics/troubleshooting, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Crashlytics for web: Preview, Blaze, Owner, CLI v15.35.0, error reports</span><span class="note">Get started with Crashlytics for web apps, firebase.google.com/docs/crashlytics/web/get-started, read 12 December 2026 (the A/B goal metrics table says web is not supported; both shown)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Crash-free users as a goal metric, "not supported for web applications"</span><span class="note">Create Remote Config experiments with A/B Testing, firebase.google.com/docs/ab-testing/abtest-config, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Release Monitoring dashboard, build visibility, comparisons</span><span class="note">Release monitoring, firebase.google.com/docs/release/release-monitoring, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Batch and realtime tables, streaming not on Spark, sandbox on Spark, no direct web export</span><span class="note">Export Crashlytics data to BigQuery, firebase.google.com/docs/crashlytics/bigquery-export, read 12 December 2026 (sandbox claim disputed by the next row; not taught as fact)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">BigQuery Data Transfer Service unsupported in the sandbox</span><span class="note">Try BigQuery using the sandbox, cloud.google.com/bigquery/docs/sandbox, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co, Tea Club, build 2.4.0, the grid, 6,000 sessions, the 99.5% floor, the 72-hour window and the stop rule</span><span class="note">Constructed: a fictional tea brand; every crash figure and team rule is ours, not from Firebase</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Which metric for rollouts and which for the monthly deck</span><span class="note">Our reading of the docs' guidance on when each metric fits</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Leader session 3 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>What is counted</b><span>Crashes, non-fatals and ANRs grouped into issues by a common point of failure. Crash-free metrics use fatal events only.</span></div>
+      <div class="cheat-item"><b>Users</b><span>An installation. Crash-free users = 1 - (crashed users / all users) over the selected period.</span></div>
+      <div class="cheat-item"><b>Sessions</b><span>Cold start, or foreground after 30+ minutes away. Crash-free sessions = 1 - (crashed sessions / all sessions).</span></div>
+      <div class="cheat-item"><b>The label rule</b><span>Users or sessions, platform, window. Never compare different windows.</span></div>
+      <div class="cheat-item"><b>Velocity alert</b><span>Default "1% of sessions and 25 users" in 30 minutes. Not sent by default: pick a channel. Mobile only.</span></div>
+      <div class="cheat-item"><b>The owner</b><span>The mobile developer owns the alert and the halt; the data team is informed and logs it.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Deciding with experiments. Remote Config and A/B Testing from a leader's chair: how Kettle &amp; Co's "Reorder reminder copy" experiment was set up, how to read the result the console shows, and when an experiment has run long enough to stop.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Leader session 3 of 6 · learn-firebase-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a2-what-analytics-counts.html">← Previous: What Analytics counts</a> &nbsp;·&nbsp; <a href="a4-deciding-with-experiments.html">Next: Deciding with experiments →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Leader session 6 of 6. Daily against streaming export, what the free BigQuery sandbox keeps and for how long, what Blaze bills, what a data-deletion request does and does not reach, and a ten-row hand-off scorecard for the Tea Club export.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="The BigQuery hand-off - learn firebase with phoebe">
+<meta property="og:description" content="Leader session 6 of 6. Which table to count, what the sandbox deletes after 60 days, who answers for deletion in the warehouse, and a scorecard that turns +10.0 points into -1.1.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/courses/a6-the-bigquery-hand-off.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The BigQuery hand-off - learn firebase with phoebe">
+<meta name="twitter:description" content="Leader session 6 of 6. Daily against streaming export, the sandbox's 60-day expiry, deletion in the warehouse, and the hand-off scorecard.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Leader session 6 · The BigQuery hand-off - learn firebase with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-firebase-with-phoebe</a> / Leader session 6 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Firebase with Phoebe · Leader track · Session 6 of 6</div>
+    <h1>The BigQuery <span class="accent">hand-off</span></h1>
+    <p class="sub">Everything in the last five sessions ends up as rows in a BigQuery dataset, and the moment it lands it becomes the data team's problem. Tonight we read the hand-off the way an auditor would: which table to count, what the free sandbox keeps and for how long, what the paid plan bills, and what happens to a customer's rows when they ask to be deleted. Then we score Kettle &amp; Co's whole setup on one page.</p>
+    <div class="chip-row">
+      <span class="chip level">🔴 Capstone</span>
+      <span class="chip audience">Data, product and engineering leaders</span>
+      <span class="chip audience">No code, no account</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Tables, plans, deletion</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: the hand-off scorecard</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co, the constructed tea brand, links its production project <code>kettle-teaclub-prod</code> to BigQuery. The dataset is <code>analytics_412000042</code>, streaming export is on, and the September tables are all there. The marketing lead wants the reorder reminder result by Friday; the finance partner wants to know what the warehouse costs; and a customer has just emailed asking to be deleted. Each of those questions is answered by a different part of the hand-off, and none of them is answered by the word "linked".</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A ten-row hand-off scorecard: each row a property of the export, the evidence for it, a score of pass, watch or fail, and one named owner. Kettle &amp; Co's constructed setup is the worked example, with every count taken from the bench in builder session 8. Plus one sentence for the room: the export is a copy the data team now owns, so the data team also owns which table is counted, how long it is kept, and how a deletion reaches it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers daily against streaming export and the intraday table</span>
+      <h2>Two tables for one day</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">Google Analytics can write a day into BigQuery two ways. The daily export lands once, a day later, as <code>events_YYYYMMDD</code>. The streaming export fills <code>events_intraday_YYYYMMDD</code> through the day and then removes it. A leader does not need to write the query. A leader needs to know which of the two tables a number was counted from, because one of them is a draft.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A timeline for 30 September at Kettle and Co, constructed. From midnight the streaming export fills events_intraday_20260930 within minutes, best-effort, on Blaze only. There is no daily table for 30 September yet. The next day, typically mid-afternoon, events_20260930 lands, and the intraday table is deleted once the daily table is complete. Late events keep updating the daily table for up to three days. Kettle's wildcard query read the intraday table as well, holding 362 rows twice.">
+        <defs>
+          <filter id="a6Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a6Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a6H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a6L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a6S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a6A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a6N { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a6K { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+        </style>
+
+        <text class="a6H" x="30" y="26">ONE DAY, TWO TABLES: 30 SEPTEMBER AT KETTLE &amp; CO (CONSTRUCTED)</text>
+
+        <g fill="none" stroke="#CDBFAE" stroke-width="1.5" stroke-linecap="round">
+          <path d="M520 62 L520 228" stroke-dasharray="4 5"/>
+          <path d="M520 112 L694 112" stroke-dasharray="4 5"/>
+        </g>
+
+        <g filter="url(#a6Sk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M150 66 L850 66"/>
+          <rect x="150" y="84" width="370" height="56" rx="10" fill="#FFEBD1"/>
+          <rect x="700" y="84" width="150" height="56" rx="10" fill="#FFFFFF" stroke-dasharray="6 5"/>
+          <rect x="690" y="160" width="160" height="56" rx="10" fill="#FF9100"/>
+          <path d="M520 188 L684 188" marker-end="url(#a6Ar)"/>
+          <rect x="150" y="236" width="700" height="46" rx="10" fill="#FFF7EC"/>
+          <rect x="150" y="300" width="700" height="46" rx="10" fill="#FFFFFF"/>
+        </g>
+
+        <text class="a6S" x="150" y="56">30 SEP, 00:00</text>
+        <text class="a6S" x="526" y="56">1 OCT, 00:00</text>
+        <text class="a6S" x="700" y="56">1 OCT, AFTERNOON</text>
+
+        <text class="a6A" x="30" y="106">STREAMING</text>
+        <text class="a6S" x="30" y="122">Blaze only</text>
+        <text class="a6L" x="166" y="106">events_intraday_20260930</text>
+        <text class="a6S" x="166" y="124">fills within minutes, best-effort, no completeness SLO</text>
+        <text class="a6S" x="712" y="104">deleted once the</text>
+        <text class="a6S" x="712" y="118">daily table is</text>
+        <text class="a6S" x="712" y="132">complete</text>
+
+        <text class="a6A" x="30" y="182">DAILY</text>
+        <text class="a6S" x="30" y="198">Spark or Blaze</text>
+        <text class="a6S" x="166" y="192">no daily table for 30 September yet</text>
+        <text class="a6S" x="532" y="180">typically mid-afternoon</text>
+        <text class="a6L" x="704" y="182">events_20260930</text>
+        <text class="a6K" x="704" y="200">lands next day</text>
+
+        <text class="a6A" x="30" y="262">LATE EVENTS</text>
+        <text class="a6L" x="166" y="256">Late events keep updating the daily table for up to three days</text>
+        <text class="a6S" x="166" y="272">setup page example: table 20220101 updated through 20220104; the two pages word it differently</text>
+
+        <text class="a6A" x="30" y="326">THE TRAP</text>
+        <text class="a6L" x="166" y="320">Kettle's wildcard events_* also read the intraday table</text>
+        <text class="a6S" x="166" y="336">362 rows the daily table already holds, counted twice (constructed). Count events_YYYYMMDD.</text>
+
+        <text class="a6N" x="30" y="368">Streaming is for watching today. The daily table is the one to count.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the intraday table is a draft that is deleted; the daily table is the record</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Daily, streaming, and which one to count<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The Google Analytics setup page describes the daily export as "Exports all the raw, unsampled event data once per day from the previous day", and its timing as "Typically exports mid-afternoon in your property's timezone, but can be delayed until later in the day or the next day". The streaming export gives "near realtime data (within minutes)", with a warning attached: "Best-effort service: operates without a completeness SLO and may contain data gaps".</p>
+        <p>Both tables can exist for the same day while that day is still running. The schema page says the intraday table "is deleted at the end of each day once events_YYYYMMDD is complete", and the setup page gives the rule a leader should repeat: "You should query events_YYYYMMDD rather than events_intraday_YYYYMMDD so you're querying a stable dataset for the day." Streaming is also a plan decision. The pricing plans page lists "BigQuery streaming for Analytics" among the paid features that "are not available for projects on the Spark pricing plan". Kettle is on Blaze, so it has both tables; a learner on a free project has only the daily one.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What the intraday table leaves out, and what never comes back<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The intraday table is not just early; it is thinner. The schema page marks <code>user_ltv</code> and <code>traffic_source</code> as not populated in intraday tables, and <code>is_active_user</code> as daily only. The setup page adds that for streaming, "New user and new session traffic source data is excluded from export". So an acquisition report built on the intraday table is missing its acquisition columns.</p>
+        <p>Three more lines belong on the leader's side of the hand-off. "Standard properties have a daily BigQuery Export limit of 1 million events." "Once you export data from Analytics to BigQuery, you cannot re-export it." And the time zone is load-bearing: "If the property time zone is changed, it will impact the BigQuery export, which may lead to data discrepancy or the daily export will be skipped." Kettle's property reports in Europe/London; nobody should change that to tidy up a dashboard.</p>
+        <p>Late events are worded two ways. The schema page says daily tables are updated "for up to three days after the dates of the events"; the setup page says "up to 2 calendar days, plus today" and gives an example in which table 20220101 is updated through 20220104. Teach the example and name both pages; do not pick one wording as the rule.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The wildcard that read the draft.</strong> In the constructed September export, an analyst counted <code>events_*</code> to get the whole month. The wildcard also matched <code>events_intraday_20260930</code>, so 362 rows that the daily table already held were counted twice. Nothing errored. The month simply looked a little busier than it was, and every number built on it inherited the extra rows. Builder session 8 removes them as rung 6 of the ladder.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers the BigQuery sandbox on Spark, retention and cost on Blaze</span>
+      <h2>What the free path keeps, and what the paid path bills</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A Spark project can still send its daily export to BigQuery, through the sandbox. The export page says a project on the no-cost Spark plan can use the BigQuery sandbox, "which provides no-cost trial access to BigQuery." The word that matters is "trial". The sandbox keeps data for a fixed time and refuses some features. Blaze removes those limits and replaces them with a bill.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two paths into BigQuery. On Spark, with no billing account, the project exports into the BigQuery sandbox: daily export only, tables expire after 60 days, 10 GiB of lifetime storage not refunded on deletion, 1 TiB of processed query data a month and no streaming. Linking a billing account moves the whole project to Blaze. On Blaze, Kettle's kettle-teaclub-prod exports daily and streaming tables into billed BigQuery: streaming at 0.05 dollars per gigabyte as read, queries billed by bytes processed with the first 1 TiB a month free, storage with the first 10 GiB a month free, expiry a setting the team owns.">
+        <defs>
+          <filter id="a6bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a6bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a6bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a6bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a6bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a6bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a6bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="a6bH" x="30" y="26">SAME EXPORT, TWO DESTINATIONS, CHOSEN BY THE PLAN</text>
+
+        <g filter="url(#a6bSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="200" height="116" rx="12" fill="#FFEBD1"/>
+          <rect x="310" y="44" width="540" height="116" rx="12" fill="#FFF7EC"/>
+          <path d="M230 102 L304 102" marker-end="url(#a6bAr)"/>
+          <path d="M130 162 L130 184" marker-end="url(#a6bAr)"/>
+          <rect x="30" y="190" width="200" height="106" rx="12" fill="#FF9100"/>
+          <rect x="310" y="190" width="540" height="106" rx="12" fill="#FFFFFF"/>
+          <path d="M230 243 L304 243" marker-end="url(#a6bAr)"/>
+        </g>
+
+        <text class="a6bA" x="46" y="70">SPARK PROJECT</text>
+        <text class="a6bL" x="46" y="94">no billing account</text>
+        <text class="a6bS" x="46" y="114">teaclub-sandbox-&lt;you&gt;</text>
+        <text class="a6bS" x="46" y="130">a learner's free project</text>
+
+        <text class="a6bA" x="326" y="70">BIGQUERY SANDBOX</text>
+        <text class="a6bL" x="326" y="92">daily export only: events_YYYYMMDD, no intraday import</text>
+        <text class="a6bL" x="326" y="110">tables automatically expire after 60 days</text>
+        <text class="a6bS" x="326" y="130">10 GiB lifetime storage, not refunded when data is deleted</text>
+        <text class="a6bS" x="326" y="146">1 TiB of processed query data a month; streaming and DML not supported</text>
+
+        <text class="a6bS" x="146" y="178">link a billing account: the whole project moves to Blaze</text>
+
+        <text class="a6bH" x="46" y="216">BLAZE PROJECT</text>
+        <text class="a6bL" x="46" y="238">kettle-teaclub-prod</text>
+        <text class="a6bL" x="46" y="258">billing account linked</text>
+        <text class="a6bL" x="46" y="278">(constructed)</text>
+
+        <text class="a6bA" x="326" y="216">BIGQUERY, BILLED</text>
+        <text class="a6bL" x="326" y="238">daily + streaming tables; streaming at $0.05 per GB as read</text>
+        <text class="a6bL" x="326" y="256">queries billed by bytes processed; first 1 TiB a month free</text>
+        <text class="a6bS" x="326" y="274">storage: first 10 GiB a month free; table expiry is a setting the team owns</text>
+        <text class="a6bS" x="326" y="288">a LIMIT clause does not reduce the bytes billed</text>
+
+        <text class="a6bN" x="30" y="320">Spark: daily tables that expire after 60 days. Blaze: daily plus live tables, expiry yours to set.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the sandbox trades money for a 60-day memory; Blaze trades the memory limit for a bill</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The sandbox, in its own words<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The BigQuery sandbox page lists the limits plainly. It "lets you experience BigQuery without providing a credit card or creating a billing account for your project". Storage: "You are granted a lifetime limit of 10 GiB of storage. This quota is not refunded upon data deletion." Compute: the same free tier "of 1 TiB of processed query data each month". Expiry: all tables, views and partitions "automatically expire after 60 days". The first item on its list of unsupported features is "Streaming data", and the Google Analytics schema page confirms that on the sandbox "there is no intraday import of events".</p>
+        <p>Put the expiry next to the daily tables and you get our reading, which no Firebase page states directly: a sandbox dataset holds a rolling window of roughly 60 days of <code>events_YYYYMMDD</code> tables, and the oldest day disappears as each new one lands. For a learner that is fine. For a business that wants year-on-year, it is a silent deadline. The sandbox page dates its limits 10 December 2026; re-verify them before you plan around them.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Retention applies to reports; the warehouse has its own clock<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Google Analytics has a data retention setting: 2 or 14 months for user-level data on a standard property. People assume it governs everything. The retention page says otherwise: "The data retention setting only affects explorations and funnel reports", and it "does not affect standard aggregated reports". The page does not mention BigQuery at all. What it says about Analytics' own servers is not a statement about the copy in your dataset.</p>
+        <p>The exported copy follows BigQuery's rules instead. On the sandbox that is the 60-day expiry. On Blaze the export page says that even after unlinking, "Any data already exported into BigQuery will persist for the allowed retention time, and storage and query charges may still apply." So the question "how long do we keep app events?" has two answers in two places, and the warehouse answer belongs to whoever owns the dataset. When a project leaves the sandbox, the sandbox page adds that "you should update the default expiration times for your BigQuery resources".</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What Blaze bills, and one disputed line<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>On Blaze, the export page says "you can use all the features of BigQuery", subject to BigQuery pricing with limited no-cost use. The BigQuery pricing page gives the free tier: "The first 10 GiB per month is free" for storage and "The first 1 TiB of query data processed per month is free." Queries on demand are billed by bytes processed, and one line is worth reading aloud to finance: "you're charged according to the data processed in the columns you select, even if you set an explicit LIMIT on the results." Streaming has its own price on the Google Analytics setup page: "You will incur additional BigQuery costs for using streaming export at the rate of $0.05 per gigabyte of data", with "1 gigabyte equates to approximately 600,000 Google Analytics events" as a rule of thumb. That price is as read on 12 December 2026; the BigQuery dollar rates vary by region, so re-verify them for yours rather than copying a figure.</p>
+        <p>One line is disputed and is not taught as fact. The Crashlytics export page says a Spark project can use the sandbox for its batch export. The sandbox page lists "BigQuery Data Transfer Service" as unsupported, and the Firebase export page talks about a transfer configuration for Crashlytics exports. Whether Crashlytics batch data really lands in a sandbox project is not settled by these pages; test it on a real Spark project before promising it.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The year-on-year that was not there.</strong> A constructed but familiar scene: a small team links its free project to BigQuery in spring and builds a retention dashboard on the export. In November the product lead asks for spring against autumn. The spring tables are gone. Nobody deleted them; the sandbox expired them after 60 days, exactly as its page says. The fix was a billing decision made six months too late, and the spring data could not be exported again.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers user-data deletion and who answers for the exported copy</span>
+      <h2>A deletion request has two addresses</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">When a Tea Club customer asks to be deleted, a leader has to know where their data lives. Analytics has its own deletion tool, and it works on the property. The BigQuery dataset is a copy that the deletion page never mentions. Treat them as two stores that need two steps, and write down who takes the second one.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A Tea Club customer asks for their data to be deleted, a constructed scene. The request reaches the Analytics property 412000042 as a data-deletion request, needing the Editor role, cancellable within 7 days, taking 7 to 63 days, replacing text while the event is still counted. Reports omit the data while the request is pending, and once complete it is not reversible. A dashed line to the BigQuery dataset analytics_412000042 is marked no documented hand-off: the deletion page does not mention exported rows, so Kettle needs its own step. The privacy page says customers, as data controllers, fulfil individuals' rights.">
+        <defs>
+          <filter id="a6cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a6cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a6cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a6cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a6cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a6cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a6cC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+          .a6cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="a6cH" x="30" y="26">ONE REQUEST, TWO STORES: THE PROPERTY HAS A TOOL, THE WAREHOUSE HAS AN OWNER</text>
+
+        <g fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round">
+          <path d="M455 172 L455 208" stroke-dasharray="5 5" marker-end="url(#a6cAr)"/>
+        </g>
+
+        <g filter="url(#a6cSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="190" height="120" rx="12" fill="#EAF1FE"/>
+          <rect x="290" y="50" width="330" height="120" rx="12" fill="#FF9100"/>
+          <rect x="660" y="50" width="190" height="120" rx="12" fill="#FFF7EC"/>
+          <rect x="30" y="214" width="230" height="96" rx="12" fill="#FFEBD1"/>
+          <rect x="290" y="214" width="560" height="96" rx="12" fill="#FFFFFF"/>
+          <path d="M220 110 L284 110" marker-end="url(#a6cAr)"/>
+          <path d="M620 110 L654 110" marker-end="url(#a6cAr)"/>
+        </g>
+
+        <text class="a6cC" x="46" y="74">THE REQUEST</text>
+        <text class="a6cL" x="46" y="96">a Tea Club customer</text>
+        <text class="a6cL" x="46" y="114">asks for their data</text>
+        <text class="a6cL" x="46" y="132">to be deleted</text>
+        <text class="a6cS" x="46" y="152">(constructed scene)</text>
+
+        <text class="a6cH" x="306" y="74">ANALYTICS PROPERTY 412000042</text>
+        <text class="a6cL" x="306" y="96">data-deletion request, Editor role</text>
+        <text class="a6cL" x="306" y="114">cancel within 7 days of creating it</text>
+        <text class="a6cL" x="306" y="132">7 to 63 days to process</text>
+        <text class="a6cL" x="306" y="150">text replaced, event still counted</text>
+
+        <text class="a6cA" x="676" y="74">REPORTS</text>
+        <text class="a6cL" x="676" y="96">omit the data while</text>
+        <text class="a6cL" x="676" y="114">the request is pending</text>
+        <text class="a6cL" x="676" y="132">not reversible once</text>
+        <text class="a6cL" x="676" y="150">complete</text>
+
+        <text class="a6cS" x="470" y="194">no documented hand-off</text>
+
+        <text class="a6cA" x="46" y="238">WHO ANSWERS FOR IT</text>
+        <text class="a6cL" x="46" y="258">Kettle, as data controller</text>
+        <text class="a6cS" x="46" y="276">privacy page: customers fulfil</text>
+        <text class="a6cS" x="46" y="292">individuals' rights</text>
+
+        <text class="a6cA" x="306" y="238">BIGQUERY: analytics_412000042</text>
+        <text class="a6cL" x="306" y="258">The deletion page does not mention rows already exported.</text>
+        <text class="a6cL" x="306" y="276">Kettle's step (ours): find the rows, delete them, log the date.</text>
+        <text class="a6cS" x="306" y="296">Sandbox lists DML as unsupported, so a row-level delete needs billing (our reading).</text>
+
+        <text class="a6cN" x="30" y="332">Two stores, two steps: on the pages read, the property request does not reach the warehouse.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the deletion tool works on the property; the exported copy needs a step someone owns</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>What a data-deletion request does in Analytics<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The data-deletion page describes a tool for text collected by event parameters and user properties. Deleted text is replaced with the marker <code>(data deleted)</code>, "but the event will still be counted in the overall metrics in your reports". You need the Editor role, you choose one of five deletion types (from deleting all parameters on all events to deleting selected user properties), and the dates follow the property's time zone. "You can cancel any request within 7 days from the time it was created." Processing takes between 7 and 63 days, the data must be more than 12 days old, and a property can hold at most 12 active requests at once. Once it completes, "the deletion of the data is not reversible".</p>
+        <p>It does not delete everything. "Analytics does not delete numeric parameters", nor a listed set of automatically collected ones such as <code>app_instance_id</code>, <code>country</code> and <code>platform</code>. Custom parameters are deleted only if they were registered as custom dimensions. And if consent mode is on, the page asks you to add seven calendar days to the end date, because consented data may feed behavioural models for that long.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The warehouse is silent, so the step is yours<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Read the data-deletion page end to end and it never mentions BigQuery or rows already exported. That silence is the finding: on the pages read, nothing says a request in the property reaches <code>analytics_412000042</code>. Do not fill the gap with a guess in either direction.</p>
+        <p>The Firebase privacy page says whose job it is. Firebase customers typically act as the data controller, and "Customers are responsible for obligations like fulfilling an individual's rights with respect to their personal data or information." It also notes that "Google Analytics is a separate service that can be used together with Firebase, and is subject to separate" terms. So Kettle needs its own warehouse step: find the customer's rows by <code>user_id</code> and the matching <code>user_pseudo_id</code>, remove them, and log the date. That runbook is our construction, not a documented feature.</p>
+        <p>One plan detail changes how. The sandbox lists "Data manipulation language (DML) statements" as unsupported, so a row-level delete is not available there; a sandbox team can only wait for the 60-day expiry or drop whole tables. The pricing page says "You are not charged for deleting datasets or tables". Putting those together is our reading, and the people who own privacy should confirm it.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Deleted in the report, present in the extract.</strong> A constructed but familiar scene: a customer's deletion request is processed in Analytics, and the privacy lead closes the ticket. Months later an analyst pulls a churn extract from BigQuery and finds the customer's <code>user_id</code> on every row. Nobody did anything wrong in the property. The second store simply had no owner, so the second step never happened.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The hand-off scorecard</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Ten rows, four columns: the property of the export, the evidence, a score of pass, watch or fail, and one owner. You score Kettle &amp; Co's constructed setup with the numbers the bench prints, then copy the empty rows for your own export. Every count below is constructed; your numbers will differ.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kettle and Co's September export, constructed. As delivered: 10,141 rows, the variant ahead by 10.0 points at p 0.014, revenue 8,505.11 pounds. Six checks sit in the middle: 183 exact duplicate rows, 474 rows with debug_mode 1, 525 rows with no user_pseudo_id, 126 rows whose UTC date differs from event_date, 362 intraday rows the daily table already holds, and 68 iOS 1.2.0 purchases with no value, near 1,003.50 pounds. Validated at rung 6: 9,122 rows, the variant behind by 1.1 points at p 0.596, no winner, revenue 6,214.11 pounds.">
+        <defs>
+          <filter id="a6dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a6dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a6dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a6dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .a6dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .a6dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .a6dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="a6dH" x="30" y="26">WHAT THE SCORECARD CHECKS, ON KETTLE'S SEPTEMBER EXPORT (CONSTRUCTED)</text>
+
+        <g filter="url(#a6dSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="180" height="270" rx="12" fill="#FFEBD1"/>
+          <rect x="260" y="50" width="360" height="40" rx="8" fill="#FFFFFF"/>
+          <rect x="260" y="96" width="360" height="40" rx="8" fill="#FFFFFF"/>
+          <rect x="260" y="142" width="360" height="40" rx="8" fill="#FFFFFF"/>
+          <rect x="260" y="188" width="360" height="40" rx="8" fill="#FFFFFF"/>
+          <rect x="260" y="234" width="360" height="40" rx="8" fill="#FFFFFF"/>
+          <rect x="260" y="280" width="360" height="40" rx="8" fill="#FFF7EC"/>
+          <rect x="670" y="50" width="180" height="270" rx="12" fill="#FFC400"/>
+          <path d="M210 185 L254 185" marker-end="url(#a6dAr)"/>
+          <path d="M620 185 L664 185" marker-end="url(#a6dAr)"/>
+        </g>
+
+        <text class="a6dA" x="46" y="76">AS DELIVERED</text>
+        <text class="a6dL" x="46" y="100">10,141 rows</text>
+        <text class="a6dL" x="46" y="124">variant +10.0 pts</text>
+        <text class="a6dS" x="46" y="140">p 0.014</text>
+        <text class="a6dL" x="46" y="164">revenue £8,505.11</text>
+        <text class="a6dS" x="46" y="190">what a dashboard shows</text>
+        <text class="a6dS" x="46" y="206">if nobody scores it</text>
+
+        <text class="a6dL" x="274" y="67">183 exact duplicate rows</text>
+        <text class="a6dS" x="274" y="83">drop the copies (rung 2)</text>
+        <text class="a6dL" x="274" y="113">474 rows with debug_mode = 1</text>
+        <text class="a6dS" x="274" y="129">developer traffic filter missing (rung 3)</text>
+        <text class="a6dL" x="274" y="159">525 rows with no user_pseudo_id</text>
+        <text class="a6dS" x="274" y="175">keep the revenue, leave the per-user maths (rung 4)</text>
+        <text class="a6dL" x="274" y="205">126 rows whose UTC date differs from event_date</text>
+        <text class="a6dS" x="274" y="221">count days by event_date (rung 5)</text>
+        <text class="a6dL" x="274" y="251">362 intraday rows the daily table already holds</text>
+        <text class="a6dS" x="274" y="267">read daily tables only (rung 6)</text>
+        <text class="a6dL" x="274" y="297">68 iOS 1.2.0 purchases with no value</text>
+        <text class="a6dS" x="274" y="313">no rung restores them: near £1,003.50</text>
+
+        <text class="a6dH" x="686" y="76">VALIDATED (RUNG 6)</text>
+        <text class="a6dL" x="686" y="100">9,122 rows</text>
+        <text class="a6dL" x="686" y="124">variant -1.1 pts</text>
+        <text class="a6dL" x="686" y="142">p 0.596, no winner</text>
+        <text class="a6dL" x="686" y="166">revenue £6,214.11</text>
+        <text class="a6dL" x="686" y="190">what the room</text>
+        <text class="a6dL" x="686" y="208">should decide on</text>
+
+        <text class="a6dN" x="30" y="344">All counts constructed for Kettle &amp; Co and printed by the bench in builder session 8. Your numbers will differ.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - six checks stand between the delivered export and a number a leader can sign</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Set up the sheet.</strong> Four columns and ten rows. The score has three values only: pass (nothing to do), watch (correct today, fragile), fail (a number built on it is wrong). One owner per row, a role, not a team.</p>
+        <div class="prompt-box good"><span class="label">★ The empty scorecard</span>#   Property of the export          Evidence                    Score   Owner
+1   Dataset and link
+2   Streaming and plan
+3   Which table is counted
+4   Debug traffic
+5   Duplicate rows
+6   Consent gaps
+7   Day boundaries
+8   Purchase values
+9   How long it is kept
+10  Deletion in the warehouse</div>
+      </div>
+      <div class="step">
+        <p><strong>Score the plumbing, rows 1 to 3.</strong> These come from the setup, not from counting. Row 3 is the one the wildcard broke.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co, rows 1 to 3 (constructed)</span>1  Dataset and link    analytics_412000042; Android, iOS and Web streams         pass    the data team
+2  Streaming and plan  kettle-teaclub-prod on Blaze; streaming on, billed per GB  watch   the finance partner
+3  Which table         wildcard events_* read events_intraday_20260930:          fail    the data team
+                       362 rows the daily table already holds</div>
+      </div>
+      <div class="step">
+        <p><strong>Score the data quality, rows 4 to 8.</strong> Each count is from the bench canon. Row 4 is the one that changes a decision: the 40 QA instances were all in the variant, and every one bought something.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co, rows 4 to 8 (constructed)</span>4  Debug traffic     474 rows with debug_mode = 1; no developer traffic filter     fail    the mobile developer
+                     experiment: +10.0 pts (p 0.014) as delivered,
+                     -1.1 pts (p 0.596) with debug removed
+5  Duplicate rows    183 exact copies, 6 of them purchases                         watch   the data team
+6  Consent gaps      525 rows with no user_pseudo_id (256 carry a user_id)         watch   the data team
+7  Day boundaries    126 rows whose UTC date differs from event_date               watch   the data team
+8  Purchase values   68 iOS 1.2.0 purchases with no currency and no value,        fail    the mobile developer
+                     near £1,003.50 at item prices</div>
+      </div>
+      <div class="step">
+        <p><strong>Score the governance, rows 9 and 10.</strong> These have no count. The evidence is a page and a name, or the absence of one.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co, rows 9 and 10 (constructed)</span>9   How long kept   Analytics retention covers explorations and funnel     watch   the data team
+                    reports, not BigQuery; no table expiry set on the
+                    dataset; nobody has decided how long to keep it
+10  Deletion        Analytics deletion requests run in the property;       fail    the data team, with
+                    no written step for rows in analytics_412000042                the privacy owner told</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the verdict in two sentences.</strong> One for the decision, one for the fixes. Name the rung beside every number.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co's verdict</span>As delivered, the reorder reminder variant wins by 10.0 points; with debug traffic
+removed it is -1.1 points, p 0.596, so there is no winner and we do not roll it out.
+Before the next experiment: a developer traffic filter, daily tables only, a fixed
+iOS purchase event, and a written deletion step for BigQuery.</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The scorecard that helps nobody</span>BigQuery export: linked, data flowing, looks fine
+(no table named, no counts, no owner, no word on retention or deletion)</div>
+
+    <div class="callout tip">
+      <p><strong>Score the hand-off before anyone reads a result from it.</strong> Every count above can be watched moving on the <a href="https://phoebefu6.github.io/learn-firebase-with-phoebe/courses/b8-the-export-validation-bench.html">export validation bench ↗</a>, rung by rung. Show the room rung 1 and rung 3 of the experiment readout side by side; it settles the argument faster than any slide.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>After the last session</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Score your own export.</strong> Copy the ten rows. Write "ask" in any evidence cell you cannot fill, and the name of the role you will ask.</li>
+      <li><strong>Find which table your numbers are counted from.</strong> Ask the person who owns the main dashboard whether it reads <code>events_YYYYMMDD</code>, the intraday table, or a wildcard that reads both.</li>
+      <li><strong>Find your expiry.</strong> Is the dataset on the sandbox, with tables that expire after 60 days, or on a billed project? If billed, who decided how long tables are kept, and where is that written?</li>
+      <li><strong>Walk one deletion request through.</strong> Pick a past request, or invent one. Write where it went in Analytics, and what, if anything, happened in BigQuery. If the second answer is "nothing", that is row 10.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and leader session 6 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · Kettle &amp; Co has both daily and streaming export on. Which table should the monthly report count?</p>
+      <button class="qopt" type="button">A · The intraday tables, because they arrive first and are the most current</button>
+      <button class="qopt" type="button">B · The daily events_YYYYMMDD tables, the stable record for each day</button>
+      <button class="qopt" type="button">C · Both, through a wildcard, so no event is missed</button>
+      <button class="qopt" type="button">D · Whichever table is larger on the day the report runs</button>
+      <p class="qwhy">The setup page: "You should query events_YYYYMMDD rather than events_intraday_YYYYMMDD so you're querying a stable dataset for the day." The intraday table is best-effort and is deleted once the daily table is complete; reading both through a wildcard held 362 rows twice in the constructed export.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · A learner links a free Spark project to BigQuery through the sandbox. What happens to the daily tables?</p>
+      <button class="qopt" type="button">A · They are kept for 14 months, the Analytics retention setting</button>
+      <button class="qopt" type="button">B · They are kept forever, because the sandbox is no-cost</button>
+      <button class="qopt" type="button">C · They are replaced by the intraday table each morning</button>
+      <button class="qopt" type="button">D · They automatically expire after 60 days, as all sandbox tables do</button>
+      <p class="qwhy">The sandbox page says tables, views and partitions "automatically expire after 60 days". The Analytics retention setting "only affects explorations and funnel reports", and the sandbox has no intraday import at all.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">3 · A customer's data-deletion request has completed in the Analytics property. What about their rows already exported to BigQuery?</p>
+      <button class="qopt" type="button">A · They are removed automatically, within the same 7 to 63 days</button>
+      <button class="qopt" type="button">B · They are replaced with "(data deleted)" by Google overnight</button>
+      <button class="qopt" type="button">C · The deletion page does not say; the exported copy needs a step the data team owns</button>
+      <button class="qopt" type="button">D · Exported rows cannot contain personal data, so nothing is needed</button>
+      <p class="qwhy">The data-deletion page never mentions BigQuery or exported rows. The Firebase privacy page says customers are responsible for "fulfilling an individual's rights with respect to their personal data or information". So the warehouse step needs a named owner.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Daily and streaming export, timing, best-effort, query the daily table, 1 million limit, no re-export, $0.05 per GB streaming, time zone change risk, late events example</span><span class="note">BigQuery Export, support.google.com/analytics/answer/9358801, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Intraday table deleted once daily is complete; fields missing from intraday; late events wording; no intraday import on the sandbox</span><span class="note">BigQuery Export schema, support.google.com/analytics/answer/7029846, read 12 December 2026 (late-events wording differs from the setup page; both shown)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Sandbox on Spark, all BigQuery features on Blaze, exported data persists after unlinking</span><span class="note">Export Firebase data into BigQuery, firebase.google.com/docs/projects/bigquery-export, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Sandbox: 10 GiB lifetime storage, 1 TiB a month, 60-day expiry, no streaming, no DML, no Data Transfer Service</span><span class="note">Try BigQuery using the sandbox, cloud.google.com/bigquery/docs/sandbox, read 12 December 2026 (page updated 10 December 2026; re-verify)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Free tier, bytes processed, the LIMIT line, free table deletion</span><span class="note">BigQuery pricing, cloud.google.com/bigquery/pricing, read 12 December 2026 (dollar rates vary by region; not quoted)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Streaming export not available on Spark</span><span class="note">Firebase pricing plans, firebase.google.com/docs/projects/billing/firebase-pricing-plans, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Retention options; the setting affects explorations and funnel reports only</span><span class="note">Data retention, support.google.com/analytics/answer/7667196, read 12 December 2026 (silent on BigQuery)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Deletion types, Editor role, 7-day cancel, 7 to 63 days, what is not deleted, consent mode extra days</span><span class="note">Data-deletion requests, support.google.com/analytics/answer/9940393, read 12 December 2026 (silent on exported rows)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Customers as data controllers; Analytics under separate terms</span><span class="note">Privacy and Security in Firebase, firebase.google.com/support/privacy, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Debug-mode events in the daily export by default; developer traffic filter</span><span class="note">DebugView, firebase.google.com/docs/analytics/debugview, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Crashlytics batch export into a sandbox project</span><span class="note">Export Crashlytics data to BigQuery, firebase.google.com/docs/crashlytics/bigquery-export, read 12 December 2026; disputed by the sandbox page's Data Transfer Service line, not taught as fact</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Rolling 60-day window, the warehouse deletion step, sandbox delete needs billing</span><span class="note">Our reading, combining the pages above; no page states it directly</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co, its project, dataset, scorecard rows, owners and every count</span><span class="note">Constructed: a fictional tea brand shared with the AppsFlyer course; counts printed by the bench in builder session 8</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">BigQuery SQL, cost tuning and modelling</span><span class="note">Not taught here; the export schema is named only, and BigQuery in depth belongs to a planned separate course</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Leader session 6 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Which table</b><span>Count events_YYYYMMDD. The intraday table is best-effort, thinner, and deleted once the daily table is complete.</span></div>
+      <div class="cheat-item"><b>The plan line</b><span>Streaming needs Blaze. Spark gets the daily export through the sandbox, nothing live.</span></div>
+      <div class="cheat-item"><b>Sandbox memory</b><span>Tables expire after 60 days; 10 GiB lifetime storage; 1 TiB of queries a month. Re-verify before planning.</span></div>
+      <div class="cheat-item"><b>Two clocks</b><span>Analytics retention covers explorations and funnel reports. The BigQuery copy keeps BigQuery's own expiry.</span></div>
+      <div class="cheat-item"><b>Two stores</b><span>A deletion request works on the property. The deletion page is silent on exported rows; the warehouse step needs an owner.</span></div>
+      <div class="cheat-item"><b>The headline</b><span>+10.0 pts as delivered, -1.1 pts validated (constructed). Score the hand-off before reading a result.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Where next</span>
+    <p>The leader track ends here. To see every number on tonight's scorecard being made, take the builder track's last three sessions: <a href="b6-the-export-schema.html">The export schema</a> flattens the rows, <a href="b7-validating-firebase-against-appsflyer.html">Validating Firebase against AppsFlyer</a> finds the duplicates, debug traffic and consent gaps, and <a href="b8-the-export-validation-bench.html">The export validation bench</a> turns +10.0 points into -1.1, one rung at a time.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Leader session 6 of 6 · learn-firebase-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a5-putting-ai-in-the-app.html">← Previous: Putting AI in the app</a> &nbsp;·&nbsp; <a href="../index.html">Course home →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

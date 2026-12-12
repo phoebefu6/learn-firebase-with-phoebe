@@ -1,0 +1,19 @@
+# Lead progress: learn-firebase-with-phoebe (one line per finished file)
+- 2026-12-12 scaffold: assets/app.js, style.css, mindmap.js copied from learn-appsflyer (retheme pending); donor scripts copied as materials/_donor-*
+- 2026-12-12 materials/sources: 70+ official pages fetched (fetch_docs.py, docs' own .md.txt export where offered)
+- 2026-12-12 materials/sources/digest-analytics.md, digest-export.md, digest-stability-experiments.md, digest-build-ai.md (4 digest agents, verbatim quotes + Spark verdicts)
+- 2026-12-12 materials/palette_check.py (exit 0) + assets/style.css retheme (Firebase Orange band, deep amber #994F00, cool #8AB4F8) + app.js identity (PASSPORT_KEY, journey arrays set by hand)
+- 2026-12-12 materials/official-course-map.md (sections 0-11; canon section 5 pending)
+- 2026-12-12 materials/build_teaclub_export.py + teaclub-export.json + assets/firebase-bench-data.js + data/*.csv (seed 20261212) and materials/bench_ref.py (python canon)
+- 2026-12-12 assets/firebase-bench.js (engine + b8 bench UI + a4 mini) ; run-bench-node.js ; compare-canon.py (861 values agree, planted 0.1% fault fails) ; print-canon.py -> map section 5 filled
+- 2026-12-12 materials/buildalong/b1_smoke.mjs + b3_rules_test.mjs + firestore.rules, outputs pinned (real emulator runs, firebase-tools 15.39.0)
+- 2026-12-12 rows clipped to the window, canon regenerated (861 values agree); buildalong b2/b6/b7 scripts + outputs pinned (Python 3.11.11, DuckDB 1.5.3)
+- 2026-12-12 materials/build-index.py -> index.html (landing, knowledge map, bench link)
+- 2026-12-12 courses/a1-what-firebase-is-to-a-data-team.html (hand-authored, quotes checked against sources)
+- 2026-12-12 courses/b8-the-export-validation-bench.html (hand-authored, bench mount, canon values only)
+- 2026-12-12 courses/b1-project-apps-and-the-emulator-suite.html (hand-authored, real emulator runs A and B)
+- 2026-12-12 materials/agent-brief.md + outlines/ (11 outlines)
+- 2026-12-12 courses/a2, b2, b3 (page agents, complete)
+- 2026-12-12 courses/a3 a4 a5 a6 b4 b5 b6 b7 (page agents, complete)
+- 2026-12-12 fixes: meta text, one open card, a6 divider, 31 muted-on-orange svg texts to ink, b1 Part 2 figure added
+- 2026-12-12 README.md, materials/lead-report.md; final gate 0, pre-publish 1 (og-cover only), contrast 0

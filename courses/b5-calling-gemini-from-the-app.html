@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 5 of 8. Brew Buddy in the Tea Club web companion: Firebase AI Logic on the Gemini Developer API, the Spark-safe route, with structured output and five guards on every request.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Calling Gemini from the app - learn firebase with phoebe">
+<meta property="og:description" content="Builder session 5 of 8. No Gemini key in the page, JSON that can only name a real blend, and App Check, quota, model name, safety and a kill switch around one call.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/courses/b5-calling-gemini-from-the-app.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Calling Gemini from the app - learn firebase with phoebe">
+<meta name="twitter:description" content="Builder session 5 of 8. Firebase AI Logic on Spark, structured output, App Check and the guards that keep one AI call safe.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 5 · Calling Gemini from the app - learn firebase with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-firebase-with-phoebe</a> / Builder session 5 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Firebase with Phoebe · Builder track · Session 5 of 8</div>
+    <h1>Calling <span class="accent">Gemini</span> from the app</h1>
+    <p class="sub">Brew Buddy is the one AI feature in the Tea Club web companion: a customer types how they like their tea, and the page answers with one blend from Kettle's catalogue, a brew time and a one-line reason. Tonight we wire it the way the Firebase AI Logic docs describe, on the free Spark plan, with no Gemini key in the page and five guards around every request. AI Logic has no emulator and calls a live service, so every line of code here is shown, from the Firebase docs, and nothing was run for this page.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Hands-on</span>
+      <span class="chip audience">Analysts and engineers</span>
+      <span class="chip audience">Your Spark project, a browser</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:3">3-18 · Route, schema, guards</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: the Brew Buddy module</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co, a constructed tea brand, wants its web companion to recommend a tea from a few words like "smoky, not bitter, for mornings". The marketing lead wants it live before the winter range; the finance partner wants to know it cannot run up a bill; the data team of three analysts wants the answer to be a blend they can count, not a paragraph. Session 4 already gave us two Remote Config parameters for this: <code>brew_buddy_enabled</code> (the kill switch, default false) and <code>ai_model_name</code> (default <code>gemini-3.5-flash-lite</code>, as read on 12 December 2026, re-verify). Tonight we use them.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you write it against your Spark project</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A Brew Buddy module for the web companion that initialises App Check before anything else, reads its model name and kill switch from Remote Config, calls Gemini through the Gemini Developer API backend with limited-use App Check tokens, asks for JSON that must match a schema, and handles the blocked, throttled and retired-model cases. Plus a "before you deploy" checklist you can hand to whoever ships it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the two Gemini API providers, Spark versus Blaze, and where the key lives</span>
+      <h2>The Spark-safe route: the Gemini Developer API</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Firebase AI Logic lets the browser call Gemini through client SDKs, with Firebase in the middle. It offers two providers, and on a free project only one of them works. The AI Logic FAQ puts it in one table row: the Gemini Developer API is "Available on both the no-cost Spark pricing plan and the pay-as-you-go Blaze pricing plan", while the Agent Platform Gemini API (formerly Vertex AI) "Always requires the pay-as-you-go Blaze pricing plan". The get-started guide agrees and recommends the Gemini Developer API, "which lets you get started quickly at no cost."</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 358" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three boxes left to right. The Tea Club web companion runs the firebase/ai client SDK and sends the config object, an App Check token, the prompt and the schema, and holds no Gemini API key. In the middle, the Firebase AI Logic API is the gateway: it checks the App Check token, applies the per-user limit and authorises with its own service agent, so there is no key in your code. On the right, the Gemini Developer API, free tier on Spark, where only models marked billing not required can be used, for example gemini-3.5-flash-lite as read on 12 December 2026. The Agent Platform Gemini API always needs Blaze and is not used here. Below, a red wrong-way panel: a Gemini API key pasted into the page's JavaScript; AI Logic no longer uses standard Gemini API keys and the FAQ says not to add one to your codebase.">
+        <defs>
+          <filter id="b5Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b5Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b5H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b5L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b5S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b5A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b5C { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+          .b5W { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #991B1B; }
+        </style>
+
+        <text class="b5H" x="30" y="26">THE PAGE HOLDS NO GEMINI KEY: FIREBASE AI LOGIC SITS BETWEEN THE BROWSER AND GEMINI</text>
+
+        <g filter="url(#b5Sk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="46" width="240" height="196" rx="12" fill="#FFEBD1"/>
+          <rect x="320" y="46" width="240" height="196" rx="12" fill="#FF9100"/>
+          <rect x="610" y="46" width="240" height="196" rx="12" fill="#EAF1FE"/>
+          <path d="M272 110 L314 110" marker-end="url(#b5Ar)"/>
+          <path d="M562 110 L604 110" marker-end="url(#b5Ar)"/>
+          <path d="M604 176 L566 176" marker-end="url(#b5Ar)"/>
+          <path d="M314 176 L276 176" marker-end="url(#b5Ar)"/>
+          <rect x="30" y="262" width="820" height="58" rx="10" fill="#FEF2F2" stroke="#991B1B" stroke-dasharray="7 5"/>
+        </g>
+
+        <text class="b5A" x="44" y="70">TEA CLUB WEB COMPANION</text>
+        <text class="b5L" x="44" y="94">firebase/ai client SDK</text>
+        <text class="b5S" x="44" y="116">sends the config object,</text>
+        <text class="b5S" x="44" y="132">an App Check token,</text>
+        <text class="b5S" x="44" y="148">the prompt and the schema</text>
+        <text class="b5C" x="44" y="180">holds no Gemini API key</text>
+        <text class="b5S" x="44" y="206">on localhost while you build,</text>
+        <text class="b5S" x="44" y="222">your hosted site when live</text>
+
+        <text class="b5H" x="334" y="70">FIREBASE AI LOGIC API</text>
+        <text class="b5L" x="334" y="94">the gateway in between</text>
+        <text class="b5L" x="334" y="118">checks the App Check token</text>
+        <text class="b5L" x="334" y="142">applies the per-user limit</text>
+        <text class="b5L" x="334" y="166">authorises with its own</text>
+        <text class="b5L" x="334" y="190">service agent (P4SA)</text>
+        <text class="b5L" x="334" y="222">so no key lives in your code</text>
+
+        <text class="b5C" x="624" y="70">GEMINI DEVELOPER API</text>
+        <text class="b5L" x="624" y="94">free tier on Spark</text>
+        <text class="b5S" x="624" y="116">Spark: only models marked</text>
+        <text class="b5S" x="624" y="132">billing not required, e.g.</text>
+        <text class="b5S" x="624" y="148">gemini-3.5-flash-lite</text>
+        <text class="b5S" x="624" y="164">(as read 12 Dec 2026)</text>
+        <text class="b5A" x="624" y="200">Agent Platform Gemini API:</text>
+        <text class="b5S" x="624" y="216">always Blaze; not used here</text>
+
+        <text class="b5W" x="44" y="284">WRONG WAY · a Gemini API key pasted into the page's JavaScript</text>
+        <text class="b5S" x="44" y="304">AI Logic no longer uses standard Gemini API keys, and the FAQ says not to add one to your codebase.</text>
+
+        <text class="b5S" x="30" y="342">Kettle &amp; Co is constructed. The route, the key rule and the plan rows are from the AI Logic FAQ and models page.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the browser talks to Firebase, Firebase talks to Gemini, and the only secret is one your code never sees</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Which provider, on which plan<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Two pages decide this. The FAQ's comparison table gives the plan rule above. The pricing page explains what the free route actually is: to use the Gemini Developer API "free tier", you do <em>not</em> link your project to a Cloud Billing account, which means the project is on Spark; the "paid tiers" need a billing account, which means Blaze. The same page warns that some models, "especially preview models and media-generating models", might require billing.</p>
+        <p>The models page then marks each model. As read on 12 December 2026: <code>gemini-4-hydrogen</code> (released 12 November 2026), <code>gemini-3.8-flash</code> and <code>gemini-3.5-flash-lite</code> are marked billing not required; <code>gemini-4-neon</code>, <code>gemini-4-carbon</code> and the Nano Banana image models need Blaze "regardless of your Gemini API provider". Model names in this product move monthly; re-verify before you rely on any of them. Brew Buddy uses <code>gemini-3.5-flash-lite</code> because that is Kettle's Remote Config default from session 4.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Where the key went<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Older tutorials put a Gemini API key in the app. That is gone. The FAQ says "Firebase AI Logic no longer uses standard Gemini API keys" for the Gemini Developer API; authorisation now runs through a Google-managed service account named the Firebase AI Logic Service Agent, provisioned for you. It also says plainly that "you should <em>not</em> add a Gemini API key into your app's codebase."</p>
+        <p>What your page does carry is the Firebase config object, including its <code>apiKey</code> field. The production checklist explains why that is not a secret in the same sense: "Firebase-related APIs use API keys only to <em>identify</em> the Firebase project or app, <em>not for authorization</em> to call the API." Protection comes from App Check and the limits in Part 3, not from hiding the config.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The two renames that break old tutorials<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The product was called "Vertex AI in Firebase" with the package <code>firebase/vertexai</code>; it is now Firebase AI Logic, imported from <code>firebase/ai</code>. Then in mid-2026 Google Cloud renamed Vertex AI, and the FAQ now calls the second provider the "Agent Platform Gemini API". On web, <code>VertexAIBackend</code> became <code>AgentPlatformBackend</code> (from JS SDK v12.17.0), and the old name was removed in v13.0.0. Brew Buddy never touches either: it uses <code>GoogleAIBackend</code>, the Gemini Developer API backend.</p>
+        <p>One more trap if your organisation ever moves the project to Blaze for something else: the FAQ notes that on Blaze "<em>all calls</em> to the Gemini Developer API are pay-as-you-go." Upgrading the plan for, say, streaming export changes the cost of Brew Buddy too.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The key in the bundle.</strong> A constructed but familiar scene: a weekend prototype calls a model straight from the browser with an API key in a JavaScript constant. The prototype ships, someone opens the developer tools, copies the key, and the project's quota is spent on someone else's traffic within days. The AI Logic design removes the thing that leaked: there is no model key in the page to copy, and the request has to arrive with an App Check token from your registered app.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers structured output, response schemas and required fields</span>
+      <h2>Brew Buddy with structured output: taste note in, JSON out</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A recommender that answers in prose is hard to render and impossible to count. The structured output guide says the Gemini API "returns responses as unstructured text by default", and shows how to pass a response schema so the model returns JSON in the shape you define. For Brew Buddy the shape is three fields: <code>blend</code>, <code>brewMinutes</code> and <code>why</code>. The trick that matters for a data team is making <code>blend</code> an enum of the real catalogue, so the model cannot recommend a tea Kettle does not sell.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="On the left, three inputs: what the user types, smoky, not bitter, for mornings; our instruction, pick one blend from Kettle's catalogue for this taste note and say why in one line; and the responseSchema, a Schema.object with blend as a Schema.enumString of five constructed catalogue names, brewMinutes as Schema.number and why as Schema.string. All three feed generateContent in the middle, with responseMimeType application/json. On the right, result.response.text parsed as JSON: blend Lapsang Souchong, brewMinutes 4, and a one-line why. It is labelled as the shape the schema allows, not a real response, because nothing was run. Blend can only be one of the five. Footnote: Firebase AI Logic SDKs treat every field as required unless it is listed in optionalProperties.">
+        <defs>
+          <filter id="b5bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b5bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b5bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b5bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b5bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b5bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b5bC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+          .b5bN { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+        </style>
+
+        <text class="b5bH" x="30" y="26">A TASTE NOTE AND A SCHEMA GO IN; AN OBJECT WITH THREE REQUIRED FIELDS COMES OUT</text>
+
+        <g filter="url(#b5bSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="46" width="300" height="70" rx="10" fill="#FFEBD1"/>
+          <rect x="30" y="130" width="300" height="74" rx="10" fill="#FFF7EC"/>
+          <rect x="30" y="218" width="300" height="124" rx="10" fill="#FFC400"/>
+          <rect x="370" y="148" width="170" height="86" rx="10" fill="#FF9100"/>
+          <rect x="580" y="46" width="270" height="296" rx="12" fill="#EAF1FE"/>
+          <path d="M330 82 L364 166" marker-end="url(#b5bAr)"/>
+          <path d="M330 168 L364 186" marker-end="url(#b5bAr)"/>
+          <path d="M330 278 L364 216" marker-end="url(#b5bAr)"/>
+          <path d="M540 192 L574 192" marker-end="url(#b5bAr)"/>
+        </g>
+
+        <text class="b5bA" x="44" y="68">WHAT THE USER TYPES</text>
+        <text class="b5bL" x="44" y="94">"smoky, not bitter, for mornings"</text>
+
+        <text class="b5bA" x="44" y="152">OUR INSTRUCTION (PROMPT TEXT)</text>
+        <text class="b5bS" x="44" y="172">Pick one blend from Kettle's catalogue</text>
+        <text class="b5bS" x="44" y="188">for this taste note; say why in one line.</text>
+
+        <text class="b5bH" x="44" y="240">responseSchema · Schema.object</text>
+        <text class="b5bL" x="44" y="262">blend · Schema.enumString</text>
+        <text class="b5bN" x="44" y="280">five constructed catalogue names</text>
+        <text class="b5bL" x="44" y="302">brewMinutes · Schema.number()</text>
+        <text class="b5bL" x="44" y="324">why · Schema.string()</text>
+
+        <text class="b5bL" x="384" y="176">generateContent</text>
+        <text class="b5bN" x="384" y="198">responseMimeType</text>
+        <text class="b5bN" x="384" y="214">application/json</text>
+
+        <text class="b5bC" x="594" y="70">result.response.text()</text>
+        <text class="b5bS" x="594" y="88">then JSON.parse (our step)</text>
+        <text class="b5bL" x="594" y="118">{</text>
+        <text class="b5bL" x="606" y="140">"blend": "Lapsang Souchong",</text>
+        <text class="b5bL" x="606" y="162">"brewMinutes": 4,</text>
+        <text class="b5bL" x="606" y="184">"why": "Pine-smoked, low</text>
+        <text class="b5bL" x="606" y="202">bitterness, made for mornings"</text>
+        <text class="b5bL" x="594" y="224">}</text>
+        <text class="b5bS" x="594" y="256">the shape the schema allows,</text>
+        <text class="b5bS" x="594" y="272">not a real response: nothing</text>
+        <text class="b5bS" x="594" y="288">was run for this page</text>
+        <text class="b5bC" x="594" y="318">blend can only be one of the five</text>
+
+        <text class="b5bS" x="30" y="364">Firebase AI Logic SDKs treat every field as required unless it is listed in optionalProperties.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the enum is the guard: the model can choose among Kettle's blends, never invent one; the catalogue and the example are constructed</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The schema, built from the documented builders<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The guide's web sample imports <code>Schema</code> from <code>firebase/ai</code> alongside <code>getAI</code>, <code>getGenerativeModel</code> and <code>GoogleAIBackend</code>, and builds the schema with <code>Schema.object</code>, <code>Schema.array</code>, <code>Schema.string()</code> and <code>Schema.number()</code>. Enums use <code>Schema.enumString({ enum: [...] })</code>. The schema goes into the model's <code>generationConfig</code> as <code>responseSchema</code>, with <code>responseMimeType: "application/json"</code>. The guide also lists <code>text/x.enum</code>, for when you want a single enum value back rather than an object.</p>
+        <p>Kettle's catalogue for Brew Buddy is five constructed blend names: Assam Breakfast, Lapsang Souchong, Sencha Morning, Uji Matcha and Earl Grey Blue. Using them as the enum means a recommendation is always a product the web companion can link to and the data team can join on.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Required by default, the opposite of the server SDKs<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The considerations list on the structured output guide has the line most people miss: for Firebase AI Logic SDKs, "all fields are considered <em>required</em> unless you specify them as optional in an <code>optionalProperties</code> array", and this is "opposite from the default behavior of the two Gemini API providers" when you use their server SDKs or call the API directly. If a teammate prototyped the prompt in a server notebook, their optional fields become required when the same schema moves into the web companion.</p>
+        <p>Two more from the same list: "The size of the response schema counts towards the input token limit", so a 300-item catalogue enum is not free; and an unsupported schema field is ignored rather than rejected, so a typo in a field option fails silently. Keep the schema small and read the response before you trust it.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The prompt itself belongs elsewhere<span class="mini">1 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>How to word the instruction, how many examples to give and how to test prompts are taught in <a href="https://phoebefu6.github.io/learn-prompt-engineering-with-phoebe/">Learn prompt engineering with Phoebe</a>. This session owns only the Firebase side: getting the call there and back safely.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The blend that never existed.</strong> Kettle &amp; Co (constructed): in the first internal test, Brew Buddy ran without a schema and answered "Try our Smoky Sunrise, steeped for three to four minutes". There is no Smoky Sunrise. The mobile developer could not link it to a product page, and the data team could not count recommendations by blend because every answer was worded differently. Turning <code>blend</code> into an enum of the five real names fixed both problems in one line of schema.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers App Check, the per-user limit, the model name in Remote Config, safety settings, errors and the kill switch</span>
+      <h2>Five guards on one request</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A Brew Buddy request passes five guards, in order. Two are yours and run in the page before anything is sent: the kill switch and the model name, both from Remote Config. Two are checked by Firebase: the App Check token and the per-user rate limit. The last applies to the prompt and the response: safety settings. Each guard has a documented failure, and the error codes page names them.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 384" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five rows, one per guard, each with what happens when it trips. 1, kill switch brew_buddy_enabled, a Remote Config boolean default false read in the page: when false the button stays hidden and no request is sent. 2, model name ai_model_name, a Remote Config string default gemini-3.5-flash-lite: a retired name returns a 404 error; fix it by changing the parameter, not the release. 3, an App Check token on the request, debug provider on localhost and reCAPTCHA Enterprise live: with no valid token the call fails with 403 PERMISSION_DENIED; enforced for AI Logic since 2 November 2026. 4, per-user rate limit, the AI Logic API quota, default 100 requests per minute per user: over the limit returns a 429 error, and a billing-only model on Spark also returns 429. 5, safety settings, categories you do not list are off by default: a blocked prompt shows in promptFeedback, a blocked response has finishReason SAFETY; core protections stay on regardless.">
+        <defs>
+          <filter id="b5cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b5cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b5cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b5cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b5cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b5cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b5cC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+        </style>
+
+        <text class="b5cH" x="30" y="26">ONE BREW BUDDY REQUEST, FIVE GUARDS IN THE ORDER IT MEETS THEM</text>
+        <text class="b5cA" x="30" y="44">THE GUARD</text>
+        <text class="b5cA" x="470" y="44">WHEN IT TRIPS</text>
+
+        <g filter="url(#b5cSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="54" width="380" height="46" rx="8" fill="#FFF7EC"/>
+          <rect x="30" y="112" width="380" height="46" rx="8" fill="#FFF7EC"/>
+          <rect x="30" y="170" width="380" height="46" rx="8" fill="#FFEBD1"/>
+          <rect x="30" y="228" width="380" height="46" rx="8" fill="#FFEBD1"/>
+          <rect x="30" y="286" width="380" height="46" rx="8" fill="#EAF1FE"/>
+          <rect x="470" y="54" width="380" height="46" rx="8" fill="#FFFFFF"/>
+          <rect x="470" y="112" width="380" height="46" rx="8" fill="#FFFFFF"/>
+          <rect x="470" y="170" width="380" height="46" rx="8" fill="#FFFFFF"/>
+          <rect x="470" y="228" width="380" height="46" rx="8" fill="#FFFFFF"/>
+          <rect x="470" y="286" width="380" height="46" rx="8" fill="#FFFFFF"/>
+          <path d="M412 77 L464 77" marker-end="url(#b5cAr)"/>
+          <path d="M412 135 L464 135" marker-end="url(#b5cAr)"/>
+          <path d="M412 193 L464 193" marker-end="url(#b5cAr)"/>
+          <path d="M412 251 L464 251" marker-end="url(#b5cAr)"/>
+          <path d="M412 309 L464 309" marker-end="url(#b5cAr)"/>
+        </g>
+
+        <text class="b5cL" x="44" y="73">1 · Kill switch: brew_buddy_enabled</text>
+        <text class="b5cS" x="44" y="91">Remote Config boolean, default false, read in the page</text>
+        <text class="b5cL" x="484" y="73">false: the button stays hidden</text>
+        <text class="b5cS" x="484" y="91">no request is sent at all</text>
+
+        <text class="b5cL" x="44" y="131">2 · Model name: ai_model_name</text>
+        <text class="b5cS" x="44" y="149">Remote Config string, default gemini-3.5-flash-lite</text>
+        <text class="b5cL" x="484" y="131">retired name: 404 error</text>
+        <text class="b5cS" x="484" y="149">fix: change the parameter, not the release</text>
+
+        <text class="b5cL" x="44" y="189">3 · App Check token on the request</text>
+        <text class="b5cS" x="44" y="207">debug provider on localhost; reCAPTCHA Enterprise live</text>
+        <text class="b5cL" x="484" y="189">no valid token: 403 PERMISSION_DENIED</text>
+        <text class="b5cS" x="484" y="207">enforced for AI Logic since 2 November 2026</text>
+
+        <text class="b5cL" x="44" y="247">4 · Per-user rate limit</text>
+        <text class="b5cS" x="44" y="265">AI Logic API quota, default 100 RPM per user</text>
+        <text class="b5cL" x="484" y="247">over the limit: 429 error</text>
+        <text class="b5cS" x="484" y="265">also 429: a billing-only model on Spark</text>
+
+        <text class="b5cL" x="44" y="305">5 · Safety settings</text>
+        <text class="b5cS" x="44" y="323">categories you do not list are OFF by default</text>
+        <text class="b5cL" x="484" y="305">blocked: promptFeedback or SAFETY</text>
+        <text class="b5cS" x="484" y="323">core protections stay on regardless</text>
+
+        <text class="b5cS" x="30" y="354">Guards 1 and 2 run in your page before any call. Guards 3 and 4 are checked by Firebase AI Logic.</text>
+        <text class="b5cS" x="30" y="370">Guard 5 applies to the prompt and the response. Error texts are from the AI Logic error codes page.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - every guard has a named failure; the parameter names and defaults are Kettle's constructed setup from session 4</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>App Check: debug provider locally, reCAPTCHA Enterprise in production<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>App Check is not optional any more. The AI Logic App Check page: "On November 2, 2026, Firebase automatically enforced Firebase App Check for Firebase AI Logic in all projects". The get-started workflow enforces it during setup, which is why the guide says you will need the App Check <em>debug provider</em> for local development. Without a valid token the call fails with the error code page's 403, <code>PERMISSION_DENIED: To access this model, you must enforce Firebase App Check.</code> Projects that unenforced it to buy time get no second extension: on 21 January 2027 "Firebase will automatically re-enforce App Check and it can't be unenforced" (as read on 12 December 2026, re-verify).</p>
+        <p>Locally, the debug provider page has you set <code>self.FIREBASE_APPCHECK_DEBUG_TOKEN = true</code> before calling <code>initializeAppCheck</code>, open the browser console, copy the printed <code>AppCheck debug token</code>, and register it under <strong>Security</strong> &gt; <strong>App Check</strong> &gt; <strong>Apps</strong> &gt; <strong>Manage debug tokens</strong>. Two warnings from that page: never enable localhost debugging by adding <code>localhost</code> to reCAPTCHA's allowed domains, and never commit the debug token or ship the debug build. In production the web provider is reCAPTCHA Enterprise, with a score-based Web key; App Check is a no-cost product, and reCAPTCHA Enterprise is no-cost for 10,000 assessments a month.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The model name and the kill switch live in Remote Config<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The get-started guide says that once you develop seriously, "we <em>strongly</em> recommend using Firebase Remote Config or server prompt templates" so the model name can change without a release. The AI Logic Remote Config guide repeats it: "We strongly recommend implementing Remote Config for remotely changing the model name in your app." The models page shows why: "a request using a retired model name returns a 404 error", and on the Gemini Developer API requests to <code>gemini-2.5-flash</code> are routed to <code>gemini-3.5-flash-lite</code> starting 1 December 2026. A hard-coded name is a future outage with a date on it. The models page also advises against <code>-latest</code> aliases "(even during development)".</p>
+        <p>The same Remote Config guide lists "Use feature flags to quickly expose or hide generative AI features in your app." That is <code>brew_buddy_enabled</code>: default false, so a fresh install and a failed fetch both leave the feature off, and turning it off in an incident is one console publish.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The per-user limit, and what it cannot do<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The Firebase AI Logic API sits between the client SDKs and your Gemini provider, and its quota works as a per-user limit. The quotas page: "The default rate limit is 100 RPM per user." It counts "Generate content requests" per user, per region, per minute, and is not based on model. The page calls 100 RPM "quite high" and recommends adjusting it, in the Google Cloud console on the Firebase AI Logic API page under <strong>Manage</strong> &gt; <strong>Quotas &amp; System Limits</strong>, which needs the <code>serviceusage.quotas.update</code> permission.</p>
+        <p>Two limits on the limit. Currently "there isn't a way to set the rate limit for a specific user", so a subscriber cannot get more than a free member. And your provider's own limits still apply, "which take precedence over the Firebase AI Logic API". The free-tier request numbers for the Gemini Developer API are not on the pages read; the quotas page links out for them.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Safety settings and the errors you will actually see<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The safety settings page describes two layers: built-in core protections that "can't be modified or disabled", and configurable filters. The default surprises people: "configurable safety filters for harm categories that aren't specified in your app are <strong>OFF</strong>". If you want a filter, list it. On web you pass <code>safetySettings</code> into <code>getGenerativeModel</code>, each entry a <code>HarmCategory</code> (for example <code>HARM_CATEGORY_HARASSMENT</code>, <code>HARM_CATEGORY_HATE_SPEECH</code>) with a <code>HarmBlockThreshold</code> (<code>BLOCK_LOW_AND_ABOVE</code>, <code>BLOCK_MEDIUM_AND_ABOVE</code>, <code>BLOCK_ONLY_HIGH</code>, <code>BLOCK_NONE</code> or <code>OFF</code>). A blocked prompt shows up in <code>promptFeedback</code>; a blocked response has <code>finishReason</code> <code>"SAFETY"</code>.</p>
+        <p>From the error codes page, the four Brew Buddy will meet: 403 <code>PERMISSION_DENIED</code> (App Check); 404 <code>Firebase AI Logic genai config not found</code>, which "usually means that a setting for Firebase AI Logic is misconfigured or missing", typically no provider set up yet; 404 "was not found or your project does not have access to it" for an invalid or retired model; and 429, either quota or "You're attempting to use a model or a feature that requires billing, but your Firebase project is on the Spark pricing plan." That last one is why the Spark-safe model list in Part 1 matters.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Docs disagree: how to read the response text<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The get-started guide, the generate-text guide and the structured output guide all read the answer as <code>result.response.text()</code>, a method on <code>result.response</code>. The safety settings page's web sample names the value returned by <code>generateContent</code> <code>response</code> and logs <code>response.text</code>, a property with no call, and reads <code>promptFeedback</code> from that same object. Both are official pages, read on 12 December 2026. Nothing was run for this page, so we do not settle it here: the build-along follows the three pages that agree, and the homework asks you to log the result object once and see which shape your SDK version returns.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The Monday the AI feature stopped.</strong> A constructed but familiar scene: a team ships an AI helper in August with no App Check, because the tutorial they followed predates it. On 2 November every request starts failing with a 403. The fix is a release with App Check in it, and the mobile builds take a week in review. Kettle's web companion avoids this twice over: App Check is in the first lines of the module, and <code>brew_buddy_enabled</code> lets the marketing lead hide the button the same hour, instead of leaving customers a button that errors.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The Brew Buddy module, line by line</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">A written code walk-through for the Tea Club web companion on your own Spark project (<code>teaclub-sandbox-&lt;you&gt;</code> from session 1). Every Firebase call is shown, from the Firebase docs, and each step names the page it came from; the Tea Club names, the schema fields, the prompt text and the helpers marked "ours" are ours. AI Logic is not emulated and calls a live service, so nothing here was run for this page and no output is printed. When you run it, your output will differ, and that is the point.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 388" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Seven rows in the order the module runs, each with the doc page it comes from. 1, initializeApp with the firebase config, from Add Firebase to your JavaScript project. 2, self.FIREBASE_APPCHECK_DEBUG_TOKEN set to true on localhost only, from the App Check debug provider page. 3, initializeAppCheck with ReCaptchaEnterpriseProvider, from App Check with reCAPTCHA Enterprise for web. 4, fetchAndActivate then read ai_model_name and brew_buddy_enabled, from AI Logic with Remote Config and session 4. 5, getAI with GoogleAIBackend and useLimitedUseAppCheckTokens, from AI Logic get started and App Check for AI Logic. 6, getGenerativeModel with the model, generationConfig and safetySettings, from structured output and safety settings. 7, generateContent with the prompt, then parse the text as JSON, from generate text and error codes. Row 2 runs only on localhost and never ships.">
+        <defs>
+          <filter id="b5dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b5dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b5dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b5dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b5dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b5dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b5dC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+        </style>
+
+        <text class="b5dH" x="30" y="26">THE ORDER THE BREW BUDDY MODULE RUNS IN, AND THE DOC PAGE EACH LINE COMES FROM</text>
+
+        <g filter="url(#b5dSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="46" width="480" height="34" rx="8" fill="#FFF7EC"/>
+          <rect x="30" y="90" width="480" height="34" rx="8" fill="#EAF1FE" stroke-dasharray="7 5"/>
+          <rect x="30" y="134" width="480" height="34" rx="8" fill="#FFF7EC"/>
+          <rect x="30" y="178" width="480" height="34" rx="8" fill="#FFEBD1"/>
+          <rect x="30" y="222" width="480" height="34" rx="8" fill="#FFF7EC"/>
+          <rect x="30" y="266" width="480" height="34" rx="8" fill="#FFF7EC"/>
+          <rect x="30" y="310" width="480" height="34" rx="8" fill="#FF9100"/>
+          <rect x="540" y="46" width="310" height="298" rx="12" fill="#FFFFFF"/>
+        </g>
+
+        <text class="b5dL" x="44" y="68">1 · initializeApp(firebaseConfig)</text>
+        <text class="b5dL" x="44" y="112">2 · self.FIREBASE_APPCHECK_DEBUG_TOKEN = true (localhost)</text>
+        <text class="b5dL" x="44" y="156">3 · initializeAppCheck with ReCaptchaEnterpriseProvider</text>
+        <text class="b5dL" x="44" y="200">4 · fetchAndActivate; read ai_model_name, brew_buddy_enabled</text>
+        <text class="b5dL" x="44" y="244">5 · getAI: GoogleAIBackend, useLimitedUseAppCheckTokens</text>
+        <text class="b5dL" x="44" y="288">6 · getGenerativeModel: model, generationConfig, safety</text>
+        <text class="b5dL" x="44" y="332">7 · generateContent(prompt), then JSON.parse the text</text>
+
+        <text class="b5dS" x="556" y="68">Add Firebase to your JavaScript project</text>
+        <text class="b5dC" x="556" y="112">App Check debug provider (web)</text>
+        <text class="b5dS" x="556" y="156">App Check with reCAPTCHA Enterprise (web)</text>
+        <text class="b5dS" x="556" y="200">AI Logic with Remote Config; session 4</text>
+        <text class="b5dS" x="556" y="244">AI Logic get started; App Check for AI Logic</text>
+        <text class="b5dS" x="556" y="288">Structured output; safety settings</text>
+        <text class="b5dS" x="556" y="332">Generate text; error codes</text>
+
+        <text class="b5dS" x="30" y="372">Row 2 runs only on localhost and never ships. Nothing here was run for this page; your output will differ.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - App Check before AI, Remote Config before the model, and the call last</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Set up AI Logic in the console and choose the provider.</strong> Shown, from the AI Logic get-started guide, Step 1: in the Firebase console open the AI Logic page and start the guided workflow; "When asked to choose a "Gemini API provider"", pick the Gemini Developer API. Do not link a billing account; the project stays on Spark. The workflow enforces App Check for AI Logic as it goes. Then install the SDK, the same package as session 1.</p>
+        <div class="prompt-box good"><span class="label">★ Terminal (shown, from the Firebase docs: get started, Step 2)</span>npm install firebase</div>
+      </div>
+      <div class="step">
+        <p><strong>Initialise Firebase, then App Check, with the debug flag on localhost only.</strong> The debug line is from the App Check debug provider page; the reCAPTCHA Enterprise call is from the App Check reCAPTCHA Enterprise web page. The hostname check and <code>RECAPTCHA_KEY</code> value are ours: paste your own score-based Web key.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the Firebase docs (web setup; App Check debug provider; reCAPTCHA Enterprise provider; the localhost check is ours)</span>import { initializeApp } from "firebase/app";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
+
+const firebaseConfig = {
+  // ... your teaclub-sandbox-&lt;you&gt; config object
+};
+const firebaseApp = initializeApp(firebaseConfig);
+
+// ours: the debug provider only ever runs on your own machine
+if (location.hostname === "localhost") {
+  self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+}
+
+initializeAppCheck(firebaseApp, {
+  provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_KEY),
+  isTokenAutoRefreshEnabled: true
+});</div>
+        <p>Load the page on localhost, open the browser console, copy the printed <code>AppCheck debug token</code> and register it under <strong>Manage debug tokens</strong>. The debug page notes the token "is stored locally in your browser and will be used whenever you use your app in the same browser on the same machine." Note that <code>isTokenAutoRefreshEnabled</code> matters: the reCAPTCHA Enterprise page says the SDK will not refresh App Check tokens by default.</p>
+      </div>
+      <div class="step">
+        <p><strong>Fetch Remote Config, then read the kill switch and the model name.</strong> The pattern is the AI Logic Remote Config guide's web code, which reads values with <code>getValue(...).asString()</code>; session 4 read the same parameter with <code>getString</code>, also from the docs. The guide's own warning: "Be sure to put any code that depends on these values <em>after</em> fetch and activate." The <code>defaultConfig</code> from session 4 is assumed to be set already.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the Firebase docs (AI Logic with Remote Config, web; Tea Club parameter names and the early return are ours)</span>import { getRemoteConfig, getValue, fetchAndActivate } from "firebase/remote-config";
+
+const remoteConfig = getRemoteConfig(firebaseApp);
+// remoteConfig.defaultConfig = { ... }   set in session 4
+
+try {
+  await fetchAndActivate(remoteConfig);
+} catch (err) {
+  console.error("Remote Config fetch failed", err);
+}
+
+const brewBuddyOn = getValue(remoteConfig, "brew_buddy_enabled").asBoolean();
+const modelName = getValue(remoteConfig, "ai_model_name").asString();
+
+if (!brewBuddyOn) {
+  hideBrewBuddy();   // ours: no button, no request
+}</div>
+      </div>
+      <div class="step">
+        <p><strong>Create the AI service with limited-use App Check tokens.</strong> <code>getAI</code> with <code>GoogleAIBackend</code> is from the get-started guide, Step 4; <code>useLimitedUseAppCheckTokens: true</code> is from the App Check for AI Logic page, which describes it as replay protection: App Check then only allows a request that uses a "newly-minted limited-use token". The page gives the minimum as Web v12.14.0+, and notes "Limited-use tokens have a TTL of only 5 minutes, and the TTL isn't adjustable".</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the Firebase docs (get started, Step 4; App Check for AI Logic, replay protection)</span>import { getAI, getGenerativeModel, GoogleAIBackend, Schema,
+         HarmBlockThreshold, HarmCategory } from "firebase/ai";
+
+const ai = getAI(firebaseApp, {
+  backend: new GoogleAIBackend(),
+  useLimitedUseAppCheckTokens: true
+});</div>
+      </div>
+      <div class="step">
+        <p><strong>Build the schema and the model.</strong> The builders, <code>generationConfig</code> and <code>responseMimeType</code> are from the structured output guide; <code>safetySettings</code> and the two example entries are from the safety settings page, which passes them into <code>getGenerativeModel</code> the same way. The docs show the two options in separate samples; putting both in one call and the Brew Buddy fields are ours.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the Firebase docs (structured output; safety settings; the Tea Club catalogue and fields are constructed)</span>const brewSchema = Schema.object({
+  properties: {
+    blend: Schema.enumString({
+      enum: ["Assam Breakfast", "Lapsang Souchong", "Sencha Morning",
+             "Uji Matcha", "Earl Grey Blue"],
+    }),
+    brewMinutes: Schema.number(),
+    why: Schema.string(),
+  }
+});
+
+const safetySettings = [
+  {
+    category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+    threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH,
+  },
+  {
+    category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+    threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+  },
+];
+
+const model = getGenerativeModel(ai, {
+  model: modelName,              // from Remote Config, never hard-coded
+  generationConfig: {
+    responseMimeType: "application/json",
+    responseSchema: brewSchema
+  },
+  safetySettings,
+});</div>
+      </div>
+      <div class="step">
+        <p><strong>Call it and handle the answer.</strong> <code>generateContent</code> and <code>result.response.text()</code> are from the get-started and generate-text guides; the try and catch shape and the <code>promptFeedback</code> check follow the safety settings page (see the docs-disagree card in Part 3 for where that page reads the text differently). The prompt wording, <code>JSON.parse</code> and the render helpers are ours. No output is shown because none was run.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the Firebase docs (generate text; safety settings; the prompt and helpers are ours)</span>async function askBrewBuddy(tasteNote) {
+  const prompt = "Pick one blend from Kettle's catalogue for this taste note "
+    + "and say why in one line. Taste note: " + tasteNote;
+  try {
+    const result = await model.generateContent(prompt);
+    const response = result.response;
+    if (response.promptFeedback?.blockReason) {
+      showSorry();                       // ours: blocked prompt
+      return;
+    }
+    const pick = JSON.parse(response.text());
+    showPick(pick.blend, pick.brewMinutes, pick.why);   // ours
+  } catch (error) {
+    // 403 App Check, 404 config or model name, 429 quota or billing
+    console.error("Error generating content:", error);
+    showSorry();                         // ours
+  }
+}</div>
+      </div>
+      <div class="step">
+        <p><strong>Before you deploy, run the checklist.</strong> Built from the AI Logic production checklist page and the pages above. Tick each line against your own console and browser; nothing here was ticked for you.</p>
+        <ul>
+          <li>The <code>FIREBASE_APPCHECK_DEBUG_TOKEN</code> line cannot run outside localhost, and no debug token is in the repository.</li>
+          <li>The web app is registered with App Check using reCAPTCHA Enterprise, with a score-based Web key and no <code>localhost</code> domain on it.</li>
+          <li>In <strong>Security</strong> &gt; <strong>App Check</strong> &gt; <strong>APIs</strong>, Firebase AI Logic says enforced, not <code>Unenforced</code>.</li>
+          <li><code>useLimitedUseAppCheckTokens: true</code> is set, on SDK Web v12.14.0 or later.</li>
+          <li>The per-user limit is lowered from the 100 RPM default to what one tea customer plausibly needs.</li>
+          <li>The model in <code>ai_model_name</code> is a stable name marked billing not required (no <code>-preview</code>, no <code>-latest</code>), checked against the models page on the day you ship.</li>
+          <li><code>brew_buddy_enabled</code> defaults to false in code and is flipped on in the console only after the lines above pass.</li>
+          <li>Separate Firebase projects for development and production, as the checklist advises; your sandbox is not the live project.</li>
+          <li>Someone owns the AI monitoring decision: the monitoring page says it stores the <em>actual</em> prompts and outputs of sampled requests in Cloud Logging, which the data team should know before customers type into it.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The setup that breaks on a date you can look up</span>const GEMINI_KEY = "AIza...";                          // a model key in the bundle
+const model = getGenerativeModel(ai, { model: "gemini-2.5-flash" });   // hard-coded, already rerouted
+// no initializeAppCheck: every call 403s since 2 November 2026
+self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;               // shipped to production
+const text = (await model.generateContent(note)).response.text();  // free prose, no schema</div>
+
+    <div class="callout tip">
+      <p><strong>Read the sample variable names, not just the calls.</strong> In the AI Logic Remote Config guide's web code, the Remote Config step assigns a constant named <code>systemInstructions</code>, and the model step later passes <code>systemInstruction: systemInstruction</code>, a different name. The field key <code>systemInstruction</code> is right; the variable does not exist. Copy method names from the docs, and name your own variables once, in your own code.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 6</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Build the module on your Spark project</strong> with the debug provider on localhost. Ask Brew Buddy three taste notes and save what comes back. Write down whether every <code>blend</code> was one of the five names.</li>
+      <li><strong>Settle the docs disagreement for your SDK version:</strong> log the object <code>generateContent</code> returns once, and note whether the text is at <code>result.response.text()</code> or somewhere else. Record the SDK version next to it.</li>
+      <li><strong>Trip two guards on purpose.</strong> Set <code>ai_model_name</code> to a made-up model name and note the error; then remove your debug token from the console and note the error. Restore both.</li>
+      <li><strong>Write the one-paragraph note for the finance partner:</strong> which provider Brew Buddy uses, why the project can stay on Spark, what the per-user limit is set to, and what changes if the project ever moves to Blaze.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 5 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Kettle's sandbox project has no billing account linked. Which AI Logic backend can Brew Buddy use there?</p>
+      <button class="qopt" type="button">A · The Agent Platform Gemini API, through AgentPlatformBackend</button>
+      <button class="qopt" type="button">B · VertexAIBackend, the original provider</button>
+      <button class="qopt" type="button">C · The Gemini Developer API, through GoogleAIBackend, with a model marked billing not required</button>
+      <button class="qopt" type="button">D · Any backend, as long as the Gemini API key is in the page</button>
+      <p class="qwhy">The AI Logic FAQ: the Gemini Developer API is "Available on both the no-cost Spark pricing plan and the pay-as-you-go Blaze pricing plan"; the Agent Platform Gemini API "Always requires the pay-as-you-go Blaze pricing plan". <code>VertexAIBackend</code> was removed in JS SDK v13.0.0, and AI Logic no longer uses Gemini API keys.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · What is the App Check debug token for?</p>
+      <button class="qopt" type="button">A · Letting your localhost build pass App Check while AI Logic stays enforced, once the token is registered in the console</button>
+      <button class="qopt" type="button">B · Turning App Check off for the whole project during development</button>
+      <button class="qopt" type="button">C · Replacing reCAPTCHA Enterprise in production builds</button>
+      <button class="qopt" type="button">D · Raising the per-user rate limit for developers</button>
+      <p class="qwhy">The get-started guide: for local development you can set up the debug provider "and still keep App Check enforced for Firebase AI Logic". The debug provider page says never to ship the debug token or debug build in production.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · Why does Brew Buddy read its model name from the <code>ai_model_name</code> Remote Config parameter?</p>
+      <button class="qopt" type="button">A · Because getGenerativeModel refuses a model name written in code</button>
+      <button class="qopt" type="button">B · Because Remote Config makes the model free on Spark</button>
+      <button class="qopt" type="button">C · Because the per-user limit is set per model</button>
+      <button class="qopt" type="button">D · So the model can change without a new release, before a retired name starts returning 404</button>
+      <p class="qwhy">The AI Logic docs "strongly recommend" Remote Config for the model name, and the models page says "a request using a retired model name returns a 404 error". The per-user limit is "<em>not</em> based on model", and the plan depends on the provider and model, not on Remote Config.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Provider plan rule, no Gemini API key in code, service agent, renames, Blaze makes all calls paid</span><span class="note">Firebase AI Logic FAQ, firebase.google.com/docs/ai-logic/faq-and-troubleshooting, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Provider choice, App Check enforced in setup, debug provider, <code>getAI</code>, <code>GoogleAIBackend</code>, Remote Config advice</span><span class="note">Get started with the Gemini API using the Firebase AI Logic SDKs, firebase.google.com/docs/ai-logic/get-started?api=dev, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>generateContent</code>, <code>result.response.text()</code></span><span class="note">Generate text using the Gemini API, firebase.google.com/docs/ai-logic/generate-text, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>Schema</code> builders, <code>responseSchema</code>, required by default, <code>optionalProperties</code></span><span class="note">Generate structured output using the Gemini API, firebase.google.com/docs/ai-logic/generate-structured-output, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Billing flags per model, retirements and routing, 404 on retired names, no <code>-latest</code></span><span class="note">Learn about supported models, firebase.google.com/docs/ai-logic/models, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Free tier and paid tiers, models that might require billing</span><span class="note">Firebase AI Logic pricing, firebase.google.com/docs/ai-logic/pricing, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Enforcement on 2 November 2026, re-enforcement 21 January 2027, limited-use tokens, 403</span><span class="note">Implement Firebase App Check for Firebase AI Logic, firebase.google.com/docs/ai-logic/app-check, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>initializeAppCheck</code>, <code>ReCaptchaEnterpriseProvider</code>, score-based Web key, auto-refresh off by default</span><span class="note">Get started using App Check with reCAPTCHA Enterprise in web apps, firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>self.FIREBASE_APPCHECK_DEBUG_TOKEN</code>, <strong>Manage debug tokens</strong>, keep it private</span><span class="note">Use App Check with the debug provider in web apps, firebase.google.com/docs/app-check/web/debug-provider, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">100 RPM per user, no per-user overrides, provider limits take precedence, how to adjust</span><span class="note">Rate limits and quotas, firebase.google.com/docs/ai-logic/quotas, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Core protections, filters OFF unless listed, <code>safetySettings</code>, blocked prompt and response</span><span class="note">Understand and use safety settings, firebase.google.com/docs/ai-logic/safety-settings, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Model name and feature flags in Remote Config, <code>getValue</code>, values after fetch and activate</span><span class="note">Dynamically update your Firebase AI Logic app with Firebase Remote Config, firebase.google.com/docs/ai-logic/solutions/remote-config, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">403, 404 config and model, 429 quota or billing</span><span class="note">Error codes and troubleshooting, firebase.google.com/docs/ai-logic/error-codes, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">API keys identify, not authorise; separate projects; checklist items</span><span class="note">Production checklist for using Firebase AI Logic, firebase.google.com/docs/ai-logic/production-checklist, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Reading the response text (docs disagree, both taught)</span><span class="note">Get started, generate text and structured output pages versus the safety settings page web sample, all read 12 December 2026; not run</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The Brew Buddy module and the deploy checklist</span><span class="note">Shown from the docs; not run and not clicked through. Kettle &amp; Co, its catalogue, parameters and the example response shape are constructed</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 5 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Spark-safe route</b><span>Gemini Developer API via <code>GoogleAIBackend</code>, models marked billing not required. Agent Platform always needs Blaze.</span></div>
+      <div class="cheat-item"><b>No model key</b><span>AI Logic no longer uses Gemini API keys. The config object's <code>apiKey</code> identifies the project; it does not authorise.</span></div>
+      <div class="cheat-item"><b>App Check first</b><span>Debug token on localhost, registered under Manage debug tokens. reCAPTCHA Enterprise live. <code>useLimitedUseAppCheckTokens: true</code>.</span></div>
+      <div class="cheat-item"><b>Structured output</b><span><code>responseMimeType: "application/json"</code> + <code>responseSchema</code>. Every field required unless in <code>optionalProperties</code>.</span></div>
+      <div class="cheat-item"><b>Remote Config</b><span><code>ai_model_name</code> for the model, <code>brew_buddy_enabled</code> as the kill switch. Read after fetch and activate.</span></div>
+      <div class="cheat-item"><b>Errors</b><span>403 App Check · 404 config or retired model · 429 quota or billing-only model on Spark. Safety filters OFF unless listed.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The export schema. Where the events from sessions 2 and 4 land in BigQuery: <code>events_</code> and <code>events_intraday_</code> tables, nested <code>event_params</code>, user properties such as <code>firebase_exp_3</code>, flattened on constructed Tea Club rows in the browser and in DuckDB.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 5 of 8 · learn-firebase-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b4-remote-config-and-ab-testing.html">← Previous: Remote Config and A/B Testing</a> &nbsp;·&nbsp; <a href="b6-the-export-schema.html">Next: The export schema →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

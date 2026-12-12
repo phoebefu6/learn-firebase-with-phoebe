@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 4 of 8. In-app defaults first, then fetch and activate: the Tea Club reorder reminder driven by Remote Config in the web companion, the three loading strategies, and the Reorder reminder copy experiment set up as the docs show it.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Remote Config and A/B Testing - learn firebase with phoebe">
+<meta property="og:description" content="Builder session 4 of 8. Defaults that survive a failed fetch, a fetch interval that will not get you throttled, and where experiment membership lands in the BigQuery export.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/courses/b4-remote-config-and-ab-testing.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Remote Config and A/B Testing - learn firebase with phoebe">
+<meta name="twitter:description" content="Builder session 4 of 8. A parameter-driven reorder reminder, three loading strategies, and firebase_exp_3 in the export.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-firebase-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 4 · Remote Config and A/B Testing - learn firebase with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-firebase-with-phoebe</a> / Builder session 4 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Firebase with Phoebe · Builder track · Session 4 of 8</div>
+    <h1>Remote Config and <span class="accent">A/B Testing</span></h1>
+    <p class="sub">Kettle &amp; Co wants to change the words on the reorder reminder without shipping an app update, and then find out whether new words sell more tea. Tonight we wire the Tea Club web companion so its reminder copy, its Brew Buddy kill switch and its AI model name come from Remote Config, with in-app defaults that answer when the network does not. Then we walk through the "Reorder reminder copy" experiment as the docs show it, and follow one user's variant all the way into the BigQuery export.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Intermediate</span>
+      <span class="chip audience">Analysts and engineers</span>
+      <span class="chip audience">JavaScript, a browser, the Firebase console</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:3">3-18 · Defaults, loading, experiments</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: the parameter-driven reminder</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">In the constructed Kettle &amp; Co case, the marketing lead has written new copy for the reorder reminder and wants it live by Friday. The mobile developer does not want to ship three app builds to change one sentence. Remote Config is the Firebase answer: the docs describe it as a way to "define parameters in your app and update their values in the cloud, allowing you to modify the appearance and behavior of your app without distributing an app update." One warning before anything else: Remote Config and A/B Testing are not emulated. The Emulator Suite overview lists them among the "products that the Local Emulator Suite does not currently support: Analytics, Remote Config, and Crashlytics" (A/B Testing is simply absent from the supported list). So every code block on this page is shown, from the Firebase docs, for your own Spark project. Nothing on this page was run, and no output is printed as if it had been.</p>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you build it on your laptop</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A Tea Club web companion module that reads <code>reorder_reminder_copy</code>, <code>brew_buddy_enabled</code> and <code>ai_model_name</code> from Remote Config, with in-app defaults that keep the reorder card working offline. A checklist for the console side. And a clear picture of where an A/B variant shows up in the export: a user property called <code>firebase_exp_3</code>, not a table of its own.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers in-app defaults, fetch, activate and getValue</span>
+      <h2>Defaults first, network second</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Remote Config has four moves, and the order matters. You set in-app defaults, you fetch server values, you activate them, and only then do the getters return them. The web guide gives the reason for doing defaults first: so "that your app behaves as intended before it connects to the Remote Config backend, and so that default values are available if none are set on the backend." Kettle's three parameters each get a default in the app: the current reminder sentence, the Brew Buddy switch off, and the model name Brew Buddy will use in session 5.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 352" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four steps left to right: one, defaultConfig set in the app before any network call; two, fetchConfig pulls server values into a cache but they are not live yet; three, activate makes them available to the getters; four, getString and getBoolean read the value when the card renders. fetchAndActivate does steps two and three in one call. If the fetch fails because the browser is offline, throttled, or the 60000 millisecond fetch timeout passes, the getters fall back to defaultConfig, and the user sees the default reminder: Your tea is running low. Reorder your usual blend?">
+        <defs>
+          <filter id="b4Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b4Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b4H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b4L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b4S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b4A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b4C { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+          .b4N { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+        </style>
+
+        <text class="b4H" x="30" y="26">FOUR MOVES, AND THE FIRST ONE NEVER NEEDS THE NETWORK</text>
+        <text class="b4A" x="290" y="50">fetchAndActivate() does steps 2 and 3 in one call</text>
+
+        <g filter="url(#b4Sk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="70" width="180" height="96" rx="10" fill="#FFC400"/>
+          <rect x="250" y="70" width="180" height="96" rx="10" fill="#FF9100"/>
+          <rect x="470" y="70" width="180" height="96" rx="10" fill="#FF9100"/>
+          <rect x="690" y="70" width="160" height="96" rx="10" fill="#FFFFFF"/>
+          <path d="M210 118 L244 118" marker-end="url(#b4Ar)"/>
+          <path d="M430 118 L464 118" marker-end="url(#b4Ar)"/>
+          <path d="M650 118 L684 118" marker-end="url(#b4Ar)"/>
+          <rect x="250" y="214" width="400" height="84" rx="12" fill="#EAF1FE" stroke-dasharray="8 6"/>
+          <rect x="690" y="214" width="160" height="84" rx="10" fill="#FFF7EC"/>
+          <path d="M340 166 L340 208" marker-end="url(#b4Ar)"/>
+          <path d="M650 256 L684 256" marker-end="url(#b4Ar)"/>
+          <path d="M120 166 L120 256 L244 256" marker-end="url(#b4Ar)"/>
+        </g>
+        <g fill="none" stroke="#994F00" stroke-width="1.5" stroke-linecap="round">
+          <path d="M256 58 L256 64 L644 64 L644 58"/>
+        </g>
+
+        <text class="b4L" x="44" y="94">1 · defaultConfig</text>
+        <text class="b4S" x="44" y="114">set in the app, before</text>
+        <text class="b4S" x="44" y="130">any network call</text>
+
+        <text class="b4L" x="264" y="94">2 · fetch</text>
+        <text class="b4S" x="264" y="114" style="fill:#22180E">fetchConfig() pulls server</text>
+        <text class="b4S" x="264" y="130" style="fill:#22180E">values into a cache;</text>
+        <text class="b4S" x="264" y="146" style="fill:#22180E">not live yet</text>
+
+        <text class="b4L" x="484" y="94">3 · activate</text>
+        <text class="b4S" x="484" y="114" style="fill:#22180E">activate() makes them</text>
+        <text class="b4S" x="484" y="130" style="fill:#22180E">available to the getters</text>
+
+        <text class="b4L" x="704" y="94">4 · read</text>
+        <text class="b4S" x="704" y="114">getString, getBoolean</text>
+        <text class="b4S" x="704" y="130">when the card renders</text>
+
+        <text class="b4S" x="128" y="204">defaults are</text>
+        <text class="b4S" x="128" y="220">always there</text>
+
+        <text class="b4C" x="266" y="238">IF THE FETCH FAILS</text>
+        <text class="b4S" x="266" y="258">offline, FETCH_THROTTLE, or the 60000 ms fetch timeout passes:</text>
+        <text class="b4S" x="266" y="276">the getters answer from defaultConfig, so step 4 still has a value</text>
+
+        <text class="b4A" x="704" y="236">WHAT THE USER SEES</text>
+        <text class="b4S" x="704" y="256">Your tea is running</text>
+        <text class="b4S" x="704" y="272">low. Reorder your</text>
+        <text class="b4S" x="704" y="288">usual blend?</text>
+
+        <text class="b4S" x="30" y="322">Parameter names and the reminder copy are Kettle &amp; Co's, constructed. Method names are from the Firebase JS docs.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the default is the floor the reminder can never fall through, whatever the network does</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The calls, exactly as the web guide names them (shown, from the docs)<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The web guide initialises the service with <code>import { getRemoteConfig } from "firebase/remote-config";</code> and <code>const remoteConfig = getRemoteConfig(app);</code>. Defaults go on <code>remoteConfig.defaultConfig</code>. To fetch, "call the <code>fetchConfig()</code> method"; to make values live, "call the <code>activate()</code> method"; and <code>fetchAndActivate(remoteConfig)</code> "Performs fetch and activate operations, as a convenience." To read, the guide uses <code>getValue(remoteConfig, key)</code>, and the JS reference adds typed shortcuts: <code>getString</code> is a "Convenience method for calling <code>remoteConfig.getValue(key).asString()</code>", and <code>getBoolean</code> does the same with <code>asBoolean()</code>.</p>
+        <p>Fetched is not the same as live. The Remote Config FAQ is blunt about it: "Unless you fetch values with <code>fetchAndActivate()</code>, values are stored locally but not activated." If your reminder never changes after you publish, check that something calls <code>activate</code>.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Values are strings, and users can read them<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The parameters page says "Values are stored as strings, but you can select data types in the console to validate values against formats like <code>String</code>, <code>Boolean</code>, <code>Number</code>, or <code>JSON</code>." That is why <code>brew_buddy_enabled</code> is read with <code>getBoolean</code> rather than compared to a string by hand.</p>
+        <p>The web guide also warns: "Don't store confidential data in Remote Config parameter keys or values." The reason it gives is the one to repeat in code review: "end users can access any default or fetched Remote Config parameter that is available to their client app instance." A model name and a reminder sentence are fine. A discount code for staff, or an API key, is not.</p>
+        <p>Server values can also vary by condition. The parameters page: "All rules within a condition must evaluate to <code>true</code> for the condition to evaluate to <code>true</code>", and "If multiple conditions evaluate to <code>true</code>, the condition with the highest priority in the Firebase console takes precedence." Part 3 shows why that order matters for an experiment.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The reminder that went blank on the train.</strong> A constructed but familiar scene: a web build reads the reminder copy only from the server and ships with no defaults. A subscriber opens the companion in a tunnel, the fetch fails, and the reorder card renders an empty box with a lonely Reorder button. Nobody sees an error, because nothing threw one. The loading strategies page names the rule that would have prevented it: "<strong>Don't</strong> rely on network connectivity to obtain Remote Config values. <strong>Do</strong> set in-app default parameter values so that your app always behaves as expected."</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers loading strategies, the fetch interval and the quota</span>
+      <h2>When to activate, and how often to ask</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Activating new values changes what the user sees, so the question is when. The loading strategies page offers three answers, and a note that matters for tonight's experiment: when loading values for an A/B Testing experiment, the docs say "we strongly recommend this strategy" about the second one, the loading screen, because the experiment needs "additional time to place the user into the experiment and apply the experimental values." How often you ask is a separate dial, the minimum fetch interval.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 348" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three loading strategies side by side. Strategy 1, fetch and activate on load: the app starts, calls fetchAndActivate, and the UI may change while the user is using it; fine for changes users will not notice. Strategy 2, activate behind a loading screen: show the loading screen, call fetchAndActivate, then dismiss and show the UI; the docs strongly recommend it for A/B Testing, and you should add your own timeout because the SDK fetch timeout is one minute. Strategy 3, load new values for next startup: activate the values fetched last time, fetch in the background, and the new values apply at the next launch; shortest wait, but changes arrive one launch late. Below: the minimum fetch interval defaults to 43200000 milliseconds, twelve hours, and real-time updates bypass it.">
+        <defs>
+          <filter id="b4bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b4bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b4bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b4bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b4bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b4bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b4bC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+          .b4bW { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+        </style>
+
+        <text class="b4bH" x="30" y="26">THREE LOADING STRATEGIES: SAME CALLS, DIFFERENT MOMENT OF CHANGE</text>
+
+        <g filter="url(#b4bSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="46" width="260" height="256" rx="14" fill="#FFF7EC"/>
+          <rect x="310" y="46" width="260" height="256" rx="14" fill="#FFEBD1"/>
+          <rect x="590" y="46" width="260" height="256" rx="14" fill="#FFF7EC"/>
+          <rect x="50" y="80" width="220" height="34" rx="8" fill="#FFFFFF"/>
+          <rect x="50" y="130" width="220" height="34" rx="8" fill="#FF9100"/>
+          <rect x="50" y="180" width="220" height="34" rx="8" fill="#FFFFFF"/>
+          <path d="M160 114 L160 126" marker-end="url(#b4bAr)"/>
+          <path d="M160 164 L160 176" marker-end="url(#b4bAr)"/>
+          <rect x="330" y="80" width="220" height="34" rx="8" fill="#FFFFFF"/>
+          <rect x="330" y="130" width="220" height="34" rx="8" fill="#FF9100"/>
+          <rect x="330" y="180" width="220" height="34" rx="8" fill="#FFFFFF"/>
+          <path d="M440 114 L440 126" marker-end="url(#b4bAr)"/>
+          <path d="M440 164 L440 176" marker-end="url(#b4bAr)"/>
+          <rect x="610" y="80" width="220" height="34" rx="8" fill="#FF9100"/>
+          <rect x="610" y="130" width="220" height="34" rx="8" fill="#FFFFFF"/>
+          <rect x="610" y="180" width="220" height="34" rx="8" fill="#FFFFFF"/>
+          <path d="M720 114 L720 126" marker-end="url(#b4bAr)"/>
+          <path d="M720 164 L720 176" marker-end="url(#b4bAr)"/>
+        </g>
+        <g fill="none" stroke="#22180E" stroke-width="1.5">
+          <rect x="330" y="230" width="220" height="24" rx="6" fill="#994F00"/>
+        </g>
+
+        <text class="b4bA" x="46" y="68">STRATEGY 1 · ON LOAD</text>
+        <text class="b4bL" x="64" y="102">app starts</text>
+        <text class="b4bL" x="64" y="152">fetchAndActivate</text>
+        <text class="b4bL" x="64" y="202">UI may change while in use</text>
+        <text class="b4bS" x="46" y="242">fine for changes users</text>
+        <text class="b4bS" x="46" y="258">will not notice; avoid it when</text>
+        <text class="b4bS" x="46" y="274">the UI could change noticeably</text>
+
+        <text class="b4bA" x="326" y="68">STRATEGY 2 · LOADING SCREEN</text>
+        <text class="b4bL" x="344" y="102">loading screen shown</text>
+        <text class="b4bL" x="344" y="152">fetchAndActivate</text>
+        <text class="b4bL" x="344" y="202">dismiss, then show the UI</text>
+        <text class="b4bW" x="342" y="246">strongly recommended for A/B</text>
+        <text class="b4bS" x="326" y="274">add your own timeout: the SDK</text>
+        <text class="b4bS" x="326" y="290">fetch timeout is one minute</text>
+
+        <text class="b4bA" x="606" y="68">STRATEGY 3 · NEXT STARTUP</text>
+        <text class="b4bL" x="624" y="102">activate last fetch</text>
+        <text class="b4bL" x="624" y="152">fetch in the background</text>
+        <text class="b4bL" x="624" y="202">new values next launch</text>
+        <text class="b4bS" x="606" y="242">shortest wait for the user;</text>
+        <text class="b4bS" x="606" y="258">a change lands one launch</text>
+        <text class="b4bS" x="606" y="274">late</text>
+
+        <text class="b4bC" x="30" y="326">Minimum fetch interval: 43200000 ms (twelve hours) by default on web. Real-time updates bypass it.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the orange step is where activation happens; for an experiment, the docs point you to the middle column</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The fetch interval: a development dial, not a production one<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The JS reference for <code>RemoteConfigSettings</code> says <code>minimumFetchIntervalMillis</code> "Defaults to 43200000 (Twelve hours)", and the web guide agrees: "The default and recommended production fetch interval for Remote Config is 12 hours". The guide's own sample sets <code>remoteConfig.settings.minimumFetchIntervalMillis = 3600000;</code> for development, and then warns "this setting should be used for development only, not for an app running in production."</p>
+        <p>Ask too often and "the SDK throws a <code>FETCH_THROTTLE</code> error"; the guide recommends you catch it and retry "in exponential backoff mode". The same settings object holds <code>fetchTimeoutMillis</code>, which "Defaults to 60000 (One minute)", the number behind strategy 2's advice to add a timeout to the loading screen.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The quota on Spark, and real-time updates on web<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Remote Config works on the free Spark plan. The Firebase pricing page lists Remote Config fetch requests as "Up to 100,000 per day per project" on Spark, and notes "This pricing takes effect starting September 1, 2026." That is new; re-check the pricing page before you plan a launch around it. The guide also mentions "hourly service-side quota limits" without giving a number; the documentation read does not say what they are.</p>
+        <p>For changes that should arrive without waiting for the interval, the web guide says to "use <code>onConfigUpdate</code> to start listening for updates and automatically fetch any new parameter values", and the loading page adds that "Real-time updates bypass the minimum fetch interval setting." It needs the Firebase Remote Config Realtime API, which the guide says "should already be enabled for you." One naming trap: the loading strategies page uses the Android listener name <code>addOnConfigUpdateListener</code>; on web the function is <code>onConfigUpdate</code>.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The fetch interval that went to production.</strong> In the constructed case, the mobile developer sets a one-minute interval so the marketing lead can watch copy changes appear during a review. The setting rides into a release. The docs' caution describes what follows: a 10-person team is "unlikely to hit the hourly service-side quota limits", but "if you pushed your app out to thousands of test users with a very low minimum fetch interval, your app would probably hit this quota." The fix is one line, guarded so only development builds use a low value.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers the experiment setup, assignment and the export</span>
+      <h2>"Reorder reminder copy", from console to column</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Kettle's one experiment (constructed) tests the reminder sentence. Baseline: "Your tea is running low. Reorder your usual blend?" Variant: "Fresh tin time? Your usual blend is one tap away." It is a Remote Config experiment, experiment ID 3, targeting the Android and iOS apps, 50% of users, two variants, goal metric <code>purchase</code>, run from 2026-09-01 to 2026-09-28. Four weeks, against the docs' "Two weeks is the recommended minimum runtime for a typical Remote Config experiment." Below is the setup as the abtest-config page lists it, and where one user's variant ends up.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 368" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six console steps on the left: Google Analytics enabled for the project; create an experiment and select Remote Config; variants on reorder_reminder_copy, a baseline and one variant; targeting the Android and iOS apps; exposure 50 percent with goal purchase; save, then publish the template. An arrow leads to the assignment box: users are assigned by a hash of the experiment ID and the Firebase installation ID, and stay assigned. A second arrow leads to one purchase row in the daily export table events_20260915, where user_properties holds key firebase_exp_3 with string_value 1, meaning the variant; 0 would be the baseline. There is no separate A/B table. The web companion is not targeted, so its users get the parameter's normal value and no firebase_exp_3.">
+        <defs>
+          <filter id="b4cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b4cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b4cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b4cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b4cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b4cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b4cC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+        </style>
+
+        <text class="b4cH" x="30" y="26">SIX CONSOLE STEPS, ONE USER PROPERTY ON EVERY EXPORTED EVENT</text>
+
+        <g filter="url(#b4cSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="420" height="34" rx="8" fill="#FFFFFF"/>
+          <rect x="30" y="94" width="420" height="34" rx="8" fill="#FFF7EC"/>
+          <rect x="30" y="138" width="420" height="34" rx="8" fill="#FF9100"/>
+          <rect x="30" y="182" width="420" height="34" rx="8" fill="#FFF7EC"/>
+          <rect x="30" y="226" width="420" height="34" rx="8" fill="#FFF7EC"/>
+          <rect x="30" y="270" width="420" height="34" rx="8" fill="#FFC400"/>
+          <rect x="484" y="136" width="160" height="94" rx="10" fill="#FFEBD1"/>
+          <rect x="680" y="50" width="170" height="254" rx="12" fill="#EAF1FE"/>
+          <path d="M450 200 L478 190" marker-end="url(#b4cAr)"/>
+          <path d="M644 183 L674 183" marker-end="url(#b4cAr)"/>
+        </g>
+
+        <text class="b4cL" x="44" y="72">1 · Google Analytics enabled for the project</text>
+        <text class="b4cL" x="44" y="116">2 · Create experiment, select Remote Config</text>
+        <text class="b4cL" x="44" y="160">3 · Variants on reorder_reminder_copy: baseline + 1</text>
+        <text class="b4cL" x="44" y="204">4 · Targeting: the Android and iOS apps</text>
+        <text class="b4cL" x="44" y="248">5 · Exposure 50%; goal metric: purchase</text>
+        <text class="b4cL" x="44" y="292">6 · Save, then publish the template to start</text>
+
+        <text class="b4cA" x="498" y="158">ASSIGNMENT</text>
+        <text class="b4cS" x="498" y="178">by a hash of the</text>
+        <text class="b4cS" x="498" y="194">experiment ID and the</text>
+        <text class="b4cS" x="498" y="210">installation ID; sticky</text>
+
+        <text class="b4cC" x="694" y="72">events_20260915</text>
+        <text class="b4cL" x="694" y="96">one purchase row</text>
+        <text class="b4cS" x="694" y="120">event_name purchase</text>
+        <text class="b4cA" x="694" y="146">user_properties</text>
+        <text class="b4cS" x="694" y="166">key firebase_exp_3</text>
+        <text class="b4cS" x="694" y="184">string_value "1"</text>
+        <text class="b4cS" x="694" y="210">"0" = baseline</text>
+        <text class="b4cS" x="694" y="226">"1" = the variant</text>
+        <text class="b4cS" x="694" y="254">no separate A/B</text>
+        <text class="b4cS" x="694" y="270">table in BigQuery</text>
+
+        <text class="b4cS" x="30" y="332">Experiment ID 3, the dates and the row are constructed for Kettle &amp; Co; the key pattern is from the A/B BigQuery page.</text>
+        <text class="b4cS" x="30" y="350">The web companion is not targeted, so its users get the parameter's normal value and carry no firebase_exp_3.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the experiment is a console setting on the left and a user property on the right; there is nothing in between to join</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The setup steps, as the docs list them (shown, not clicked through)<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Step one on the abtest-config page: "Verify that Google Analytics is enabled in your project so that the experiment has access to Analytics data." Then create the experiment and select <strong>Remote Config</strong>, choose a baseline and at least one variant, and change the parameter for the variant. On weights the page says "By default, each variant is weighted equally" and "<strong>weights cannot be changed after the experiment begins</strong>". Targeting uses Remote Config conditions, including <strong>Platform</strong>, "One or more platforms (iOS, Android, or Web) to target". Exposure is "any percentage between 0% and 100%". Then goals, then <strong>Save</strong>: "You must publish the template to start running your experiment."</p>
+        <p>The goal list on the same page includes <strong>Purchase revenue</strong>, defined as the "Combined value for all <code>purchase</code> and <code>in_app_purchase</code> events", which is why session 2's careful <code>purchase</code> event matters here. Experiment statistics, and how to read the result, belong to <a href="https://phoebefu6.github.io/learn-experimentation-with-phoebe/">Learn experimentation with Phoebe</a>; Leader session 4 reads Kettle's readout.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Two click paths in the docs (docs disagree on the route)<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The abtest-config page starts the flow from <strong>DevOps &amp; Engagement</strong> &gt; <strong>A/B Testing</strong> and <strong>Create experiment</strong>, but manages running experiments from <strong>Remote Config</strong> and the <strong>A/B Tests</strong> tab. The A/B Testing FAQ says experiments now live inside Remote Config: "from the <strong>Parameters</strong> page, click <strong>Create Experiment</strong> which opens a sidebar-based creation flow", and to start, "you must click <strong>Publish changes</strong> to publish the Remote Config template". Both pages are official and both were read on 12 December 2026. Use whichever your console shows, and expect it to have moved again.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Web: supported, with two caveats<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Remote Config experiments are supported on Android, iOS and Web, says the note at the top of the abtest-config page. But in its step on activation events, the same page notes that activation events are not supported for A/B Testing on web. An activation event limits measurement to users who trigger it; on web, every targeted user who receives the values is measured.</p>
+        <p>The second caveat is identity. On web the Firebase installation ID "is persistently stored in the browser's IndexedDB to identify the app instance across sessions", so the page warns that a user is treated "as a new user if they access your app from a different browser or in an incognito window, or if they clear their browser's IndexedDB." One person, two browsers, possibly two variants. That is one reason Kettle kept its experiment on the mobile apps.</p>
+        <p>Assignment itself is by "a hash of the experiment ID and the user's Firebase installation ID", and once in, users "are persistently assigned to their experiment variant" even if their user properties change. Experiments stop on their own: "Experiment data is processed for a maximum of 90 days after experiment start."</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Where membership lands in BigQuery<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The A/B BigQuery page says there is no separate A/B table: "experiment and variant memberships are stored on every Google Analytics event within the Analytics event tables." The key is a user property named <code>firebase_exp_</code> plus the experiment ID, and <code>userProperty.value.string_value</code> "contains the (zero-based) index of the experiment variant." For Kettle that is <code>firebase_exp_3</code>, <code>"0"</code> for the baseline and <code>"1"</code> for the variant.</p>
+        <p>On Spark: "If you're on the Spark plan, you can use the BigQuery sandbox to access BigQuery at no cost". The ready-made query is a Blaze extra: "If you're using the Blaze plan, the <strong>Experiment overview</strong> page provides a sample query". Session 6 opens <code>user_properties</code> on constructed rows; the SQL itself belongs to a planned BigQuery course.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The deploy script that stopped the experiment.</strong> A constructed but familiar scene: a team keeps its Remote Config template in a repository and publishes it from CI. Mid-experiment, a routine copy fix is deployed from a template file that never knew about the experiment. The A/B FAQ describes the result: a REST or Admin SDK publish "that omits or overwrites the experiment's parameter values unlinks the experiment and causes it to stop automatically." The experiment ends on day nine, short of the two-week minimum. Before you automate template publishing, read that FAQ entry with the person who owns the pipeline.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The parameter-driven reorder reminder</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">A written code walk-through for the Tea Club web companion on your own Spark project (<code>teaclub-sandbox-&lt;you&gt;</code> from session 1). Every Firebase call below is shown, from the Firebase docs; the page structure, element ids and helper functions marked "ours" are ours. Remote Config is not emulated, so nothing here was run for this page and no output is printed. Your console and your browser will show what they show.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 332" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three parameters on the left, each wired to one part of the Tea Club web companion reorder card on the right. reorder_reminder_copy, read with getString, default Your tea is running low, fills the reminder text. brew_buddy_enabled, read with getBoolean, default false, hides or shows the Ask Brew Buddy button. ai_model_name, read with getString, default gemini-3.5-flash-lite as read on 12 December 2026, is passed to the model call in session 5.">
+        <defs>
+          <filter id="b4dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b4dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#22180E" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b4dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b4dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #22180E; }
+          .b4dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C5045; }
+          .b4dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #5C3000; }
+          .b4dC { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1A4FA8; }
+        </style>
+
+        <text class="b4dH" x="30" y="26">THREE PARAMETERS, THREE PLACES THEY TOUCH THE PAGE</text>
+
+        <g filter="url(#b4dSk)" fill="none" stroke="#22180E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="56" width="380" height="60" rx="10" fill="#FFF7EC"/>
+          <rect x="30" y="136" width="380" height="60" rx="10" fill="#FFF7EC"/>
+          <rect x="30" y="216" width="380" height="60" rx="10" fill="#FFF7EC"/>
+          <rect x="470" y="46" width="380" height="240" rx="14" fill="#FFFFFF"/>
+          <rect x="490" y="76" width="340" height="60" rx="8" fill="#FFEBD1"/>
+          <rect x="490" y="154" width="200" height="36" rx="18" fill="#FF9100" stroke-dasharray="6 5"/>
+          <rect x="490" y="216" width="340" height="50" rx="8" fill="#EAF1FE"/>
+          <path d="M410 86 L484 104" marker-end="url(#b4dAr)"/>
+          <path d="M410 166 L484 172" marker-end="url(#b4dAr)"/>
+          <path d="M410 246 L484 242" marker-end="url(#b4dAr)"/>
+        </g>
+
+        <text class="b4dL" x="44" y="80">reorder_reminder_copy · getString</text>
+        <text class="b4dS" x="44" y="100">default: Your tea is running low. Reorder your usual blend?</text>
+        <text class="b4dL" x="44" y="160">brew_buddy_enabled · getBoolean</text>
+        <text class="b4dS" x="44" y="180">default: false (the kill switch starts off)</text>
+        <text class="b4dL" x="44" y="240">ai_model_name · getString</text>
+        <text class="b4dS" x="44" y="260">default: gemini-3.5-flash-lite (as read 12 Dec 2026, re-verify)</text>
+
+        <text class="b4dA" x="486" y="66">TEA CLUB WEB COMPANION · REORDER CARD</text>
+        <text class="b4dL" x="504" y="100">Your tea is running low. Reorder your</text>
+        <text class="b4dL" x="504" y="120">usual blend?</text>
+        <text class="b4dL" x="508" y="177">Ask Brew Buddy</text>
+        <text class="b4dS" x="702" y="170">hidden while</text>
+        <text class="b4dS" x="702" y="186">the switch is false</text>
+        <text class="b4dC" x="504" y="238">not shown to the user</text>
+        <text class="b4dS" x="504" y="256">passed to the model call in session 5</text>
+
+        <text class="b4dS" x="30" y="316">Parameter names, defaults and the card are constructed for Kettle &amp; Co. The getters are from the Firebase JS reference.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - each parameter owns exactly one job on the page, and each has a default before the network answers</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Install the SDK in your companion folder.</strong> The same package as session 1; Remote Config ships inside it as <code>firebase/remote-config</code>.</p>
+        <div class="prompt-box good"><span class="label">★ Terminal</span>npm install firebase</div>
+      </div>
+      <div class="step">
+        <p><strong>Initialise Remote Config and set a development fetch interval.</strong> The shape is the web guide's Step 1 and Step 2. Paste your own config object from the console; the value 3600000 is the guide's development sample.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the Firebase docs (Steps 1 and 2 of the web guide; the comment is ours)</span>import { initializeApp } from "firebase/app";
+import { getRemoteConfig } from "firebase/remote-config";
+
+const firebaseConfig = {
+  // ... your teaclub-sandbox-&lt;you&gt; config object
+};
+
+const app = initializeApp(firebaseConfig);
+const remoteConfig = getRemoteConfig(app);
+
+// development only; the production default is 43200000 (12 hours)
+remoteConfig.settings.minimumFetchIntervalMillis = 3600000;</div>
+      </div>
+      <div class="step">
+        <p><strong>Set the three in-app defaults before anything else runs.</strong> The pattern is the guide's <code>remoteConfig.defaultConfig = { "welcome_message": "Welcome" };</code> with Kettle's three parameters. Values are written as strings because, per the parameters page, values are stored as strings.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the Firebase docs (Step 3 pattern; Tea Club names and values constructed)</span>remoteConfig.defaultConfig = {
+  "reorder_reminder_copy": "Your tea is running low. Reorder your usual blend?",
+  "brew_buddy_enabled": "false",
+  "ai_model_name": "gemini-3.5-flash-lite"
+};</div>
+      </div>
+      <div class="step">
+        <p><strong>Fetch and activate behind a short loading state, then render either way.</strong> This is strategy 2. <code>fetchAndActivate</code>, <code>getString</code> and <code>getBoolean</code> are from the docs; <code>showLoading</code>, <code>hideLoading</code> and the element ids are ours. Rendering in both the success and the failure branch is the point: the catch branch still has the defaults.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the Firebase docs (Step 6 and the JS reference; helpers and ids ours)</span>import { fetchAndActivate, getString, getBoolean } from "firebase/remote-config";
+
+function renderReorderCard() {            // ours
+  hideLoading();                          // ours
+  document.querySelector("#reminder-copy").textContent =
+    getString(remoteConfig, "reorder_reminder_copy");
+  document.querySelector("#brew-buddy").hidden =
+    !getBoolean(remoteConfig, "brew_buddy_enabled");
+}
+
+showLoading();                            // ours
+fetchAndActivate(remoteConfig)
+  .then(() =&gt; {
+    renderReorderCard();
+  })
+  .catch((err) =&gt; {
+    // offline, throttled or timed out: the defaults still answer
+    renderReorderCard();
+  });</div>
+      </div>
+      <div class="step">
+        <p><strong>Keep the model name for session 5.</strong> Brew Buddy will read its model from Remote Config rather than from code, so a model change is a console edit, not a release.</p>
+        <div class="prompt-box good"><span class="label">★ Shown, from the Firebase docs (getString signature; the variable is ours)</span>const brewBuddyModel = getString(remoteConfig, "ai_model_name");</div>
+      </div>
+      <div class="step">
+        <p><strong>Create the same three parameters in the console.</strong> Shown, from the web guide's Step 5: go to <strong>DevOps &amp; Engagement</strong> &gt; <strong>Remote Config</strong> &gt; <strong>Parameters</strong>, and "Define parameters with the same names as the parameters that you defined in your app." Give <code>brew_buddy_enabled</code> the Boolean data type. Publish.</p>
+      </div>
+      <div class="step">
+        <p><strong>Run the checklist.</strong> No output is printed here because none was run; tick each line against your own browser.</p>
+        <ul>
+          <li>With the network on, change <code>reorder_reminder_copy</code> in the console and publish. After the fetch interval, a reload shows the new sentence.</li>
+          <li>With the browser set to offline in its developer tools, a reload still shows a sentence: the default, or the last activated value.</li>
+          <li>With <code>brew_buddy_enabled</code> set to true in the console, the Brew Buddy button appears after the next activated fetch; set it back to false and it hides again.</li>
+          <li>No parameter key or value contains anything you would mind a user reading.</li>
+          <li>The 3600000 interval is behind a development-only check before anything ships.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The setup that breaks quietly</span>// no defaultConfig: the reminder is empty whenever the fetch fails
+remoteConfig.settings.minimumFetchIntervalMillis = 0;   // shipped to production
+"staff_discount_code": "KETTLE-STAFF-50"                // readable by every user
+const val = getValue(remoteConfig, "welcome_messsage"); // a typo returns no value you set</div>
+
+    <div class="callout tip">
+      <p><strong>Do not copy the docs' typo.</strong> The web guide's Step 4 reads <code>welcome_messsage</code> with three s, while Step 3 sets <code>welcome_message</code>. Copy parameter keys from one constant in your own code, not from sample snippets, and a misspelled key cannot quietly read nothing.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 5</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Build the module on your Spark project</strong> and run the checklist. Write down which lines passed and anything your console showed differently from the docs.</li>
+      <li><strong>Switch to strategy 3</strong> (activate the last fetch on startup, fetch in the background) and note how long a console change takes to reach the card.</li>
+      <li><strong>Sketch Kettle's experiment in your own console</strong> as far as the Save step, without publishing. Note which click path your console uses: the A/B Testing menu or Remote Config's <strong>Create Experiment</strong>.</li>
+      <li><strong>Write the one-paragraph note for the data team:</strong> in the export, which user property marks experiment 3, what "0" and "1" mean, and why web users will not carry it.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 4 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Why set <code>defaultConfig</code> before calling <code>fetchAndActivate</code>?</p>
+      <button class="qopt" type="button">A · Because fetchAndActivate refuses to run without defaults</button>
+      <button class="qopt" type="button">B · Because defaults are uploaded to the console as the server values</button>
+      <button class="qopt" type="button">C · So the app behaves as intended before it reaches the backend, and still has values if the fetch fails</button>
+      <button class="qopt" type="button">D · Because defaults lower the minimum fetch interval</button>
+      <p class="qwhy">The web guide sets defaults "so that your app behaves as intended before it connects to the Remote Config backend", and the loading page says "<strong>Don't</strong> rely on network connectivity to obtain Remote Config values."</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · Kettle's experiment ID is 3. Where does a user's variant appear in the BigQuery export?</p>
+      <button class="qopt" type="button">A · As the user property firebase_exp_3 on the user's exported events, with the zero-based variant index as a string</button>
+      <button class="qopt" type="button">B · In a separate table named ab_testing_3</button>
+      <button class="qopt" type="button">C · As an event called experiment_3_assigned</button>
+      <button class="qopt" type="button">D · Nowhere: experiment membership is only in the console</button>
+      <p class="qwhy">The A/B BigQuery page: no separate table; memberships "are stored on every Google Analytics event", and <code>string_value</code> "contains the (zero-based) index of the experiment variant". So "0" is the baseline and "1" the variant.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · Which part of an A/B Testing setup does the abtest-config page say web implementations cannot use?</p>
+      <button class="qopt" type="button">A · Remote Config experiments themselves</button>
+      <button class="qopt" type="button">B · Targeting by platform</button>
+      <button class="qopt" type="button">C · More than one variant</button>
+      <button class="qopt" type="button">D · Activation events</button>
+      <p class="qwhy">The page says Remote Config experiments are supported for Android, iOS and Web, but notes in the activation event step that activation events are not supported for web implementations.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>getRemoteConfig</code>, <code>defaultConfig</code>, fetch interval, <code>fetchAndActivate</code>, <code>onConfigUpdate</code>, throttling</span><span class="note">Get started with Firebase Remote Config (web), firebase.google.com/docs/remote-config/web/get-started, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>getString</code>, <code>getBoolean</code>, <code>activate</code> and the function list</span><span class="note">firebase/remote-config JavaScript reference, firebase.google.com/docs/reference/js/remote-config, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">43200000 ms default interval, 60000 ms fetch timeout</span><span class="note">RemoteConfigSettings interface, firebase.google.com/docs/reference/js/remote-config.remoteconfigsettings, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Three loading strategies, the A/B recommendation, anti-strategies</span><span class="note">Remote Config loading strategies, firebase.google.com/docs/remote-config/loading, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Values stored as strings, conditions and priority</span><span class="note">Remote Config parameters and conditions, firebase.google.com/docs/remote-config/parameters, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Fetched values are not active until activated</span><span class="note">Remote Config FAQ and troubleshooting, firebase.google.com/docs/remote-config/faq-and-troubleshooting, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Remote Config fetch quota on Spark, from 1 September 2026</span><span class="note">Firebase Pricing, firebase.google.com/pricing, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Experiment setup, web support, activation events, web identity, Purchase revenue</span><span class="note">Create Firebase Remote Config experiments with A/B Testing, firebase.google.com/docs/ab-testing/abtest-config, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Assignment, stickiness, two-week minimum, 90-day stop</span><span class="note">About Firebase A/B tests, firebase.google.com/docs/ab-testing/ab-concepts, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name"><code>firebase_exp_</code> user property, zero-based index, sandbox on Spark</span><span class="note">Explore A/B Testing data with BigQuery, firebase.google.com/docs/ab-testing/bigquery, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Remote Config and Crashlytics not emulated</span><span class="note">Introduction to Firebase Local Emulator Suite, firebase.google.com/docs/emulator-suite, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Console click path (docs disagree, both taught); CI publish that stops an experiment</span><span class="note">A/B Testing FAQ and troubleshooting, firebase.google.com/docs/ab-testing/faq-and-troubleshooting, read 12 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The reorder reminder module and the experiment setup</span><span class="note">Shown from the docs; not run and not clicked through. Kettle &amp; Co, its parameters, experiment 3 and the export row are constructed</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 4 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Order</b><span><code>defaultConfig</code> first, then <code>fetchAndActivate(remoteConfig)</code>, then <code>getString</code> / <code>getBoolean</code>.</span></div>
+      <div class="cheat-item"><b>Fetch interval</b><span>Default 43200000 ms (12 hours). Low values are for development only; too many fetches throw <code>FETCH_THROTTLE</code>.</span></div>
+      <div class="cheat-item"><b>Loading</b><span>On load, behind a loading screen (recommended for A/B), or next startup. Add your own timeout; the SDK's is one minute.</span></div>
+      <div class="cheat-item"><b>Not secret</b><span>Users can read any default or fetched value. No codes, no keys.</span></div>
+      <div class="cheat-item"><b>Experiment</b><span>Analytics on, variants, targeting, exposure, goal, save, publish. Web: no activation events; one FID per browser.</span></div>
+      <div class="cheat-item"><b>In the export</b><span>No A/B table. User property <code>firebase_exp_3</code>, <code>"0"</code> baseline, <code>"1"</code> variant, on every event.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Calling Gemini from the app. Brew Buddy in the web companion through Firebase AI Logic and the Gemini Developer API, the Spark-safe route, with App Check, the per-user quota, structured output and the model name read from tonight's <code>ai_model_name</code> parameter.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 4 of 8 · learn-firebase-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b3-firestore-as-app-data.html">← Previous: Firestore as app data</a> &nbsp;·&nbsp; <a href="b5-calling-gemini-from-the-app.html">Next: Calling Gemini from the app →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

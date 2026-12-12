@@ -1,0 +1,14 @@
+# Run 2026-12-12: Python 3.11.11 (standard library only; no data rows read)
+sign_up                                       ok
+trial_start                                   ok
+add_to_cart                                   ok
+begin_checkout                                ok
+purchase                                      ok
+reorder_tapped                                ok
+brew_timer_started                            ok
+ga_reorder_reminder_shown                     FIX: reserved prefix
+brew_buddy_recommendation_returned_to_user    FIX: name is 42 characters (limit 40)
+user property tea_club_tier                   ok
+user property preferred_blend                 ok
+user property firebase_exp_override           FIX: reserved prefix
+3 of 12 names need a fix

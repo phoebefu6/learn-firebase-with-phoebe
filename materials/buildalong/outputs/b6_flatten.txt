@@ -1,0 +1,22 @@
+# Run 2026-12-12: Python 3.11.11, DuckDB 1.5.3, on the constructed rows (seed 20261212)
+nested sample rows: 40
+event_date event_name  no_pseudo_id transaction_id currency  value
+  20260901   purchase         False        T000001      JPY 2600.0
+  20260901   purchase         False        T000005      GBP    9.5
+  20260901   purchase         False        T000006      JPY 2600.0
+
+flat rows delivered: 10141
+   table_family  rows  days
+         events  9779    30
+events_intraday   362     1
+        event_name  rows
+     session_start  4626
+brew_timer_started  1159
+       add_to_cart  1127
+        first_open   974
+    begin_checkout   707
+          purchase   615
+           sign_up   579
+       first_visit   154
+    reorder_tapped   133
+       trial_start    67
