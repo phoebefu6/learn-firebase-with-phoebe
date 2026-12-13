@@ -1,4 +1,5 @@
 SOURCE: https://firebase.google.com/docs/projects/bigquery-export
+TITLE: Export Firebase data into BigQuery | Firebase Documentation (read from the HTML page title 2026-12-13)
 FETCHED AS: https://firebase.google.com/docs/projects/bigquery-export.md.txt (the docs' own markdown export)
 READ: 2026-12-12
 

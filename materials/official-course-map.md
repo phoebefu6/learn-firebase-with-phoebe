@@ -106,7 +106,7 @@ section 1. Reused, never contradicted:
 | Crashlytics batch export to a sandbox | the Crashlytics page says Spark can use the sandbox; the sandbox page lists Data Transfer Service as unsupported: **docs disagree, not taught as fact** | digest-export 4 |
 | Remote Config | works on Spark (quota "Up to 100,000 per day per project", new pricing from 2026-09-01); not emulated; web supported | digest-stability-experiments 3 |
 | A/B Testing (Remote Config experiments) | works on Spark, no cost; web supported; activation events not supported on web; not emulated | digest-stability-experiments 3 |
-| Firestore | works on Spark inside the no-cost quota; emulated; web SDK | digest-build-ai 3 |
+| Firestore | works on Spark inside the no-cost quota (Standard edition: 1 GiB stored, 20K writes/day, 50K reads/day, 20K deletes/day, 10 GiB/month egress; pricing page, materials/sources/pricing.txt); emulated; web SDK | digest-build-ai 3 |
 | Local Emulator Suite | runs with no real project (`demo-` IDs); needs Node and Java | digest-build-ai 2.2 |
 | App Check | works on Spark (no-cost); not emulated; debug provider for localhost | digest-build-ai 3 |
 | AI Logic, Gemini Developer API | **works on Spark** (only models marked billing not required) | digest-build-ai 3 |
@@ -283,6 +283,8 @@ Two-number headline: as delivered the variant wins by +10.0 pts (p 0.014); valid
 - Crashlytics batch export on a sandbox: Crashlytics page (Spark can use the sandbox) vs sandbox page (no Data
   Transfer Service).
 - AI response text: `result.response.text()` (get started, generate text) vs `response.text` (safety page sample).
+- AI Logic Remote Config web sample (ai-rc): the Remote Config step assigns `const systemInstructions`, but the model config
+  reads `systemInstruction: systemInstruction` (singular), an undefined variable as written. b5 teaches reading the names, not just the calls.
 
 ## 7. Re-verify before delivery (dated changes read on 2026-12-12)
 
